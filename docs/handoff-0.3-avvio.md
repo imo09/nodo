@@ -65,6 +65,6 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 25. **Analisi** [fatto]: `docs/nodo-0.3-analisi.md`, con giri, raggruppamenti e interfaccia misurati sui dati veri. Il punto 5 è confermato: i 9 sotto-filoni più grandi hanno coesione fra 0,41 e 0,51 e la soglia di fusione resta al minimo di 0,43.
 26. **Decisioni** [deciso]: prima il motore; sul computer albero ridotto alle vicende vive, sul telefono Oggi, ordinato per peso; "vicenda" al posto di "sotto-filone" nell'interfaccia; antefatti e collegamenti calcolati, senza testi generati; fonti nuove dopo verifica; giro ogni ora con avvio esterno.
-27. **Blocchi** [fatto]: otto blocchi con dipendenze, criteri "fatto quando", contratto dei dati e testo da incollare in ogni chat, in `docs/nodo-0.3-blocchi.md`.
-28. **Aperto**: la parola "Storia" per la vicenda (punto 4 dei blocchi).
+27. **Blocchi** [fatto]: sette blocchi (1, 2, 3 e 6 in parallelo, poi 4, poi 5) con dipendenze, criteri "fatto quando", contratto dei dati e testo da incollare in ogni chat, in `docs/nodo-0.3-blocchi.md`.
+28. **Parole** [deciso]: "vicenda" per il filo, "storia" per il singolo episodio.
 29. **Cosa fa Simo**: sezione E di `docs/nodo-0.3-blocchi.md`.
