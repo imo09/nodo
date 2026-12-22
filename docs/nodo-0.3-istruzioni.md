@@ -1,6 +1,6 @@
-# nodo - istruzioni per la versione 0.3 (bozza, 11 dic 2026)
+# nodo - istruzioni per la versione 0.3 (pronte, 22 dic 2026)
 
-Raccolta delle richieste di Simo dell'11 dic 2026 sull'interfaccia, riordinate per la prossima versione. Non è ancora realizzata: prima si sceglie l'identità visiva (sezione G) sui mock del canvas "nodo - mock 0.3 albero in apertura". Quando la 0.3 sarà fatta, le parti decise entrano in `docs/scia-istruzioni.md`, che resta il riferimento.
+Raccolta delle richieste di Simo dell'11 dic 2026 sull'interfaccia, riordinate per la prossima versione. Non è ancora realizzata; le scelte sono tutte fatte (sezione G) e i mock sono nel canvas "nodo - mock 0.3 albero in apertura" e in `docs/mock-0.3/`. Quando la 0.3 sarà fatta, le parti decise entrano in `docs/scia-istruzioni.md`, che resta il riferimento.
 
 Legenda: **[deciso]** scelto da Simo. **[proposto]** proposta da confermare. **[aperto]** da decidere.
 
@@ -46,7 +46,7 @@ Legenda: **[deciso]** scelto da Simo. **[proposto]** proposta da confermare. **[
 23. **Per ora nodo** [deciso]: il nome resta nodo.
 24. **Nomi messi da parte** [deciso]: node e knot, per un cambio di nome o per la versione inglese. In inglese "node" tiene il senso dell'albero (il punto da cui partono i rami), "knot" quello del gomitolo; "node" è molto usato nel software (Node.js) ed è difficile da cercare. Marchi registrati non verificati.
 
-## G. Identità visiva [aperto]
+## G. Identità visiva
 
 25. **Richiesta**: la grafica della 0.2 è anonima; servono un'identità riconoscibile e coerente (linee, riquadri, pulsanti, icone, palette, caratteri) e piccoli ritocchi al segno, che resta nella forma attuale.
 26. **Cinque alternative nel canvas**, ognuna con tessera dello stile, schermata del computer e del telefono:
@@ -58,8 +58,11 @@ Legenda: **[deciso]** scelto da Simo. **[proposto]** proposta da confermare. **[
 27. **Scelta** [deciso]: Bosco, Notte e Gomitolo. Si scelgono in Impostazioni, Aspetto; ognuno cambia anche i colori e lo spessore dei tratti del segno. Notte è scuro, Bosco e Gomitolo sono chiari. Carta e Atlante sono scartati.
 28. **Tasti** [deciso]: il testo sta sempre dentro il tasto, su una riga, con margini interni; dove c'è spazio icona e parola, dove manca (telefono, colonne strette) solo l'icona con l'etichetta per gli screen reader. Quando lo spazio non basta, i comandi meno usati si tolgono invece di andare a capo (per esempio la scala del tempo con l'albero a tutta altezza a sinistra).
 29. **Grafico sul telefono** [deciso]: ruotando il telefono compare l'albero con i rami, a tutto schermo.
+29 bis. **Aspetto al primo avvio** [deciso, 15d]: segue il tema del sistema: Notte se il dispositivo è scuro, altrimenti Bosco. Dopo una scelta in Impostazioni vale la scelta, salvata sul dispositivo.
+29 ter. **Valori degli aspetti** [deciso]: colori, caratteri, raggi, spessori, forma dei punti e colori del segno sono in `docs/mock-0.3/temi.json` (chiavi `bosco`, `notte`, `gomitolo`); nella 0.3 diventano variabili CSS, uno per aspetto, senza librerie.
 
 ## H. Mock
 
 30. **Canvas** "nodo - mock 0.3 albero in apertura": le tre tessere dello stile; sei schermate del computer in combinazioni diverse (albero in alto, storia a tutta altezza, albero a sinistra, impostazioni aperte, selezione multipla con storia chiusa, filtro Preferiti), divise fra i tre aspetti; tre telefoni e il telefono girato con il grafico. Titoli veri dell'11 dic 2026.
-31. **Disegno dei rami** [proposto]: tronco, corsie e rami si disegnano con elementi HTML (linee e gomiti con l'angolo arrotondato), come nei mock; vale anche per la 0.3, così l'albero resta leggibile e cliccabile.
+31. **Sorgenti dei mock**: `docs/mock-0.3/` contiene i generatori (`comune.py`, `schermo.py`, `telefono.py`, `tessera.py`, `esempi.py`), i dati veri usati (`dati.json`), gli aspetti (`temi.json`) e i file pubblicati nel canvas (`project/`). `python schermo.py` e gli altri rigenerano `project/` identico.
+32. **Disegno dei rami** [proposto]: tronco, corsie e rami si disegnano con elementi HTML (linee e gomiti con l'angolo arrotondato), come nei mock; vale anche per la 0.3, così l'albero resta leggibile e cliccabile.
