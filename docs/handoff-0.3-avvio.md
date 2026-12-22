@@ -1,0 +1,60 @@
+# nodo - avvio della versione 0.3
+
+Stato al 22 dic 2026. Serve a chi apre la prossima sessione per scrivere la 0.3. Prima di tutto: `docs/scia-istruzioni.md` (v0.7, riferimento generale), `docs/nodo-0.3-istruzioni.md` (cosa fare nella 0.3) e questo file. Gli handoff precedenti (`handoff-0.2.md`, sezioni 7 e 8) raccontano come ci si è arrivati.
+
+Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
+
+## 1. Dove siamo
+
+1. **In produzione** [fatto]: la 0.2 con i raggruppamenti rivisti (pull request #6 dell'11 dic): ingresso e fusioni sulla somiglianza media con le storie, nomi rari in numero, malus senza nomi, ricostruzione del pregresso, filtri estesi, pulsante i accanto all'ora dell'ultimo giro.
+2. **Progetto della 0.3** [fatto]: richieste, scelte e mock (pull request #7 e #8). Nessuna riga di codice della 0.3 è ancora scritta.
+3. **Giri** [fatto]: dall'11 al 22 dic 36 giri, circa 3 al giorno (GitHub non rispetta i 15 minuti chiesti). 4 sono falliti solo nel passo deploy-pages ("No artifacts named github-pages"): i dati del giro sono salvati e il giro dopo pubblica.
+4. **Misure del 22 dic** (`dati/giro.json`, ramo `dati`): 337 sotto-filoni, il più grande 124 storie, 92 da 2 storie, 3 poco coesi, coesione media 0,60, storie con più fonti 5,12%.
+
+## 2. Da verificare prima o insieme alla 0.3
+
+5. **Sotto-filoni che ricrescono** [da verificare]: il più grande era 83 storie l'11 dic, ora 124 ("Meloni in Parlamento in vista", 16 fusioni); "Russia" 87 storie con 26 fusioni. La fusione relativa (0,85 della coesione, mai sotto 0,43) sembra concatenarsi nel tempo. Rimedio da provare sullo stato vero: limite di grandezza per le fusioni o coesione del gruppo risultante, con un campione letto a mano (come nella sezione 7 di `handoff-0.2.md`).
+6. **Storie con più fonti** [da verificare]: 5,12%, obiettivo 20%. Abbassare le soglie unisce fatti diversi (1 coppia su 5 fra 0,80 e 0,85); il limite sembra nelle fonti.
+7. **Nomi deboli** [aperto]: nomi come "Italia", "Natale", "Governo" o l'inizio del titolo; alcuni sotto-filoni hanno lo stesso nome.
+
+## 3. Cosa contiene la 0.3
+
+8. **Elenco completo**: `docs/nodo-0.3-istruzioni.md`, sezioni B-H. In breve: albero con i rami come prima schermata; niente colonna di sinistra; riquadri albero, dettaglio e storia ridimensionabili e disponibili a piacere (trascinati fino in fondo si chiudono); clic fissato con dettaglio sotto e storia a destra; frecce fra i nodi; stelle sulle righe; filtro che riduce l'albero; Novità con pulsante per tornarci; selezione e menu sulle righe; telefono a elenco con foglio dal basso e grafico ruotando; barra Albero, Preferiti, Cerca.
+9. **Aspetti** [deciso]: Bosco, Notte, Gomitolo, scelti in Impostazioni, ognuno con il suo segno; al primo avvio Notte se il dispositivo è scuro, altrimenti Bosco. Valori in `docs/mock-0.3/temi.json`.
+10. **Tasti** [deciso]: testo sempre dentro, su una riga; icona e parola dove c'è spazio, solo icona dove non c'è; i comandi meno usati spariscono invece di andare a capo.
+11. **Nomi** [deciso]: resta nodo; node e knot messi da parte.
+
+## 4. Mock
+
+12. **Canvas**: "nodo - mock 0.3 albero in apertura", privato di Simo. Tre tessere dello stile, sei schermate del computer a 1440 x 900 in combinazioni diverse, tre telefoni e il telefono girato. Interattivi: maniglie, disposizioni, filtri, stelle, frecce, Novità, impostazioni, foglio del telefono.
+13. **Sorgenti** [fatto]: `docs/mock-0.3/`. `comune.py` (dati, aspetti, segno, icone), `schermo.py`, `telefono.py`, `tessera.py`, `esempi.py`; `dati.json` sono storie vere dell'11 dic; `project/` è ciò che sta nel canvas. Ogni script rigenera il suo file in `project/`.
+14. **Riuso nella 0.3** [proposto]: la logica dell'albero di `schermo.py` (righe, linee e gomiti in HTML, punti per numero di fonti, frecce, filtro) è il modello per `app/src/40-albero.js`; i valori di `temi.json` diventano variabili CSS in `app/src/style.css`, uno per aspetto, come oggi chiaro e scuro.
+
+## 5. Ordine di lavoro proposto per la 0.3
+
+15. **Una sessione, in quest'ordine** [proposto]:
+    - (a) aspetti: variabili CSS dei tre aspetti, segno con i colori dell'aspetto, scelta in Impostazioni, primo avvio dal tema del sistema;
+    - (b) guscio del computer: testata, griglia dei tre riquadri, maniglie con chiusura, tre disposizioni salvate; via il navigatore di sinistra;
+    - (c) albero di tutti i nodi con i rami, filtro che riduce, stelle e menu sulle righe, selezione multipla, Novità;
+    - (d) clic fissato: indirizzo con nodo e storia, dettaglio sotto con le frecce, storia a destra;
+    - (e) telefono: elenco a pulsanti, foglio trascinabile, barra in basso, grafico in orizzontale;
+    - (f) tasti e testi secondo il punto 10; prove in jsdom e Chromium a 390 e 1440 px nei tre aspetti;
+    - (g) specifica `docs/scia-istruzioni.md` alla v0.8 e handoff della 0.3.
+16. **Riserva**: se la sessione si allunga, si consegna dopo (d) e il telefono va in una seconda sessione.
+
+## 6. Note tecniche
+
+17. **Ricostruzione**: alzare `ricostruzione.versione` in `raccoglitore/parametri.json` rifà il pregresso al giro dopo (circa 9 minuti su Actions; limite del giro 45 minuti).
+18. **Canvas dei mock**: i valori calcolati non arrivano negli attributi dei disegni vettoriali (`d`, `viewBox`, `stroke`): per questo rami e colori del segno passano da elementi HTML e variabili CSS. Lo stile di un componente importato va tutto in linea.
+19. **Chiavi interne**: archivio, chiavi del browser e indirizzo restano `scia`.
+
+## 7. Punti aperti
+
+20. **Giri più frequenti** [aperto]: un servizio esterno gratuito (cron-job.org) può chiedere un giro ogni ora con un token di Simo (Actions in lettura e scrittura solo su questo repository); il repository è pubblico, i minuti non si pagano. Non ancora fatto.
+21. **Indirizzo** [aperto]: scia.nautargo.com o nodo.nautargo.com (cambiare origine svuota l'archivio del browser: serve prima la copia).
+22. **Errori di deploy-pages** [aperto]: errore temporaneo di GitHub; se diventano frequenti, un nuovo tentativo del solo passo di pubblicazione.
+
+## 8. Cosa fa Simo
+
+23. **Nuova chat**: apre una nuova sessione su questo repository e incolla il testo che ha ricevuto alla fine della chat del 22 dic (inizia con "Lavoriamo alla versione 0.3 di nodo").
+24. **Facoltativo**: il giro ogni ora (punto 20), quando vuole.
