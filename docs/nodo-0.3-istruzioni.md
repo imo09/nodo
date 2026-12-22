@@ -2,6 +2,8 @@
 
 Raccolta delle richieste di Simo dell'11 dic 2026 sull'interfaccia, riordinate per la prossima versione. Non è ancora realizzata; le scelte sono tutte fatte (sezione G) e i mock sono nel canvas "nodo - mock 0.3 albero in apertura" e in `docs/mock-0.3/`. Quando la 0.3 sarà fatta, le parti decise entrano in `docs/scia-istruzioni.md`, che resta il riferimento.
 
+**Aggiornamento del 22 dic 2026, sera**: la 0.3 si realizza a blocchi (`docs/nodo-0.3-blocchi.md`). Dove quel file diverge da questo vince quel file: prima schermata (albero ridotto alle vicende vive sul computer, Oggi sul telefono), parola "vicenda", Oggi per peso, pagina della vicenda a tre tempi.
+
 Legenda: **[deciso]** scelto da Simo. **[proposto]** proposta da confermare. **[aperto]** da decidere.
 
 ## A. Problemi della 0.2 (provati con i dati veri dell'11 dic)

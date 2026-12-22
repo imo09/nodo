@@ -1,6 +1,6 @@
 # nodo (già scia) - regole per chi lavora su questo repository
 
-1. **Prima di ogni sessione**: leggi `docs/scia-istruzioni.md`, l'ultimo handoff (`docs/handoff-0.3-avvio.md`) e, per la 0.3, `docs/nodo-0.3-istruzioni.md`; i mock della 0.3 si rigenerano da `docs/mock-0.3/`.
+1. **Prima di ogni sessione**: leggi `docs/scia-istruzioni.md`, l'ultimo handoff (`docs/handoff-0.3-avvio.md`) e, per la 0.3, `docs/nodo-0.3-blocchi.md` (cosa fare, blocco per blocco), `docs/nodo-0.3-analisi.md` e `docs/nodo-0.3-istruzioni.md`; i mock della 0.3 si rigenerano da `docs/mock-0.3/`.
 2. **Ambito**: fai solo ciò che la sessione chiede, nessuna modifica non sollecitata.
 3. **Codice**: a parità di risultato, la soluzione con meno codice.
 4. **Soglie**: nessuna soglia nel codice, tutto in `raccoglitore/parametri.json` (la sezione `app` arriva nell'app tramite `app/build.js`).

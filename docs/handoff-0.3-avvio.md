@@ -1,6 +1,8 @@
 # nodo - avvio della versione 0.3
 
-Stato al 22 dic 2026. Serve a chi apre la prossima sessione per scrivere la 0.3. Prima di tutto: `docs/scia-istruzioni.md` (v0.7, riferimento generale), `docs/nodo-0.3-istruzioni.md` (cosa fare nella 0.3) e questo file. Gli handoff precedenti (`handoff-0.2.md`, sezioni 7 e 8) raccontano come ci si è arrivati.
+Stato al 22 dic 2026, sera. **Cambio di rotta** [deciso]: la 0.3 non è più una sola sessione sull'interfaccia. L'analisi dello stato vero (`docs/nodo-0.3-analisi.md`) mostra che il limite è nei raggruppamenti: si lavora a blocchi, prima il motore e poi lo schermo, come in `docs/nodo-0.3-blocchi.md`, che vince su questo file e sulle istruzioni 0.3 dove divergono (sezioni 5 e 8 qui sotto sono superate).
+
+Serve a chi apre la prossima sessione per scrivere la 0.3. Prima di tutto: `docs/scia-istruzioni.md` (v0.7, riferimento generale), `docs/nodo-0.3-istruzioni.md` (cosa fare nella 0.3) e questo file. Gli handoff precedenti (`handoff-0.2.md`, sezioni 7 e 8) raccontano come ci si è arrivati.
 
 Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
 
@@ -58,3 +60,11 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 23. **Nuova chat**: apre una nuova sessione su questo repository e incolla il testo che ha ricevuto alla fine della chat del 22 dic (inizia con "Lavoriamo alla versione 0.3 di nodo").
 24. **Facoltativo**: il giro ogni ora (punto 20), quando vuole.
+
+## 9. Sessione del 22 dic 2026, sera: analisi e blocchi
+
+25. **Analisi** [fatto]: `docs/nodo-0.3-analisi.md`, con giri, raggruppamenti e interfaccia misurati sui dati veri. Il punto 5 è confermato: i 9 sotto-filoni più grandi hanno coesione fra 0,41 e 0,51 e la soglia di fusione resta al minimo di 0,43.
+26. **Decisioni** [deciso]: prima il motore; sul computer albero ridotto alle vicende vive, sul telefono Oggi, ordinato per peso; "vicenda" al posto di "sotto-filone" nell'interfaccia; antefatti e collegamenti calcolati, senza testi generati; fonti nuove dopo verifica; giro ogni ora con avvio esterno.
+27. **Blocchi** [fatto]: sette blocchi (1, 2, 3 e 6 in parallelo, poi 4, poi 5) con dipendenze, criteri "fatto quando", contratto dei dati e testo da incollare in ogni chat, in `docs/nodo-0.3-blocchi.md`.
+28. **Parole** [deciso]: "vicenda" per il filo, "storia" per il singolo episodio.
+29. **Cosa fa Simo**: sezione E di `docs/nodo-0.3-blocchi.md`.
