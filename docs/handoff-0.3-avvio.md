@@ -106,7 +106,7 @@ Misure sullo stato vero del 22 dic, ricostruito in locale (30 giorni, circa 5.20
 | `albero.json` | - | 380 kB | sotto 400 kB |
 
 44. **Letture a campione** [fatto]: 9 grandi, nessuno misto ma tre larghi (Nato e Russia, G20, politica spagnola dopo il voto); 10 vicende, le tappe raccontano la progressione, con una tappa fuori posto in due; 20 legami, circa 16 sensati; 30 a caso, fra 3 e 5 miste secondo il campione.
-45. **Criterio non raggiunto** [aperto]: le miste sono quasi tutte coppie unite da un nome o da un tema generico. Alzare le soglie le toglie, ma porta le storie in una vicenda sotto il 40%. Un modello migliore (blocco 6) può sciogliere il conflitto.
+45. **Criterio non raggiunto** [deciso]: le miste sono quasi tutte coppie unite da un nome o da un tema generico. Alzare le soglie le toglie, ma porta le storie in una vicenda sotto il 40%. Le soglie restano così; si riprova dopo il blocco 6, con un modello migliore.
 46. **Scelte** [proposto]: una storia dubbia resta nel vivaio (ora 21 giorni) invece di allargare un gruppo; un nome comune (capi di governo, istituzioni, città) non unisce; i figli della domenica sono sospesi (`figli.attivi`); l'unione delle notizie in storie tiene il vecchio bonus dei nomi (`storie.bonus_nomi`), ma i malus più alti valgono anche lì.
 47. **Test cambiati** [proposto]: nella copia del 27 nov un gruppo atteso deve avere almeno metà delle storie nella stessa vicenda (prima tutte, in al più due), e solo dopo la ricostruzione. Le coppie vietate restano tutte vietate, anche sui dati veri. Le prove con i figli e "Processo" seguono i figli sospesi.
 48. **Prove** [fatto]: 47 del raccoglitore (nuovo `test_03.py`) e 17 dell'app con i dati di prova rigenerati.
