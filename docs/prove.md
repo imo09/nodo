@@ -37,21 +37,19 @@ Parametri tarati (`raccoglitore/parametri.json`):
 Da misurare: durata del giro (`giro.json`, `durata_s`; obiettivo sotto 4 minuti), ritardi del calendario (orari dei giri in Actions), peso dei file al giorno (`dati/giorni/`), comportamento di Pages con pubblicazioni ogni 15 minuti, minuti di Actions consumati.
 
 ## P4, Traduzione (23 dic 2026, 100 titoli per lingua)
-- **Funziona**: francese (media 2,47 su 3) e spagnolo (2,34) con i modelli attuali.
+- **Funziona**: francese (media 2,47 su 3) e spagnolo (2,34) con i quattro modelli usati fino al 23 dic.
 - **Non funziona**: l'inglese (1,99) e il tedesco (2,20): il senso è sbagliato in 33 titoli inglesi e 25 tedeschi su 100, 84 su 400 in tutto (21,00%).
-- **Decisione** [proposto]: passare a un solo modello OPUS più grande, che dimezza gli errori; misure nella sezione qui sotto.
-
-Per il francese il modello attuale è `opus-tatoeba-fr-it`, perché `opus-mt-fr-it` non esiste.
+- **Decisione** [fatto]: un solo modello OPUS più grande, che dimezza gli errori; misure nella sezione qui sotto. Vale per le notizie nuove, quelle già pubblicate tengono la vecchia traduzione.
 
 ## Blocco 6 della 0.3, modelli alternativi (23 dic 2026)
 
-Dati veri dal 24 nov al 22 dic 2026: 7.650 notizie, 5.332 storie. Nessuna modifica al motore. Script: `raccoglitore/strumenti/prova_modelli.py`; etichette e voti, tutti ricontrollabili: `raccoglitore/strumenti/prova-modelli/`.
+Dati veri dal 24 nov al 22 dic 2026: 7.650 notizie, 5.332 storie. Nessuna modifica al motore. "Attuale" è il modello in uso durante le prove. Script: `raccoglitore/strumenti/prova_modelli.py`; etichette e voti, tutti ricontrollabili: `raccoglitore/strumenti/prova-modelli/`.
 
 ### Esito
 
 | | Conviene | Perché | Costo a giro |
 |---|---|---|---|
-| Traduzione | sì, `opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc` [proposto] | titoli con il senso sbagliato dal 21,00% al 10,00% | circa 12 s in più |
+| Traduzione | sì, `opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc` [fatto] il 23 dic | titoli con il senso sbagliato dal 21,00% al 10,00% | circa 12 s in più |
 | Somiglianza | probabile, `harrier-oss-v1-270m` accorciato a 384 numeri [proposto] | filone giusto dal 66,48% al 75,42%; vicende un po' meglio; stesso fatto uguale | circa 16 s in più, stesso peso dei file |
 
 Le due sostituzioni sono indipendenti e vanno in blocchi a parte. La traduzione è la più semplice: cambia solo `modelli.py`, con effetto sulle notizie nuove. La somiglianza chiede di ritarare tutte le soglie sul coseno e di ricalcolare i vettori già salvati.
@@ -69,7 +67,7 @@ Le due sostituzioni sono indipendenti e vanno in blocchi a parte. La traduzione 
 | harrier accorciato | 384 | 0,93 | 0,91 | 0,95 | 83,24% | 75,42% |
 
 - **Filoni**: rispetto all'attuale harrier accorciato ne indovina 23 in più e ne sbaglia 7 (p 0,01); harrier intero 20 e 7 (p 0,02), gte 19 e 7 (p 0,03), e5-small 17 e 13 (p 0,58, nessuna differenza).
-- **Vicende**: il guadagno di harrier intero è fra 0,01 e 0,09 (intervallo al 95%), quello di harrier accorciato fra -0,01 e 0,08: probabile, non sicuro. Con i nomi in comune, come nel motore del blocco 2, il vantaggio si riduce: 0,89 l'attuale, 0,91 harrier intero, 0,90 accorciato.
+- **Vicende**: il guadagno di harrier intero è fra 0,01 e 0,09 (intervallo al 95%), quello di harrier accorciato fra -0,01 e 0,08: probabile, non sicuro. Con i nomi in comune, come nel motore del blocco 2, il vantaggio si riduce: 0,88 l'attuale, 0,91 harrier intero, 0,90 accorciato.
 - **Stesso fatto**: nessun modello fa meglio dell'attuale; e5-small fa peggio.
 - **Scala diversa**: i coseni di harrier stanno in un intervallo circa 4 volte più stretto (soglia migliore per le vicende 0,81 invece di 0,63). Le soglie di `parametri.json` non si possono riusare.
 
@@ -96,6 +94,7 @@ Voto da 1 (senso sbagliato) a 3 (buono), dato senza sapere quale modello avesse 
 | Hy-MT3-1.8B | 2,64 | 2,48 | 2,50 | 2,30 | 2,48 | 44 (11,00%) | 22,51 s | 147,62 s | 3.400 MB |
 
 - **OPUS grande**: meglio dell'attuale in 137 titoli, peggio in 34.
+- **Estratti**: 64 letti (16 per lingua), non votati. OPUS grande non ripete e non inventa; perde una frase in 2, i quattro modelli di prima in 7. Sbaglia ancora qualche nome ("La France insoumise" diventa "Francia insubordinata").
 - **Hy-MT3**: meglio in 145 e peggio in 81; solo in inglese è alla pari con OPUS grande, ma impiega oltre il triplo del tempo. Scartato.
 
 ### Limiti

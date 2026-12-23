@@ -118,7 +118,14 @@ Misure sullo stato vero del 22 dic, ricostruito in locale (30 giorni, circa 5.20
 ## 13. Blocco 6 - prove su modelli e traduzione (23 dic 2026)
 
 53. **Fatto** [fatto]: confronto di quattro modelli di somiglianza e tre di traduzione sui dati veri, tempi misurati su Actions; esito, tabelle e limiti in `docs/prove.md`. Nessuna modifica al motore.
-54. **Traduzione** [proposto]: un blocco breve per passare a `opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc`: un modello al posto di quattro, solo `modelli.py` e i test. La classe `OpusGrande` di `raccoglitore/strumenti/prova_modelli.py` è già provata.
+54. **Traduzione** [fatto]: vedi la sezione 14.
 55. **Somiglianza** [proposto]: un blocco a parte per `harrier-oss-v1-270m` accorciato a 384 numeri: vettori dei 30 giorni ricalcolati, soglie sul coseno ritarate (scala circa 4 volte più stretta), poi le misure della sezione 12 prima e dopo. Risponde ai punti 42 e 45 solo se quelle misure migliorano [da verificare].
 56. **Etichette** [da verificare]: una sola lettura; 200 coppie, 200 filoni e 400 titoli in `raccoglitore/strumenti/prova-modelli/`, da ricontrollare a campione prima di sostituire la somiglianza.
 57. **Prove** [fatto]: 47 del raccoglitore e 17 dell'app dopo aver incorporato i blocchi 1, 2 e 3; le misure sulla somiglianza sono rifatte con il motore del blocco 2.
+
+## 14. Traduzione con un solo modello (23 dic 2026)
+
+58. **Fatto** [fatto]: `modelli.py` usa `opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc` per inglese, francese, spagnolo e tedesco. Stesse traduzioni di quelle votate nel blocco 6 su 64 titoli; 64 estratti letti. I quattro modelli di prima restano solo in `raccoglitore/strumenti/prova_modelli.py`, per rifare il confronto.
+59. **Notizie già pubblicate** [deciso]: non si ritraducono; escono dai 30 giorni da sole.
+60. **Misura corretta** [fatto]: il valore con i nomi in comune del modello di somiglianza attuale, in `docs/prove.md`, è 0,88 e non 0,89; la prima misura era senza le frequenze dei nomi. Ora lo script si ferma se non trova notizie.
+61. **Primo giro vero** [da verificare]: scarica il modello nuovo (854 MB), poi resta in cache; attesi circa 12 secondi in più a giro. In `giro.json`, `modelli.errori` deve restare vuoto.

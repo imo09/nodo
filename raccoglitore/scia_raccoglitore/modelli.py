@@ -15,12 +15,7 @@ from .util import VUOTE, parole, senza_accenti
 
 DIM = 384
 MODELLO_VETTORI = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-MODELLI_TRADUZIONE = {
-    "en": "Helsinki-NLP/opus-mt-en-it",
-    "fr": "Helsinki-NLP/opus-tatoeba-fr-it",  # opus-mt-fr-it non esiste: verificato il 27 nov 2026
-    "es": "Helsinki-NLP/opus-mt-es-it",
-    "de": "Helsinki-NLP/opus-mt-de-it",
-}
+MODELLO_TRADUZIONE = "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc"  # uno solo per en, fr, es, de (docs/prove.md, P4)
 
 
 class Vettori:
@@ -54,15 +49,20 @@ class VettoriVeri(Vettori):
 class TraduttoreVero(Traduttore):
     nome = "vero"
 
+    prima = ">>ita<< "  # il modello traduce in più lingue: quella d'arrivo si indica nel testo
+
     def __init__(self):
         self.cache = {}
 
+    def _nome(self, lingua):
+        return MODELLO_TRADUZIONE
+
     def _modello(self, lingua):
-        if lingua not in self.cache:
+        nome = self._nome(lingua)
+        if nome not in self.cache:
             from transformers import MarianMTModel, MarianTokenizer
-            nome = MODELLI_TRADUZIONE[lingua]
-            self.cache[lingua] = (MarianTokenizer.from_pretrained(nome), MarianMTModel.from_pretrained(nome))
-        return self.cache[lingua]
+            self.cache[nome] = (MarianTokenizer.from_pretrained(nome), MarianMTModel.from_pretrained(nome))
+        return self.cache[nome]
 
     def traduci(self, testi, lingua):
         if not testi:
@@ -70,7 +70,7 @@ class TraduttoreVero(Traduttore):
         tok, mod = self._modello(lingua)
         out = []
         for i in range(0, len(testi), 16):
-            b = tok(list(testi[i:i + 16]), return_tensors="pt", padding=True, truncation=True, max_length=256)
+            b = tok([self.prima + t for t in testi[i:i + 16]], return_tensors="pt", padding=True, truncation=True, max_length=256)
             g = mod.generate(**b, max_new_tokens=200, num_beams=2)
             out += tok.batch_decode(g, skip_special_tokens=True)
         return out
