@@ -33,9 +33,9 @@ const CAPITOLI = [
   ] },
   { n: '03', t: 'Seguiti, preferiti e letti', p: [
     ['A cosa serve', 'Tenere vicino ciò che ti interessa e sapere a colpo d\'occhio cosa è arrivato da quando hai guardato l\'ultima volta.'],
-    ['Come funziona', 'Seguiti sono i rami che segui; Oggi mostra solo loro. Una vicenda è nuova finché non la apri; il numero colorato accanto conta le storie arrivate dopo l\'ultima volta che l\'hai vista. La stella tiene vicini vicende, filoni e storie, anche di rami che non segui. L\'albero degli eventi mostra la categoria nel tempo: ogni corsia è un filone, ogni ramo una vicenda.'],
-    ['Opzioni', 'Segna tutto come letto è in Oggi; per una categoria sola apri il menu a tre puntini della sua riga. Sul computer selezioni più righe dell\'albero con Seleziona, oppure con Ctrl o Cmd e Maiuscole, poi le sposti trascinandole o con Sposta in, che arriva anche in un\'altra categoria.'],
-    ['Esempio', 'Apri Mondo: nell\'albero vedi nascere il ramo Attacco in Kuwait dalla corsia Medio Oriente e lo segui fino a oggi.'],
+    ['Come funziona', 'Seguiti sono i rami che segui; Oggi mostra solo loro. Una vicenda è nuova finché non la apri; il numero colorato accanto conta le storie arrivate dopo l\'ultima volta che l\'hai vista. La stella tiene vicini vicende, filoni e storie, anche di rami che non segui. Oggi, che sul computer si chiama Novità, parte dalle vicende più coperte nell\'ultima giornata e le divide in Si muove, Nuove e Riprese dopo una pausa. L\'albero degli eventi, sul computer, mostra tutte le categorie nel tempo: ogni ramo è una vicenda, con i titoli delle sue tappe sopra la linea. In apertura ci sono le più coperte; il numero accanto al filone, per esempio 5 di 44, le mostra tutte.'],
+    ['Opzioni', 'Il filtro dell\'albero mostra Seguiti, Tutti o Preferiti. La finestra di tempo vale per l\'albero e per la vicenda aperta: Oggi copre 72 ore, Settimane 30 giorni, Mesi e anni solo le tappe. Segna tutto come letto è in Oggi; per una categoria sola apri il menu a tre puntini della sua riga. Sul computer selezioni più righe dell\'albero con Seleziona, oppure con Ctrl o Cmd e Maiuscole, poi le sposti trascinandole o con Sposta in.'],
+    ['Esempio', 'Nell\'albero vedi nascere un ramo da Medio Oriente: un clic sul ramo apre la vicenda, con com\'è iniziata, da dove viene e cosa ne è nato; le frecce passano al nodo precedente o successivo.'],
     ['Attenzione', 'Letti, spostamenti e unioni restano su questo dispositivo: tieni una copia di sicurezza.']
   ] },
   { n: '04', t: 'Correggere una storia', p: [

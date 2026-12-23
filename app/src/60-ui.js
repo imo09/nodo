@@ -17,6 +17,8 @@ function titoloStoriaHtml(s, tag = 'span', cls = '') {
 const microAzioni = (sid, nid) =>
   `<span class="micro"><button type="button" class="btn-micro" data-az="giusto" data-id="${sid}" data-x="${nid}" aria-label="Giusto: la storia sta bene qui">${ico('spunta', 16)}</button><button type="button" class="btn-micro" data-az="sposta" data-id="${sid}" data-x="${nid}" aria-label="Sposta in un'altra vicenda">${ico('sposta', 16)}</button></span>`;
 
+const stellaBtn = (id, px = 18, cls = 'btn-icona') => { const st = Motore.stella(S.I, id); return `<button type="button" class="${cls}${st ? ' tx-o' : ''}" data-az="stella" data-id="${id}" aria-pressed="${st}" aria-label="${st ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}">${ico('stella', px, st ? 'pieno' : '')}</button>`; };
+
 /** Assegnazioni senza i genitori di un'altra assegnazione della stessa storia (si mostra la vicenda più precisa). */
 function specifici(dove) {
   const vere = dove.filter(a => a.m !== 'sciolta');
@@ -36,21 +38,28 @@ function rigaStoria(s, ctx, opz = {}) {
   }).join('');
   return `<li><a class="rg-storia" href="#/storia/${s.id}${ctx ? '/' + ctx : ''}" draggable="true" data-trascina="${s.id}" data-ctx="${ctx || ''}">` +
     `<span class="rg-data mono">${opz.breve ? dataBreve(s.p) : data(s.p)}</span><span class="rg-corpo">${titoloStoriaHtml(s, 'span', 'rg-tit')}<span class="rg-chips">${chips}</span></span>` +
-    `<span class="rg-conta mu" aria-label="${plurale(Motore.fontiVisibili(I, s), 'fonte', 'fonti')}">${ico('storia', 13)}${Motore.fontiVisibili(I, s)}</span></a></li>`;
+    `<span class="rg-conta mu" aria-label="${plurale(Motore.fontiVisibili(I, s), 'fonte', 'fonti')}">${ico('storia', 13)}${Motore.fontiVisibili(I, s)}</span></a>${stellaBtn(s.id, 16)}</li>`;
 }
 
 // ---------- Oggi (mock 02) ----------
+/** Scheda di Oggi: titolo di oggi, filo dei 30 giorni, giorno della vicenda, tappa precedente. */
+function cartaOggi(c) {
+  const I = S.I, su = Motore.antenati(I, c.id), nome = Motore.nome(I, c.id), tit = Motore.titolo(I, c.s).t;
+  const uguale = tit.startsWith(nome.replace(/…$/, ''));  // le vicende appena nate prendono il nome dal titolo: non si ripete
+  return `<a class="carta oggi-carta" href="#/nodo/${c.id}"><span class="oc-testa">${quadratino(su[0], 24)}${uguale ? '' : `<strong class="ell">${esc(nome)}</strong>`}<span class="ell mu">${esc(su.slice(uguale ? 0 : 1).map(x => Motore.nome(I, x)).join(' › '))}</span>${Motore.stella(I, c.id) ? `<span class="tx-o oc-stella" aria-label="Preferito">${ico('stella', 13, 'pieno')}</span>` : ''}</span>` +
+    `${titoloStoriaHtml(c.s, 'span', 'oc-tit')}${filo(c.id, 'settimane')}<span class="oc-meta mu"><span>${ico('orologio', 13)}<span class="mono">${quando(c.s.u, S.D.adesso)}</span></span><span>${ico('notizia', 13)}${plurale(Motore.fontiVisibili(I, c.s), 'fonte', 'fonti')}</span>${c.giorno > 1 ? `<span>${ico('calendario', 13)}giorno ${c.giorno}</span>` : ''}${c.quante > 1 ? `<span>${ico('storia', 13)}${c.quante} storie nuove</span>` : ''}</span>` +
+    (c.prima ? `<span class="oc-prima mu"><span class="mono">${dataBreve(c.prima.d)}</span><span class="ell">${esc(Motore.titoloTappa(I, c.prima).t)}</span></span>` : '') + '</a>';
+}
 function vistaOggi() {
   const I = S.I, o = Motore.oggi(I, S.rif);
-  let html = `<div class="sch-testa"><h1>Oggi</h1><span class="spinta"></span><span class="mono mu">${dataGiorno(S.D.adesso)}</span></div><p class="frase">${esc(o.frase)}</p>` +
-    (S.D.storie.size ? `<div class="riga-dx"><button type="button" class="btn-t" data-az="letti-tutto">${ico('letti', 15)}Segna tutto come letto</button></div>` : '');
+  let html = `<div class="sch-testa"><h1>${largo() ? 'Novità' : 'Oggi'}</h1><span class="spinta"></span><span class="mono mu">${dataGiorno(S.D.adesso)}</span></div><div class="riga-frase"><p class="frase">${esc(o.frase)}</p>${S.D.storie.size ? `<button type="button" class="btn-t" data-az="letti-tutto">${ico('letti', 15)}Segna tutto come letto</button>` : ''}</div>`;
   if (S.errore) html += `<p class="avviso-err" role="status">${esc(S.errore)}</p>`;
   if (!S.D.storie.size) html += `<p class="vuoto">${S.aggiornando ? 'Sto scaricando le prime storie…' : 'Ancora nessuna storia sul dispositivo. Tocca l\'ora in alto per aggiornare.'}</p>`;
-  for (const c of o.carte) {
-    const cat = Motore.categoria(I, c.id), gen = Motore.antenati(I, c.id).slice(1).pop();
-    const perc = [Motore.nome(I, cat), gen ? Motore.nome(I, gen) : null].filter(Boolean).join(' › ');
-    html += `<a class="carta oggi-carta" href="#/nodo/${c.id}"><span class="oc-testa">${quadratino(cat, 24)}<strong>${esc(Motore.nome(I, c.id))}</strong><span class="ell mu">${esc(perc)}</span>${c.nuovo ? '<span class="etichetta e-o">nuova</span>' : ''}${Motore.stella(I, c.id) ? `<span class="tx-o oc-stella" aria-label="Preferito">${ico('stella', 13, 'pieno')}</span>` : ''}</span>` +
-      `${titoloStoriaHtml(c.s, 'span', 'oc-tit')}<span class="oc-meta mu"><span>${ico('orologio', 13)}<span class="mono">${quando(c.s.u, S.D.adesso)}</span></span><span>${ico('notizia', 13)}${plurale(Motore.fontiVisibili(I, c.s), 'fonte', 'fonti')}</span></span></a>`;
+  for (const [k, t] of [['muove', 'Si muove'], ['nuove', 'Nuove'], ['riprese', 'Riprese dopo una pausa']]) {
+    const carte = o.carte.filter(c => c.sez === k), quante = S.oggiTutte.has(k) ? carte.length : S.D.par.oggi.per_sezione;
+    if (!carte.length) continue;
+    html += `<h2 class="sezione">${t}<span class="mono">${carte.length}</span></h2>${carte.slice(0, quante).map(cartaOggi).join('')}` +
+      (carte.length > quante ? `<button type="button" class="btn-bordo" data-az="oggi-tutte" data-id="${k}">${ico('giu', 16)}Mostra le altre ${carte.length - quante}</button>` : '');
   }
   const copia = S.D.scelte.ultimaCopia;
   if (S.D.storie.size && (!copia || giorniFra(copia, S.D.adesso) > S.D.par.giorni_promemoria_copia)) {
@@ -130,11 +139,14 @@ function risultati() {
 function legenda() {
   return `<strong>Come leggere l'albero degli eventi</strong>
   <span class="lg"><i class="lg-p"></i>Una storia; più è grande, più fonti la raccontano</span>
-  <span class="lg"><i class="lg-ramo"></i>Una vicenda che nasce dal suo filone</span>
+  <span class="lg"><i class="lg-ramo"></i>Una vicenda che nasce dal suo filone; sopra la linea i titoli delle sue tappe</span>
+  <span class="lg"><b class="mono">5 di 44</b>Si vedono le vicende più coperte; un clic le mostra tutte</span>
   <span class="lg"><i class="lg-p cavo"></i>La storia sta anche in altre vicende</span>
   <span class="lg"><i class="lg-p tratt"></i>Messa qui in automatico, poco sicura</span>`;
 }
 
+/** Sul computer: frecce per il nodo precedente e successivo nell'ordine dell'albero. */
+const frecce = () => `<span class="nd-frecce solo-pc">${[[-1, 'indietro', 'precedente'], [1, 'avanti', 'successivo']].map(([k, i, t]) => `<button type="button" class="btn-p" data-az="vicino" data-id="${k}" aria-label="Nodo ${t}" title="Nodo ${t}">${ico(i, 15)}</button>`).join('')}</span>`;
 /** Percorso del nodo, con i collegamenti ai livelli sopra. */
 const percorsoHtml = id => `<nav class="nd-perc mu" aria-label="Percorso">${quadratino(Motore.categoria(S.I, id), 22)}${Motore.antenati(S.I, id).map(a => `<a href="#/nodo/${a}">${esc(Motore.nome(S.I, a))}</a>`).join('<span aria-hidden="true">›</span>')}</nav>`;
 
@@ -150,7 +162,7 @@ function storiePerGiorno(storie, n) {
     const altri = specifici(Motore.doveSta(I, s.id)).length > 1;
     const nn = Motore.notizieVisibili(I, s), t = Motore.titolo(I, s);
     const fonti = [...new Set(nn.map(x => Motore.fonteNome(I, x.f)))].join(', ');
-    li += `<li class="vt-voce${a.m === 'incerta' ? ' incerta' : ''}"><span class="vt-p${i === 0 ? ' ultimo' : ''}${altri ? ' cavo' : ''}${a.m === 'incerta' ? ' tratt' : ''}" aria-hidden="true"></span><a href="#/storia/${s.id}/${n.id}" draggable="true" data-trascina="${s.id}" data-ctx="${n.id}">${titoloStoriaHtml(s, 'span', i === 0 ? 'vt-tit forte' : 'vt-tit')}<span class="vt-sotto mu">${esc(fonti)}${t.tradotto ? ` <span class="lingua tradotta">${lingua(t.tradotto)} tradotto</span>` : ''}</span>${a.m === 'incerta' ? '<span class="sr">Messa qui in automatico, poco sicura</span>' : ''}</a><span class="mono mu vt-ora">${ora(s.p)}</span>${a.m === 'incerta' ? microAzioni(s.id, n.id) : ''}</li>`;
+    li += `<li class="vt-voce${a.m === 'incerta' ? ' incerta' : ''}"><span class="vt-p${i === 0 ? ' ultimo' : ''}${altri ? ' cavo' : ''}${a.m === 'incerta' ? ' tratt' : ''}" aria-hidden="true"></span><a href="#/storia/${s.id}/${n.id}" draggable="true" data-trascina="${s.id}" data-ctx="${n.id}">${titoloStoriaHtml(s, 'span', i === 0 ? 'vt-tit forte' : 'vt-tit')}<span class="vt-sotto mu">${esc(fonti)}${t.tradotto ? ` <span class="lingua tradotta">${lingua(t.tradotto)} tradotto</span>` : ''}</span>${a.m === 'incerta' ? '<span class="sr">Messa qui in automatico, poco sicura</span>' : ''}</a><span class="mono mu vt-ora">${ora(s.p)}</span>${a.m === 'incerta' ? microAzioni(s.id, n.id) : ''}${stellaBtn(s.id, 16)}</li>`;
   });
   return li;
 }
@@ -158,26 +170,53 @@ function metaNodo(id) {
   const I = S.I, c = Motore.conteggi(I, id), u = Motore.ultima(I, id), figli = Motore.figli(I, id).filter(f => f.tipo === 'sotto');
   return `<div class="meta mu">${figli.length ? `<span>${ico('ramo', 14)}${plurale(figli.length, 'vicenda', 'vicende')}</span>` : ''}<span>${ico('storia', 14)}${plurale(c.storie, 'storia', 'storie')}</span><span>${ico('notizia', 14)}${plurale(c.fonti, 'fonte', 'fonti')}</span>${c.dal ? `<span>${ico('calendario', 14)}dal ${data(c.dal)}</span>` : ''}${u ? `<span>${ico('orologio', 14)}ultima ${quandoGiorno(u, S.D.adesso)} alle ${ora(u)}</span>` : ''}</div>`;
 }
+/** Cosa è arrivato dall'ultima visita (S.visite: ultima visita prima di questa). */
+function dallaVisita(id) {
+  const v = S.visite.get(id), dopo = l => l.filter(d => v && dt(d) > dt(v)).length;
+  const k = dopo(Motore.tappe(S.I, id).map(x => x.d)), s = dopo(Motore.storieDi(S.I, id, false).map(x => x.u));
+  return k || s ? `<p class="nd-visita">${ico('letti', 15)}Dall'ultima visita ${k ? plurale(k, 'tappa nuova', 'tappe nuove') : plurale(s, 'storia nuova', 'storie nuove')}</p>` : '';
+}
+/** Una tappa: porta alla sua storia, se è ancora sul dispositivo. */
+function tappaHtml(x, nid, cls) {
+  const t = Motore.titoloTappa(S.I, x), corpo = `<span class="${cls}" lang="${t.l}">${esc(t.t)}</span><span class="vt-sotto mu">${plurale(x.nf, 'fonte', 'fonti')}${t.tradotto ? ` <span class="lingua tradotta">${lingua(t.tradotto)} tradotto</span>` : ''}</span>`;
+  return x.s ? `<a href="#/storia/${x.id}/${nid}">${corpo}</a>` : `<span class="vt-ferma">${corpo}</span>`;
+}
+/** Com'è iniziata e legami con le altre vicende (mai "causa": sono antefatti e collegamenti calcolati). */
+function antefatti(id) {
+  const I = S.I, tt = Motore.tappe(I, id), voci = [];
+  if (tt.length > 1) voci.push(`<div class="ant"><h2>Com'è iniziata</h2><span class="mono mu">${data(tt[0].d)}</span>${tappaHtml(tt[0], id, 'ant-t')}</div>`);
+  for (const [tipo, t] of [['da', 'Da dove viene'], ['a', 'Cosa ne è nato'], ['con', 'Collegate']]) {
+    const ll = Motore.legami(I, id, tipo);
+    if (ll.length) voci.push(`<div class="ant"><h2>${t}</h2>${ll.map(l => `<a class="ant-v" href="#/nodo/${l.id}">${quadratino(Motore.categoria(I, l.id), 20)}<span class="ell">${esc(Motore.nome(I, l.id))}</span><span class="mono mu">${dataBreve(l.d)}</span></a>`).join('')}</div>`);
+  }
+  return voci.length ? `<section class="antefatti" aria-label="Antefatti e collegamenti">${voci.join('')}</section>` : '';
+}
+/** I tre tempi della vicenda: storie delle ultime 72 ore, storie dei 30 giorni, sole tappe. */
+function treTempi(n) {
+  const I = S.I, f = S.D.imp.scala, tutte = Motore.storieDi(I, n.id), primo = Dati.primoGiorno(S.meta);
+  let voci;
+  if (f === 'mesi') voci = Motore.tappe(I, n.id).slice().reverse().map((x, i) => `<li class="vt-giorno mono">${data(x.d)}</li><li class="vt-voce"><span class="vt-p${i ? '' : ' ultimo'}" aria-hidden="true"></span>${tappaHtml(x, n.id, i ? 'vt-tit' : 'vt-tit forte')}</li>`).join('');
+  else voci = storiePerGiorno(tutte.filter(s => dt(s.u) >= S.D.adesso - S.D.par.finestre[f] * GIORNO_MS).slice(0, S.D.par.ultime_storie), n);
+  const tempo = filo(n.id, f, true);
+  return `<div class="sez-testa"><h2>${f === 'mesi' ? 'Tappe' : 'Storie'}</h2>${segmenti('scala', FINESTRE, f, 'Finestra di tempo')}<a class="link-o" href="#/elenco/${n.id}">${ico('elenco', 16)}<span>Elenco completo<span class="solo-pc"> (${tutte.length})</span></span></a></div>` +
+    (tempo ? `<div class="carta linea-sotto solo-tel">${tempo}</div>` : '') +
+    `<ol class="carta verticale">${voci || `<li class="vuoto">${f === 'oggi' ? 'Niente nelle ultime 72 ore.' : 'Nessuna storia negli ultimi 30 giorni: guarda Mesi e anni.'}</li>`}</ol>` +
+    (primo && n.nato && n.nato.slice(0, 10) < primo ? `<p class="el-vecchie mu">Le storie prima del ${dataBreve(primo)} ${primo.slice(0, 4)} non sono ancora sul dispositivo.<button type="button" class="btn-testo" data-az="vecchie" data-id="${n.id}">Scaricale</button></p>` : '');
+}
 function vistaNodo(id) {
   const I = S.I, n = Motore.nodo(I, id);
   if (!n || !I.genDi.has(n.id)) return '<p class="vuoto">Questa vicenda non c\'è più.</p>';
   if (n.tipo !== 'sotto') return vistaRamo(n);
   const stella = Motore.stella(I, n.id), seg = Motore.seguito(I, n.id);
-  let html = `<div class="nd-testa"><div class="nd-tit">${percorsoHtml(n.id)}<h1 class="nd-nome">${esc(Motore.nome(I, n.id))}</h1>${metaNodo(n.id)}</div>` +
+  let html = `<div class="nd-testa"><div class="nd-tit"><div class="nd-guida">${frecce()}${percorsoHtml(n.id)}</div><h1 class="nd-nome">${esc(Motore.nome(I, n.id))}</h1>${metaNodo(n.id)}${dallaVisita(n.id)}</div>` +
     `<div class="nd-azioni solo-pc"><button type="button" class="btn-quad${stella ? ' tx-o' : ''}" data-az="stella" data-id="${n.id}" aria-pressed="${stella}" aria-label="${stella ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}">${ico('stella', 18, stella ? 'pieno' : '')}</button>` +
     `<button type="button" class="btn-bordo" data-az="segui" data-id="${n.id}" aria-pressed="${seg}">${seg ? ico('spunta', 16) + 'Seguita' : ico('piu', 16) + 'Segui'}</button><button type="button" class="btn-quad" data-az="menu" data-id="${n.id}" aria-label="Altre azioni">${ico('altro', 18)}</button></div></div>`;
-  if ((n.fuso_da || []).length) html += `<div class="unito">${ico('unisci', 16)}<span>Unita in automatico da:</span>${n.fuso_da.filter(f => !(S.D.scelte.separati || []).some(x => x[0] === n.id && x[1] === f.id)).map(f => `<span class="chip-v">${esc(f.nome)}</span><button type="button" class="btn-testo" data-az="separa" data-id="${n.id}" data-x="${f.id}" aria-label="Separa ${esc(f.nome)}">${ico('separa', 15)}Separa</button>`).join('')}</div>`;
-  if (n.separato) html += `<div class="unito">${ico('separa', 16)}<span>Separata su questo dispositivo.</span></div>`;
-  html += lineaSotto(n.id);
+  html += antefatti(n.id) + treTempi(n);
   const nota = S.D.scelte.note[n.id] || '';
   html += nota || S.notaAperta === n.id ? `<div class="carta stato-carta col"><label class="nota-et mu" for="nota">${ico('matita', 14)}La mia nota</label><textarea id="nota" rows="2" data-nota="${n.id}" placeholder="Scrivi qui cosa vuoi ricordare">${esc(nota)}</textarea></div>`
     : `<button type="button" class="btn-testo nota-btn" data-az="nota" data-id="${n.id}">${ico('matita', 14)}Aggiungi una nota</button>`;
-  const storie = Motore.storieDi(I, n.id), mostra = storie.slice(0, Math.max(S.D.par.ultime_storie, 8));
-  const primo = Dati.primoGiorno(S.meta);
-  if (primo && n.nato && n.nato.slice(0, 10) < primo)
-    html += `<p class="el-vecchie mu">Le storie prima del ${dataBreve(primo)} ${primo.slice(0, 4)} non sono ancora sul dispositivo.<button type="button" class="btn-testo" data-az="vecchie" data-id="${n.id}">Scaricale</button></p>`;
-  html += `<div class="sez-testa"><h2>Storie</h2><a class="link-o" href="#/elenco/${n.id}">${ico('elenco', 16)}<span>Elenco completo<span class="solo-pc"> (${storie.length})</span></span></a></div>`;
-  html += `<ol class="carta verticale">${storiePerGiorno(mostra, n) || '<li class="vuoto">Ancora nessuna storia.</li>'}</ol>`;
+  if ((n.fuso_da || []).length) html += `<div class="unito">${ico('unisci', 16)}<span>Unita in automatico da:</span>${n.fuso_da.filter(f => !(S.D.scelte.separati || []).some(x => x[0] === n.id && x[1] === f.id)).map(f => `<span class="chip-v">${esc(f.nome)}</span><button type="button" class="btn-testo" data-az="separa" data-id="${n.id}" data-x="${f.id}" aria-label="Separa ${esc(f.nome)}">${ico('separa', 15)}Separa</button>`).join('')}</div>`;
+  if (n.separato) html += `<div class="unito">${ico('separa', 16)}<span>Separata su questo dispositivo.</span></div>`;
   const parole = S.D.scelte.parole[n.id] || n.parole || [];
   html += `<section class="parole" aria-label="Parole della vicenda"><div class="sez-testa"><h2 class="piccolo-tit">${ico('cancelletto', 16)}Parole della vicenda${infoBtn('parole', 'Parole della vicenda')}</h2><button type="button" class="btn-testo" data-az="parole" data-id="${n.id}">Modifica</button></div><div class="chips">${parole.map(p => `<span class="parola">${esc(p)}</span>`).join('')}</div></section>`;
   return html;
@@ -185,7 +224,7 @@ function vistaNodo(id) {
 function vistaRamo(n) {
   const I = S.I, cat = Motore.categoria(I, n.id), seg = Motore.statoSegui(I, n.id), c = Motore.conteggi(I, n.id);
   const stella = Motore.stella(I, n.id);
-  let html = `<div class="nd-testa"><div class="nd-tit">${n.tipo === 'filone' ? percorsoHtml(n.id) : ''}<h1 class="nd-nome">${n.tipo === 'categoria' ? quadratino(cat, 34) : ''}${esc(Motore.nome(I, n.id))}</h1><div class="meta mu">${n.tipo === 'categoria' ? `<span>${ico('ramo', 14)}${plurale(c.filoni, 'filone', 'filoni')}</span>` : ''}<span>${plurale(c.sotto, 'vicenda', 'vicende')}</span><span>${ico('storia', 14)}${plurale(c.storie, 'storia', 'storie')}</span></div></div>` +
+  let html = `<div class="nd-testa"><div class="nd-tit"><div class="nd-guida">${frecce()}${n.tipo === 'filone' ? percorsoHtml(n.id) : ''}</div><h1 class="nd-nome">${n.tipo === 'categoria' ? quadratino(cat, 34) : ''}${esc(Motore.nome(I, n.id))}</h1><div class="meta mu">${n.tipo === 'categoria' ? `<span>${ico('ramo', 14)}${plurale(c.filoni, 'filone', 'filoni')}</span>` : ''}<span>${plurale(c.sotto, 'vicenda', 'vicende')}</span><span>${ico('storia', 14)}${plurale(c.storie, 'storia', 'storie')}</span></div></div>` +
     `<div class="nd-azioni">${n.tipo === 'filone' ? `<button type="button" class="btn-quad${stella ? ' tx-o' : ''}" data-az="stella" data-id="${n.id}" aria-pressed="${stella}" aria-label="${stella ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}">${ico('stella', 18, stella ? 'pieno' : '')}</button>` : ''}<button type="button" class="btn-bordo" data-az="segui" data-id="${n.id}" aria-pressed="${seg !== 'no'}">${seg === 'seguita' ? ico('spunta', 16) + (n.tipo === 'filone' ? 'Seguito' : 'Seguita') : seg === 'in parte' ? 'In parte' : ico('piu', 16) + 'Segui'}</button></div></div>`;
   if (n.tipo === 'categoria') html += alberoTelefono(cat);
   const gruppi = n.tipo === 'categoria' ? Motore.figli(I, n.id) : [n];
@@ -242,7 +281,7 @@ function vistaStoria(id, ctx, colonna = false) {
   const nn = Motore.notizieVisibili(I, s);
   const prima = nn.find(x => x.e) || nn[0];
   const stella = Motore.stella(I, s.id);
-  let html = `<div class="st-testa mono mu">${ico('calendario', 14)}Storia del ${data(s.p)}${colonna ? `<span class="spinta"></span><button type="button" class="btn-icona${stella ? ' tx-o' : ''}" data-az="stella" data-id="${s.id}" aria-pressed="${stella}" aria-label="${stella ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}">${ico('stella', 18, stella ? 'pieno' : '')}</button><a class="btn-icona" href="#/${S.centro || 'oggi'}" aria-label="Chiudi la storia">${ico('chiudi', 18)}</a>` : ''}</div>` +
+  let html = `<div class="st-testa mono mu">${ico('calendario', 14)}Storia del ${data(s.p)}${colonna ? `<span class="spinta"></span><button type="button" class="btn-icona${stella ? ' tx-o' : ''}" data-az="stella" data-id="${s.id}" aria-pressed="${stella}" aria-label="${stella ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}">${ico('stella', 18, stella ? 'pieno' : '')}</button>${(S.vista || {}).nome === 'storia' ? `<a class="btn-icona" href="#/${S.centro}" aria-label="Chiudi la storia">${ico('chiudi', 18)}</a>` : ''}` : ''}</div>` +
     `${titoloStoriaHtml(s, 'h1', 'st-tit')}<div class="chips st-chips">${dove.map(a => chipNodo(a.id, { lungo: !colonna, incerta: a.m === 'incerta' })).join('')}<button type="button" class="chip-sposta" data-az="sposta" data-id="${s.id}" data-x="${qui || ''}">${ico('sposta', 14)}Sposta</button></div>`;
   if (prima && prima.e) {
     const est = prima.l !== 'it' && prima.it && prima.it.e && !S.D.imp.lingueOriginali.includes(prima.l) && S.D.imp.altreLingue === 'traduci' ? prima.it.e : prima.e;
@@ -342,7 +381,7 @@ function testata() {
   }
   return `<a class="t-logo${dettaglio ? ' su-pc' : ''}" href="#/oggi" aria-label="nodo, vai a Oggi">${segno(30)}<span class="nome-app">nodo</span></a>` +
     (dettaglio ? `<a class="t-indietro solo-tel" href="#/${ind.href}">${ico('indietro', 22)}<span class="ell">${esc(ind.t)}</span></a>` : '') +
-    `<nav class="t-nav solo-pc" aria-label="Sezioni">${SEZIONI.map(([k, i, t]) => `<a href="#/${k}" title="${t}"${(S.vista || r).nome === k ? ' aria-current="page"' : ''}>${ico(i, 18)}<span class="par">${t}</span>${k === 'oggi' && mosse ? `<span class="conta">${mosse}</span>` : ''}</a>`).join('')}</nav><span class="spinta"></span>` +
+    `<nav class="t-nav solo-pc" aria-label="Sezioni"><a href="#/oggi" title="Novità"${(S.vista || r).nome === 'oggi' ? ' aria-current="page"' : ''}>${ico('oggi', 18)}<span class="par">Novità</span>${mosse ? `<span class="conta">${mosse}</span>` : ''}</a></nav><span class="spinta"></span>` +
     `<label class="ricerca t-cerca solo-pc">${ico('cerca', 18)}<input type="search" id="cerca-pc" placeholder="Cerca vicende, storie, luoghi" aria-label="Cerca vicende, storie, luoghi" value="${esc(S.q)}" autocomplete="off"></label>` +
     `<div class="disp segmenti chiari solo-pc" role="group" aria-label="Disposizione dei riquadri">${[['alto', 'Albero in alto'], ['destra', 'Storia a tutta altezza a destra'], ['sinistra', 'Albero a tutta altezza a sinistra']].map(([k, t]) => `<button type="button" data-az="disposizione" data-id="${k}" aria-pressed="${S.D.imp.disp === k}" aria-label="${t}" title="${t}">${ico('disp-' + k, 20)}</button>`).join('')}</div>` +
     `<button type="button" class="t-stato${dettaglio ? ' su-pc' : ''}" data-az="aggiorna" aria-label="Ultimo giro su GitHub: ${giro}. Aggiorna ora"><span class="${S.errore ? '' : 'tx-v'}">${stato}</span><span class="mono">${giro}</span></button>` +

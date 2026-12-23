@@ -12,7 +12,7 @@ sys.path.insert(0, str(QUI))
 from scia_raccoglitore import giro, modelli, prove  # noqa: E402
 from scia_raccoglitore.leggi import LettoreFile, pulisci_url, voci  # noqa: E402
 from scia_raccoglitore.motore import Motore, gruppi_medi  # noqa: E402
-from scia_raccoglitore.util import b64, configurazione, iso, nomi_maiuscoli, taglia  # noqa: E402
+from scia_raccoglitore.util import b64, configurazione, da_iso, iso, nomi_maiuscoli, taglia  # noqa: E402
 import simula  # noqa: E402
 
 PAR = configurazione("parametri.json")
@@ -33,7 +33,7 @@ def _carica(d):
         x = json.loads(p.read_text("utf-8"))
         notizie.update({n["id"]: n for n in x["notizie"]})
         storie.update({s["id"]: s for s in x["storie"]})
-    nodi = {n["id"]: n for n in json.loads((d / "dati" / "albero.json").read_text("utf-8"))["nodi"]}
+    nodi = {n["id"]: n for f in ("albero", "albero-vecchie") for n in json.loads((d / "dati" / f"{f}.json").read_text("utf-8"))["nodi"]}
     return notizie, storie, nodi
 
 
@@ -118,10 +118,14 @@ def test_storia_incerta_e_vivaio(sim):
 def test_formati_sezione_f(sim):
     d = sim[0] / "dati"
     ind = json.loads((d / "indice.json").read_text("utf-8"))
-    assert set(ind) >= {"v", "giro", "ore", "giorni", "albero", "fonti"}
+    assert set(ind) >= {"v", "giro", "ore", "giorni", "albero", "albero_vecchie", "fonti"}
     assert len((d / "indice.json").read_bytes()) < 20000
     for e in ind["ore"] + ind["giorni"]:
         assert len(e["sha"]) == 12
+    vecchie = json.loads((d / "albero-vecchie.json").read_text("utf-8"))["nodi"]
+    limite = iso(da_iso(ind["giro"]) - timedelta(days=PAR["conserva"]["ferme_giorni"]))
+    assert vecchie and all(n["tipo"] == "sotto" and n["ultima"] < limite for n in vecchie)
+    assert all(n["tipo"] != "sotto" or n["ultima"] >= limite for n in json.loads((d / "albero.json").read_text("utf-8"))["nodi"])
     notizie, storie, nodi = _carica(sim[0])
     for n in notizie.values():
         assert set(n) <= {"id", "f", "l", "u", "t", "e", "it", "d"} and len(n["e"]) <= 281

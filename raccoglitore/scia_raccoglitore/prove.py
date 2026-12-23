@@ -15,7 +15,7 @@ def _carica(dati):
             for s in x["storie"]:
                 if s["id"] not in storie or (s["u"], len(s["n"])) >= (storie[s["id"]]["u"], len(storie[s["id"]]["n"])):
                     storie[s["id"]] = s
-    nodi = {n["id"]: n for n in leggi_json(d / "albero.json")["nodi"]}
+    nodi = {n["id"]: n for f in ("albero", "albero-vecchie") for n in leggi_json(d / f"{f}.json", {}).get("nodi", [])}
     return notizie, storie, nodi
 
 

@@ -391,6 +391,7 @@
  "conserva": {
   "ore_giorni": 7,
   "giorni_giorni": 180,
+  "ferme_giorni": 14,
   "archivia_giorni": 365,
   "storie_stato_giorni": 30,
   "vettori_stato_giorni": 7,
@@ -410,7 +411,7 @@
   "giorni_primo_avvio": 30,
   "giorni_promemoria_copia": 30,
   "minuti_nuova_apertura": 30,
-  "ultime_storie": 5,
+  "ultime_storie": 8,
   "elenco_per_volta": [
    10,
    30,
@@ -456,13 +457,21 @@
    "quota_max": 0.65,
    "quota_chiusura": 0.5
   },
-  "albero_scale": {
-   "giorni": 4,
-   "settimane": 28,
-   "mesi": 182,
-   "anni": 730
+  "finestre": {
+   "oggi": 3,
+   "settimane": 30,
+   "mesi": 90
   },
-  "albero_unisci_px": 6,
+  "albero": {
+   "righe": 60,
+   "fonti_piene": 4,
+   "titolo_min": 13,
+   "titolo_max": 36
+  },
+  "oggi": {
+   "pausa_giorni": 7,
+   "per_sezione": 10
+  },
   "parole_max": 8,
   "lingue_originali": [
    "it",
