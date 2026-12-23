@@ -1,6 +1,6 @@
 # nodo - stato della versione 0.4
 
-Stato al 23 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.12), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
+Stato al 23 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.13), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
 
 Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
 
@@ -13,10 +13,13 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 5. **Fuori tema** [fatto]: soglia da 0,25 a 0,15. Scartava 122 notizie su 671, quasi tutte serie. Nel giro di prova: 121 notizie nuove, 18 fuori tema.
 6. **Figli della domenica** [fatto]: tolti dal codice.
 7. **Indirizzo e feed** [fatto]: nodo.nautargo.com nel codice e nei documenti; "Aggiungi un feed" porta al repository da cui l'app è pubblicata.
+7 bis. **Righe del telefono** [fatto]: titolo a tutta larghezza in tutte le schermate, dati e pulsanti su una riga loro (punto 73 bis della specifica). Dal collaudo su Android.
+7 ter. **Antefatti e racconto** [fatto]: titoli veri di prima della prima storia, con link; racconto in Mesi e anni ed esportazione (punti 46 ter e 79).
 
 ## 2. Prove
 
-8. **Automatiche** [fatto]: 23 dell'app e 49 del raccoglitore. Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
+8. **Automatiche** [fatto]: 25 dell'app e 51 del raccoglitore. Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
+9 bis. **Telefono dopo le righe nuove** [fatto]: Chromium a 320, 360 e 780 x 360 px, 14 schermate: nessun titolo più stretto di 150 px, salvo alcune categorie di Cerca a 320 px; nessuno sbordo.
 9. **Browser con i dati veri** [fatto]: Chromium a 390, 800, 1024 e 1440 px; Firefox 153 e WebKitGTK 2.52 a 500 e 1440 px. Nessun errore, nessuno sbordo.
 10. **Non provato** [da verificare]: telefoni veri e Safari.
 
@@ -26,6 +29,8 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 11. **Oggi nella barra del telefono** [deciso]: resta com'è, senza quarta voce.
 12. **Marchi e diritti** [deciso]: nessuna verifica.
+12 bis. **Archivio nel trasferimento** [deciso]: si copia anche il ramo `dati`.
+12 ter. **Racconti brevi** [deciso]: solo titoli veri in fila, niente testi generati.
 13. **Trasferimento in `nodo`** [deciso]: alla fine dei lavori, `docs/trasferimento.md`. In `test` la storia resta, i file spariscono.
 
 ## 4. Da tenere d'occhio
@@ -33,6 +38,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 14. **Effetto del fuori tema a 0,15** [da verificare]: vicenda più grande (limite 40), categoria diversa (limite 20%), `albero.json` (limite 400 kB), durata del giro. Se una misura esce, la prima cosa da provare è 0,20.
 15. **Vicende miste** [aperto]: 17 su 90 nelle letture del 23 dic, oltre il criterio di 3 su 30. Il cambio di modello non le riduce: serve lavorare sul motore.
 16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.
+16 bis. **Antefatti** [da verificare]: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic circa 130 vicende in attesa, 2 per giro.
 
 ## 5. Attività pianificate
 

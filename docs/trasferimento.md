@@ -13,12 +13,12 @@ Legenda: **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
 ## 2. Cosa si copia
 
 4. **Codice** [proposto]: `main` con tutta la storia, così restano i motivi delle scelte. Le pull request non si trasferiscono: restano leggibili in `test`.
-5. **Archivio delle notizie** [aperto]: (a) copiare anche il ramo `dati`, scelta consigliata; (b) ripartire da zero. Con (b) il primo giro prende solo le ultime 72 ore, e le vicende dal 27 nov 2026 si perdono: i feed non le danno più.
+5. **Archivio delle notizie** [deciso]: si copia anche il ramo `dati`. Ripartendo da zero il primo giro prende solo le ultime 72 ore, e le vicende dal 27 nov 2026 si perdono: i feed non le danno più.
 6. **Dati dell'app** [deciso]: niente esportazione. L'archivio del browser non passa da un indirizzo all'altro: si perdono stelle, letti, correzioni, rinomine e note. Le notizie si riscaricano da sole (circa 6,80 MB).
 
 ## 3. Passi, nell'ordine
 
-7. **Chat**: chiedere l'accesso in scrittura a `imo09/nodo`; copiare `main` e, con 5 (a), `dati`; mettere `nodo.nautargo.com` in `CNAME`; togliere le frasi su `test` da `CLAUDE.md`, specifica e guida.
+7. **Chat**: chiedere l'accesso in scrittura a `imo09/nodo`; copiare `main` e `dati`; mettere `nodo.nautargo.com` in `CNAME`; togliere le frasi su `test` da `CLAUDE.md`, specifica e guida.
 8. **Simo, GitHub `nodo`**: Settings > Actions > General > Workflow permissions > Read and write permissions. Settings > Pages > Source: GitHub Actions.
 9. **Simo, Aruba**: record CNAME `nodo` con valore `imo09.github.io`.
 10. **Simo, GitHub `nodo`**: Settings > Pages > Custom domain: `nodo.nautargo.com`; a controllo verde, Enforce HTTPS.

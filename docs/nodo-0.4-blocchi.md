@@ -12,11 +12,12 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | 9 | Misure del 30 dic | attività pianificata, senza codice | dal 30 dic |
 | 10 | Nuovo modello di somiglianza | - | [fatto] il 23 dic: provato, non si cambia |
 | 11 | Primo avvio più leggero | - | [fatto] il 23 dic |
-| 12 | Racconto nel tempo | 12.1 [fatto]; 12.2 e 12.3 una chat | in corso |
+| 12 | Racconto nel tempo | - | [fatto] il 23 dic |
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
+| 15 | Vicende miste | una chat, dopo le misure del 30 dic | [proposto] |
 | 14 | Trasferimento nel repository `nodo` | Simo e una chat, `docs/trasferimento.md` | per ultimo |
 
-1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; poi 12.2; poi 13.3; il 14 chiude.
+1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; poi il 15; poi 13.3; il 14 chiude.
 
 ## B. Blocco 8 - Collaudo della 0.3
 
@@ -59,6 +60,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 25. **12.2 Antefatti prima del 27 nov** [proposto, prossimo blocco]: per ogni vicenda con una firma, una ricerca su Google News limitata alle fonti di nodo e alle date prima della nascita (`site:`, `before:`, `after:`). Prova del 23 dic con "Garlasco": 100 titoli da fine agosto a novembre, con data e testata. Entrano come tappe, con titolo vero e link, solo se somigliano alla vicenda; una vicenda per giro, per non superare i limiti di Google. Da misurare: quanti antefatti sbagliati su 30.
 26. **12.3 Racconti brevi** [aperto]: (a) solo titoli veri, una riga per tappa, da leggere in fila o esportare; (b) testi generati, che i punti 8 e 15 della specifica escludono. Proposta: (a), dopo il 12.2.
 27. **Prima del codice**: Simo sceglie cosa tenere; poi i criteri.
+27 bis. **Esito** [fatto, 23 dic]: 12.2 in `antefatti.py`, 2 vicende per giro, 1 antefatto sbagliato e 3 deboli su 30 (`docs/prove.md`); 12.3 (a), il racconto in Mesi e anni e nell'esportazione.
 
 ## G. Blocco 13 - Verso la 1.0
 
@@ -71,6 +73,10 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 ## G bis. Blocco 14 - Trasferimento
 
 33 bis. **Tutto in** `docs/trasferimento.md`: cosa si copia, chi fa cosa, pulizia di `test`. Si fa alla fine dei lavori [deciso].
+
+## G ter. Blocco 15 - Vicende miste
+
+33 ter. **Perché** [proposto]: 17 vicende miste su 90, il criterio è 3 su 30. Il modello non le riduce (blocco 10): si lavora sulle regole del motore, dopo le misure del 30 dic. Prima il criterio e le letture alla cieca, poi il codice.
 
 ## H. Testo da incollare in ogni chat
 

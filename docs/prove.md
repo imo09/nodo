@@ -139,3 +139,12 @@ Riaccesi sul modello attuale: vicenda più grande da 28 a 45, storie in una vice
 - **Una sola lettura**: miste e fuori tema giudicati da una sola lettura; "mista" è un giudizio, non una misura.
 - **Il modello attuale non rispetta il 3 su 30**: 17 su 90 contando anche la prima lettura. Il rimedio va cercato nel motore, non nel modello [proposto].
 - **Feed non raggiunti dalla prova**: ANSA, askanews, BBC, France 24, DW, Euronews.
+
+## Blocco 12.2 della 0.4 - Antefatti (23 dic 2026)
+
+- **Criterio**: non più di 3 antefatti sbagliati su 30, fissato prima di leggere. Ricerche vere su Google News, titoli letti uno per uno.
+- **Prima prova** (29 vicende): sbagliati concentrati nelle vicende generiche (Inps, Stellantis, Nobel, Dolomiti), tutte con coesione sotto 0,50. Aggiunta quella soglia.
+- **Seconda prova** (23 vicende nuove, somiglianza 0,65, 3 storie): almeno 6 sbagliati su 30, non passa. Quasi tutti sotto 0,70 o in vicende di 3 storie.
+- **Terza prova** (24 vicende nuove, somiglianza 0,70, 4 storie): 1 sbagliato (un guasto dei servizi Apple in una causa fra OpenAI e Apple) e 3 deboli, stessa persona ma altro tema. Passa. Antefatti trovati per 13 vicende su 24.
+- **Limite di Google**: errore 429 dopo circa 23 ricerche in 45 secondi. Due per giro restano lontane.
+- **Limiti**: una sola lettura; solo fonti italiane; link di Google News, che portano all'articolo.
