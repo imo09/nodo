@@ -86,7 +86,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 40. **Fatto** [fatto]: esito e misure nella riga Stato del blocco 1 di `docs/nodo-0.3-blocchi.md`; fonti, scarti, registro e pubblicazione nei punti 35, 36, 50, 51 e 95 della specifica.
 41. **Per il blocco 2**: `fuori_tema_min` a 0,25 fa entrare più storie con punteggio di filone basso (`cf`); le rassegne già salvate spariscono quando il blocco 2 alza `ricostruzione.versione`.
-42. **Fuori tema** [aperto]: titoli inglesi corti senza estratto (AP, Reuters) restano sotto soglia anche se seri. Con soglia 0 entrerebbe quasi tutto (3 persi su 101), ma sotto 0,25 la categoria è quasi a caso. Un modello migliore (blocco 6) può cambiare il quadro.
+42. **Fuori tema** [deciso, 0,25]: titoli inglesi corti senza estratto (AP, Reuters) restano sotto soglia anche se seri. Con soglia 0 entrerebbe quasi tutto (3 persi su 101), ma sotto 0,25 la categoria è quasi a caso. Si ritara quando cambia il modello di somiglianza, insieme alle altre soglie (`docs/prove.md`, blocco 6).
 43. **Prove** [fatto]: 34 del raccoglitore e 17 dell'app; un giro vero in locale con i modelli veri sullo stato del 22 dic, senza ANSA, BBC, France 24, DW ed Euronews (siti non raggiungibili dalla sessione).
 
 ## 12. Blocco 2 - motore delle vicende, tappe e legami (23 dic 2026)
