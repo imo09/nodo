@@ -1,5 +1,5 @@
 {
- "_nota": "Feed da confermare nella prova P1. Per aggiungere una fonte: copia un blocco, cambia id, nome e feed. tipo: agenzia, pubblico, privata. google: true se il feed è una ricerca Google News. paese: paese della testata, usato quando la storia non cita luoghi. suffissi: code del titolo da togliere.",
+ "_nota": "Feed da confermare nella prova P1. Per aggiungere una fonte: copia un blocco, cambia id, nome e feed. tipo: agenzia, pubblico, privata. google: true se il feed è una ricerca Google News (con when:1d: senza limite di tempo Google mette davanti voci vecchie). paese: paese della testata, usato quando la storia non cita luoghi. suffissi: code del titolo da togliere.",
  "fonti": [
   {
    "id": "ansa",
@@ -44,6 +44,125 @@
    "paese": "it"
   },
   {
+   "id": "agi",
+   "nome": "AGI",
+   "lingue": [
+    "it"
+   ],
+   "tipo": "agenzia",
+   "predefinita": true,
+   "valutazione": {
+    "ente": "",
+    "giudizio": "non valutata",
+    "link": ""
+   },
+   "feed": [
+    {
+     "url": "https://www.agi.it/politica/rss",
+     "lingua": "it",
+     "sezione": "politica"
+    },
+    {
+     "url": "https://www.agi.it/cronaca/rss",
+     "lingua": "it",
+     "sezione": "cronaca"
+    },
+    {
+     "url": "https://www.agi.it/estero/rss",
+     "lingua": "it",
+     "sezione": "esteri"
+    },
+    {
+     "url": "https://www.agi.it/economia/rss",
+     "lingua": "it",
+     "sezione": "economia"
+    }
+   ],
+   "paese": "it"
+  },
+  {
+   "id": "adnkronos",
+   "nome": "Adnkronos",
+   "lingue": [
+    "it"
+   ],
+   "tipo": "agenzia",
+   "predefinita": true,
+   "valutazione": {
+    "ente": "",
+    "giudizio": "non valutata",
+    "link": ""
+   },
+   "feed": [
+    {
+     "url": "https://www.adnkronos.com/RSS_Politica.xml",
+     "lingua": "it",
+     "sezione": "politica"
+    },
+    {
+     "url": "https://www.adnkronos.com/RSS_Cronaca.xml",
+     "lingua": "it",
+     "sezione": "cronaca"
+    },
+    {
+     "url": "https://www.adnkronos.com/RSS_Esteri.xml",
+     "lingua": "it",
+     "sezione": "esteri"
+    },
+    {
+     "url": "https://www.adnkronos.com/RSS_Economia.xml",
+     "lingua": "it",
+     "sezione": "economia"
+    }
+   ],
+   "paese": "it"
+  },
+  {
+   "id": "askanews",
+   "nome": "askanews",
+   "lingue": [
+    "it"
+   ],
+   "tipo": "agenzia",
+   "predefinita": true,
+   "valutazione": {
+    "ente": "",
+    "giudizio": "non valutata",
+    "link": ""
+   },
+   "feed": [
+    {
+     "url": "https://askanews.it/feed/",
+     "lingua": "it",
+     "sezione": ""
+    }
+   ],
+   "paese": "it"
+  },
+  {
+   "id": "rainews",
+   "nome": "Rai News",
+   "lingue": [
+    "it"
+   ],
+   "tipo": "pubblico",
+   "predefinita": true,
+   "valutazione": {
+    "ente": "",
+    "giudizio": "non valutata",
+    "link": ""
+   },
+   "feed": [
+    {
+     "url": "https://news.google.com/rss/search?q=site:rainews.it/articoli+when:1d&hl=it&gl=IT&ceid=IT:it",
+     "lingua": "it",
+     "sezione": "",
+     "google": true
+    }
+   ],
+   "paese": "it"
+  },
+  {
    "id": "rsi",
    "nome": "RSI",
    "lingue": [
@@ -59,10 +178,9 @@
    },
    "feed": [
     {
-     "url": "https://news.google.com/rss/search?q=site:rsi.ch&hl=it&gl=CH&ceid=CH:it",
+     "url": "https://www.rsi.ch/info/?f=rss",
      "lingua": "it",
-     "sezione": "",
-     "google": true
+     "sezione": ""
     }
    ],
    "paese": "ch"
@@ -103,6 +221,29 @@
     }
    ],
    "paese": "gb"
+  },
+  {
+   "id": "ap",
+   "nome": "AP",
+   "lingue": [
+    "en"
+   ],
+   "tipo": "agenzia",
+   "predefinita": true,
+   "valutazione": {
+    "ente": "",
+    "giudizio": "non valutata",
+    "link": ""
+   },
+   "feed": [
+    {
+     "url": "https://news.google.com/rss/search?q=site:apnews.com/article+when:1d&hl=en-US&gl=US&ceid=US:en",
+     "lingua": "en",
+     "sezione": "",
+     "google": true
+    }
+   ],
+   "paese": "us"
   },
   {
    "id": "france24",
@@ -185,7 +326,7 @@
    },
    "feed": [
     {
-     "url": "https://news.google.com/rss/search?q=site:efe.com&hl=es&gl=ES&ceid=ES:es",
+     "url": "https://news.google.com/rss/search?q=site:efe.com+when:1d&hl=es&gl=ES&ceid=ES:es",
      "lingua": "es",
      "sezione": "",
      "google": true
@@ -213,7 +354,7 @@
    },
    "feed": [
     {
-     "url": "https://news.google.com/rss/search?q=site:rtve.es/noticias&hl=es&gl=ES&ceid=ES:es",
+     "url": "https://news.google.com/rss/search?q=site:rtve.es/noticias+when:1d&hl=es&gl=ES&ceid=ES:es",
      "lingua": "es",
      "sezione": "",
      "google": true
@@ -241,7 +382,7 @@
    },
    "feed": [
     {
-     "url": "https://news.google.com/rss/search?q=site:reuters.com&hl=en-US&gl=US&ceid=US:en",
+     "url": "https://news.google.com/rss/search?q=site:reuters.com+when:1d&hl=en-US&gl=US&ceid=US:en",
      "lingua": "en",
      "sezione": "",
      "google": true

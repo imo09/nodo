@@ -79,7 +79,17 @@
   "Serie B",
   "Coppa Italia",
   "Mondiali",
-  "Mundial 2026"
+  "Mundial 2026",
+  "NFL",
+  "NCAA",
+  "NHL",
+  "MLB",
+  "WNBA",
+  "Super Bowl",
+  "quarterback",
+  "touchdown",
+  "Supercoppa",
+  "slalom"
  ],
  "seri": [
   "scontri",
@@ -138,6 +148,7 @@
   "BonoLoto",
   "Lotería",
   "Primitiva",
+  "Superenalotto",
   "Noticias de",
   "Noticias Murcia",
   "24 HORAS",
@@ -161,13 +172,22 @@
   "20 ans de France 24",
   "SEIDISERA",
   "Podcast:",
-  "PODCAST:"
+  "PODCAST:",
+  "Latest news bulletin",
+  "Europe Today",
+  "Europe Tonight",
+  "News kompakt",
+  "Morning Bid",
+  "PRIME PAGINE",
+  "la semaine en images",
+  "la settimana in immagini",
+  "le notizie delle"
  ],
  "schemi": [
   "\\(\\d+\\./\\d+\\)",
   "\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b",
   "\\| \\d{2}/\\d{2}",
-  "^RG \\d",
+  "\\bRG (?:delle )?\\d",
   "\\b\\d{1,2}\\.\\d{1,2}\\.\\d{4}\\b"
  ],
  "prefissi": [
@@ -181,5 +201,10 @@
   ">ANSA-BOX/",
   "ANSA-BOX/",
   "ANSA Newsroom \\|"
+ ],
+ "testatine": [
+  "[^()]{0,60}(?:\\([^()]{1,40}\\)[^()]{0,20})?\\(askanews\\)",
+  "\\(Adnkronos\\)",
+  "AGI(?:/Vista)?"
  ]
 }
