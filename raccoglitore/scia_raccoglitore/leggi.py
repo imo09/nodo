@@ -80,7 +80,7 @@ def voci(contenuto, fonte, feed, ora, par):
         out.append({
             "id": sha1(u), "f": fonte["id"], "l": feed.get("lingua") or fonte["lingue"][0], "u": u,
             "t": taglia(t, 300), "e": taglia(e, par["normalizza"]["estratto_max"]), "d": iso(_data(v, ora)),
-            "_sez": feed.get("sezione", ""), "_nome": nome,
+            "_sez": feed.get("sezione", ""), "_nome": nome, **({"_sito": v.get("source", {}).get("href", "")} if feed.get("siti") else {}),
         })
     return out
 

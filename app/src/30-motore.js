@@ -276,6 +276,9 @@ const Motore = (() => {
     if (x.s) return titolo(I, x.s);
     return !x.it || I.D.imp.lingueOriginali.includes(x.tl) || I.D.imp.altreLingue !== 'traduci' ? { t: x.t, l: x.tl } : { t: x.it, l: 'it', tradotto: x.tl, originale: x.t };
   }
+  /** Racconto di una vicenda: solo titoli veri, dal primo antefatto (cercato dal raccoglitore, con link) all'ultima tappa. */
+  const antefatti = (I, id) => (I.D.antefatti.get(I.vero(id)) || []).filter(x => I.D.imp.fonti[x.f] !== false);
+  const racconto = (I, id) => [...antefatti(I, id), ...tappe(I, id)];
   const inizioFinestra = (I, f, al) => (f === 'mesi' ? 0 : (al || t(I.D.adesso)) - I.D.par.finestre[f] * G);
   /** Punti della vicenda nella finestra: solo le tappe in Mesi e anni, tutte le storie nelle altre. al: fine della finestra
       quando l'albero è riavvolto (0 = adesso). */
@@ -405,6 +408,7 @@ const Motore = (() => {
       `${c.storie} storie - ${c.fonti} fonti${c.dal ? ' - dal ' + dataTxt(c.dal) : ''}`];
     const nota = I.D.scelte.note[n.id];
     if (nota) righe.push('', `> ${nota.replace(/\n/g, '\n> ')}`);
+    if (n.tipo === 'sotto') righe.push('', '## Racconto', '', ...racconto(I, id).map(x => `- ${dataTxt(x.d)}: ${x.u ? `[${x.t}](${x.u}) (${fonteNome(I, x.f)})` : titoloTappa(I, x).t}`));
     righe.push('', '## Storie');
     for (const s of storieDi(I, id)) {
       righe.push('', `### ${dataTxt(s.p)} - ${titolo(I, s).t}`);
@@ -469,7 +473,7 @@ const Motore = (() => {
   return {
     scelteVuote, impostazioniVuote, migra, migraScelte, indice, nodo, nome, figli, discendenti, antenati, categoria, haFigliSotto,
     storieDi, assegnazione, doveSta, ultima, visto, nuovo, nonViste, segnaLetti, puoCadere, seguito, statoSegui, segui, stella, cambiaStella,
-    oggi, frase, daQuando, tappe, titoloTappa, punti, copertura, giorno, legami, righe, giorniIndietro, posti, titolo, notizieVisibili, fontiVisibili, fonteNome, conteggi, cerca, markdown,
+    oggi, frase, daQuando, tappe, antefatti, racconto, titoloTappa, punti, copertura, giorno, legami, righe, giorniIndietro, posti, titolo, notizieVisibili, fontiVisibili, fonteNome, conteggi, cerca, markdown,
     daTenere, copia, unisciCopia, intervallo, tacche, vettore, coseno, storiaVisibile
   };
 })();

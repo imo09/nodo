@@ -728,18 +728,21 @@ class Motore:
             return
         vett = {x[0]: da_b64(x[1]) for x in nodo["_vs"]}
         v = np.stack([vett.get(x["id"], np.zeros(384, np.float32)) for x in tutte])
-        nuovo, t = 1 - v @ v.T, np.array([da_iso(x["d"]).timestamp() for x in tutte])
-        lontano = abs(t[:, None] - t) / max(1.0, t[-1] - t[0])
+        t = np.array([da_iso(x["d"]).timestamp() for x in tutte])
         fonti = np.array([min(x["nf"], pt["fonti_piene"]) for x in tutte]) / pt["fonti_piene"]
-        scelte = list(dict.fromkeys([0, len(tutte) - 1]))
-        while len(scelte) < min(pt["max"], len(tutte)):
+        nodo["tappe"] = [tutte[i] for i in self.spaziate(v, t, list(dict.fromkeys([0, len(tutte) - 1])), pt["max"], pt["peso_fonti"] * fonti)]
+
+    def spaziate(self, v, t, scelte, massimo, extra=0):
+        """Aggiunge alle scelte, una alla volta, quella più diversa e più lontana nel tempo (v: vettori, t: secondi)."""
+        nuovo, lontano = 1 - v @ v.T, abs(t[:, None] - t) / max(1.0, t[-1] - t[0])
+        while len(scelte) < min(massimo, len(t)):
             diverso = nuovo[:, scelte].min(axis=1)
-            punti = np.where(diverso >= pt["nuovo_min"], diverso + lontano[:, scelte].min(axis=1) + pt["peso_fonti"] * fonti, -1)
+            punti = np.where(diverso >= self.par["tappe"]["nuovo_min"], diverso + lontano[:, scelte].min(axis=1) + extra, -1)
             punti[scelte] = -1
             if punti.max() < 0:
                 break
             scelte.append(int(punti.argmax()))
-        nodo["tappe"] = [tutte[i] for i in sorted(scelte)]
+        return sorted(scelte)
 
     def _peso(self, nodo):
         """Da 0 a 1: fonti, lingue e storie delle ultime ore, ognuna fino a un pieno."""

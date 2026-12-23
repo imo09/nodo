@@ -88,6 +88,16 @@
   "fonti_piene": 4,
   "peso_fonti": 0.5
  },
+ "antefatti": {
+  "_nota": "Titoli di prima che nodo leggesse la vicenda, cercati una volta sola su Google News fra le fonti italiane. Poche ricerche per giro: dopo una ventina di seguito Google rifiuta.",
+  "per_giro": 2,
+  "storie_min": 4,
+  "coesione_min": 0.5,
+  "somiglianza_min": 0.7,
+  "giorni": 180,
+  "max": 3,
+  "siti": {"ansa": "ansa.it", "agi": "agi.it", "adnkronos": "adnkronos.com", "askanews": "askanews.it", "rainews": "rainews.it", "rsi": "rsi.ch"}
+ },
  "legami": {
   "max": 3,
   "somiglianza_min": 0.4,

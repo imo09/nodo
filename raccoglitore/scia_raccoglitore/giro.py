@@ -2,7 +2,7 @@
 import pathlib, time
 from datetime import timedelta
 
-from . import modelli
+from . import antefatti, modelli
 from .leggi import LettoreFile, LettoreRete, leggi_tutto
 from .filtri import Filtri
 from .motore import Motore
@@ -123,6 +123,7 @@ def esegui(dati, stato_dir, modello="vero", tabella=None, feed_cartella=None, or
         pubblicate = [n for p in sorted((pathlib.Path(dati) / "giorni").glob("*.json")) for n in leggi_json(p, {}).get("notizie", [])]
         motore.ricostruisci(pubblicate, lambda n: filtri.scarto(filtri.titolo(n["t"], suffissi.get(n["f"], ()))))
     cambiate = motore.esegui(buone, vett)
+    antefatti.cerca(dati, motore, vettori, lettore, filtri, ora, par, reg)
     pota_stato(stato, ora, par)
     reg["durata_s"] = round(time.time() - t0, 1)
     if ricostruito:  # le altre sono già nei pezzi pubblicati e si aggiornano lì

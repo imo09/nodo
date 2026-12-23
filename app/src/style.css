@@ -590,6 +590,7 @@ body[data-rotta="impostazioni"] .barra,body[data-rotta="fonti"] .barra,body[data
 .ant h2{font:600 12px var(--ui);letter-spacing:.7px;text-transform:uppercase;color:var(--mu)}
 .ant a:not(.ant-v){display:block}
 .ant-t{font:500 16px/1.3 var(--ftit)}
+.ant a+.mono{margin-top:6px}
 .ant-v{display:flex;align-items:center;gap:8px;min-height:32px}
 .ant-v .mono{margin-left:auto}
 :is(.ant-v,.oc-prima) .mono{white-space:nowrap;flex:none}

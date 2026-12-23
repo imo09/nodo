@@ -6,7 +6,7 @@ from .util import chiave_ora, da_iso, giorno, iso, leggi_json, scrivi_json
 
 CAMPI_STORIA = ("id", "t", "tl", "n", "nf", "p", "u", "s", "cf", "dove")  # il vettore sta in vettori/, non qui
 CAMPI_NODO = ("id", "tipo", "nome", "gen", "nato", "alias", "parole", "ns", "ultima", "stato", "fuso_da",
-              "firma", "serie", "tappe", "legami", "peso")
+              "firma", "serie", "tappe", "legami", "peso", "ant")  # ant: quanti antefatti ha in antefatti/ID.json
 
 
 def pubblica_storia(st):

@@ -1,6 +1,6 @@
 /* 80-app: avvio, rotte, disegno, azioni, aggiornamento, apertura animata. */
 const S = {
-  I: null, D: { nodi: new Map(), storie: new Map(), notizie: new Map(), fonti: [], fontiStato: {}, scelte: null, imp: null, par: PARAMETRI, adesso: new Date() },
+  I: null, D: { nodi: new Map(), storie: new Map(), notizie: new Map(), fonti: [], fontiStato: {}, antefatti: new Map(), scelte: null, imp: null, par: PARAMETRI, adesso: new Date() },
   meta: {}, rotta: { nome: 'oggi' }, vista: null, tab: 'oggi', centro: 'oggi', fondo: 'oggi', rif: null, aggiornando: false, errore: null, ultimoOk: false,
   vistaPref: 'tutti', elencoVista: 'storie', elencoQuanti: 10, aperte: new Set(), q: '', paroleAperte: true,
   sel: new Set(), selModo: false, notaAperta: null, alb: { filtro: 'seguiti', aperti: new Set(), chiusi: new Set(), righe: [], visto: null, indietro: null, corre: null },  // indietro: giorni di Riavvolgi (null: chiuso)
@@ -159,6 +159,8 @@ function suRotta() {
 function visita(id) {
   if (!S.visite.has(id) || Motore.nonViste(S.I, id)) S.visite.set(id, S.D.scelte.visti[id] || null);
   Motore.segnaLetti(S.I, [id]); salvaScelte();
+  // gli antefatti stanno in un file per vicenda, scaricato alla prima apertura (poi lo tiene il service worker)
+  if (S.D.nodi.get(id).ant && !S.D.antefatti.has(id)) Dati.json(`antefatti/${id}.json`).then(x => { S.D.antefatti.set(id, x); disegna(); }, () => {});
 }
 /** Accanto a una storia il centro mostra la sua vicenda, o l'elenco da cui è stata scelta. */
 function centroDi(v) {

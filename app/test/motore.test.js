@@ -48,7 +48,7 @@ function dati(extra = {}) {
   const fonti = [{ id: 'ansa', nome: 'ANSA', predefinita: true }, { id: 'dw', nome: 'Deutsche Welle', predefinita: true }];
   const D = {
     nodi: new Map(nodi.map(n => [n.id, n])), storie: new Map(storie.map(s => [s.id, s])), notizie: new Map(notizie.map(n => [n.id, n])),
-    fonti, par: PAR, adesso: ADESSO, scelte: Motore.scelteVuote(PAR), imp: Motore.impostazioniVuote(fonti, PAR)
+    fonti, antefatti: new Map(), par: PAR, adesso: ADESSO, scelte: Motore.scelteVuote(PAR), imp: Motore.impostazioniVuote(fonti, PAR)
   };
   Object.assign(D.scelte, extra.scelte || {});
   Object.assign(D.imp, extra.imp || {});

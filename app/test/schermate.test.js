@@ -91,9 +91,9 @@ test('categoria con albero, sotto-filone con figli, sotto-filone, storia, elenco
   assert.match(testo(d), /Storie/);
   assert.ok(d.querySelector('.linea-sotto .filo .pt'), 'linea del tempo del sotto-filone');
   assert.ok(d.querySelectorAll('.verticale .vt-giorno').length >= 2, 'storie raggruppate per giorno');
-  // i tre tempi: in Mesi e anni restano le tappe; ogni storia ha la sua stella
+  // i tre tempi: in Mesi e anni resta il racconto; ogni storia ha la sua stella
   dove(d).querySelector('[data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
-  assert.match(testo(d), /Com'è iniziata/); assert.equal(d.querySelector('.sez-testa h2').textContent, 'Tappe');
+  assert.match(testo(d), /Com'è iniziata/); assert.equal(d.querySelector('.sez-testa h2').textContent, 'Racconto');
   assert.ok(!/\bcausa\b/i.test(d.querySelector('.antefatti').textContent));
   dove(d).querySelector('[data-az="scala"][data-id="settimane"]').click(); await aspetta(40);
   const st = d.querySelector('.verticale [data-az="stella"]').dataset.id;
@@ -311,6 +311,34 @@ test('dati: le vicende ferme arrivano dal loro file, che si riscarica solo quand
   assert.ok(chiesti.includes('albero.json') && !chiesti.includes('albero-vecchie.json'), chiesti.join(' '));
   assert.equal(w.eval('S.D.nodi.size'), albero.length, 'nessuna vicenda sparisce');
   assert.deepEqual(errori, []);
+});
+
+test('antefatti: si scaricano aprendo la vicenda, stanno in cima al racconto e portano all\'articolo', async () => {
+  const { w, d, va, chiesti, errori } = await apri(), id = idDi(PORTO), f = `antefatti/${id}.json`;
+  w.eval(`{ const vero = window.fetch; window.fetch = async u => { const r = await vero(u); return u.includes('${f}') ? { ok: true, json: async () => [{ id: 'a1', t: 'Il primo ricorso', d: '2026-09-01T08:00:00Z', f: 'ansa', u: 'https://news.google.com/rss/articles/1' }] } : r; }; }`);
+  await va('#/nodo/' + id);
+  assert.ok(!chiesti.includes(f), 'senza antefatti non si chiede nulla');
+  await va('#/albero');
+  w.eval(`S.D.nodi.get('${id}').ant = 1`);
+  await va('#/nodo/' + id); await aspetta(60);
+  assert.match(d.querySelector('.antefatti .ant').textContent, /Antefatti.*1 set 2026.*Il primo ricorso/);
+  dove(d).querySelector('[data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
+  const primo = dove(d).querySelector('.verticale .vt-voce a');
+  assert.equal(primo.getAttribute('href'), 'https://news.google.com/rss/articles/1');
+  assert.match(w.eval(`Motore.markdown(S.I, '${id}')`), /## Racconto\n\n- 1 set 2026: \[Il primo ricorso\]/);
+  await va('#/albero');
+  await va('#/nodo/' + id);
+  assert.equal(chiesti.filter(p => p === f).length, 1, 'una volta sola');
+  assert.deepEqual(errori, []);
+});
+
+test('telefono: accanto al nome di una categoria restano solo freccia e menu', async () => {
+  const { d, va } = await apri();
+  await va('#/albero');
+  const b = d.querySelector('.ea-apri');
+  assert.equal(b.querySelector('strong').parentElement.className, 'ea-t');
+  assert.match(b.querySelector('.ea-t .mu').textContent, /filon/);
+  assert.equal(b.querySelector('.etichetta'), null);
 });
 
 test('i vettori si scaricano solo dopo una correzione, i giorni anche dopo una ricostruzione', async () => {

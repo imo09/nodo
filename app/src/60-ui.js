@@ -166,14 +166,16 @@ function dallaVisita(id) {
   const k = dopo(Motore.tappe(S.I, id).map(x => x.d)), s = dopo(Motore.storieDi(S.I, id, false).map(x => x.u));
   return k || s ? `<p class="nd-visita">${ico('letti', 15)}Dall'ultima visita ${k ? plurale(k, 'tappa nuova', 'tappe nuove') : plurale(s, 'storia nuova', 'storie nuove')}</p>` : '';
 }
-/** Una tappa: porta alla sua storia, se è ancora sul dispositivo. */
+/** Una tappa: porta alla sua storia, se è ancora sul dispositivo; un antefatto porta all'articolo. */
 function tappaHtml(x, nid, cls) {
+  if (x.u) return `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"><span class="${cls}">${esc(x.t)}</span><span class="vt-sotto mu">${esc(Motore.fonteNome(S.I, x.f))} ${ico('esterno', 12)}</span></a>`;
   const t = Motore.titoloTappa(S.I, x), corpo = `<span class="${cls}" lang="${t.l}">${esc(t.t)}</span><span class="vt-sotto mu">${plurale(x.nf, 'fonte', 'fonti')}${t.tradotto ? ` <span class="lingua tradotta">${lingua(t.tradotto)} tradotto</span>` : ''}</span>`;
   return x.s ? `<a href="#/storia/${x.id}/${nid}">${corpo}</a>` : `<span class="vt-ferma">${corpo}</span>`;
 }
-/** Com'è iniziata e legami con le altre vicende (mai "causa": sono antefatti e collegamenti calcolati). */
+/** Antefatti, com'è iniziata e legami con le altre vicende (mai "causa": sono antefatti e collegamenti calcolati). */
 function antefatti(id) {
-  const I = S.I, tt = Motore.tappe(I, id), voci = [];
+  const I = S.I, tt = Motore.tappe(I, id), prima = Motore.antefatti(I, id), voci = [];
+  if (prima.length) voci.push(`<div class="ant"><h2>Antefatti</h2>${prima.map(x => `<span class="mono mu">${data(x.d)}</span>${tappaHtml(x, id, 'ant-t')}`).join('')}</div>`);
   if (tt.length > 1) voci.push(`<div class="ant"><h2>Com'è iniziata</h2><span class="mono mu">${data(tt[0].d)}</span>${tappaHtml(tt[0], id, 'ant-t')}</div>`);
   for (const [tipo, t] of [['da', 'Da dove viene'], ['a', 'Cosa ne è nato'], ['con', 'Collegate']]) {
     const ll = Motore.legami(I, id, tipo);
@@ -181,14 +183,14 @@ function antefatti(id) {
   }
   return voci.length ? `<section class="antefatti" aria-label="Antefatti e collegamenti">${voci.join('')}</section>` : '';
 }
-/** I tre tempi della vicenda: storie delle ultime 72 ore, storie dei 30 giorni, sole tappe. */
+/** I tre tempi della vicenda: storie delle ultime 72 ore, storie dei 30 giorni, racconto (antefatti e tappe, dal primo a oggi). */
 function treTempi(n) {
   const I = S.I, f = S.D.imp.scala, tutte = Motore.storieDi(I, n.id), primo = Dati.primoGiorno(S.meta);
   let voci;
-  if (f === 'mesi') voci = Motore.tappe(I, n.id).slice().reverse().map((x, i) => `<li class="vt-giorno mono">${data(x.d)}</li><li class="vt-voce"><span class="vt-p${i ? '' : ' ultimo'}" aria-hidden="true"></span>${tappaHtml(x, n.id, i ? 'vt-tit' : 'vt-tit forte')}</li>`).join('');
+  if (f === 'mesi') voci = Motore.racconto(I, n.id).map((x, i, tt) => `<li class="vt-giorno mono">${data(x.d)}</li><li class="vt-voce"><span class="vt-p${i < tt.length - 1 ? '' : ' ultimo'}" aria-hidden="true"></span>${tappaHtml(x, n.id, i < tt.length - 1 ? 'vt-tit' : 'vt-tit forte')}</li>`).join('');
   else voci = storiePerGiorno(tutte.filter(s => dt(s.u) >= S.D.adesso - S.D.par.finestre[f] * GIORNO_MS).slice(0, S.D.par.ultime_storie), n);
   const tempo = filo(n.id, f, true);
-  return `<div class="sez-testa"><h2>${f === 'mesi' ? 'Tappe' : 'Storie'}</h2>${segmenti('scala', FINESTRE, f, 'Finestra di tempo')}<a class="link-o" href="#/elenco/${n.id}">${ico('elenco', 16)}<span>Elenco completo<span class="solo-pc"> (${tutte.length})</span></span></a></div>` +
+  return `<div class="sez-testa"><h2>${f === 'mesi' ? 'Racconto' : 'Storie'}</h2>${segmenti('scala', FINESTRE, f, 'Finestra di tempo')}<a class="link-o" href="#/elenco/${n.id}">${ico('elenco', 16)}<span>Elenco completo<span class="solo-pc"> (${tutte.length})</span></span></a></div>` +
     (tempo ? `<div class="carta linea-sotto solo-tel">${tempo}</div>` : '') +
     `<ol class="carta verticale">${voci || `<li class="vuoto">${f === 'oggi' ? 'Niente nelle ultime 72 ore.' : 'Nessuna storia negli ultimi 30 giorni: guarda Mesi e anni.'}</li>`}</ol>` +
     (primo && n.nato && n.nato.slice(0, 10) < primo ? `<p class="el-vecchie mu">Le storie prima del ${dataBreve(primo)} ${primo.slice(0, 4)} non sono ancora sul dispositivo.<button type="button" class="btn-testo" data-az="vecchie" data-id="${n.id}">Scaricale</button></p>` : '');
