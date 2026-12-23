@@ -75,7 +75,9 @@ def test_scarti(sim):
     _, registri = sim
     sc = {k: sum(r["notizie"]["scartate"][k] for r in registri) for k in ("percorso", "fuori_tema")}
     assert sc["percorso"] >= 3          # opinione, sport, diretta
-    assert sc["fuori_tema"] >= 2        # calcio senza percorso, cinema
+    # fuori tema solo il cinema: nessuna notizia seria, e gli esempi finiscono nel registro
+    assert sc["fuori_tema"] == 1
+    assert [t for r in registri for t in r["esempi_scarti"].get("fuori_tema", [])] == ["Festival de cinéma : le film italien primé"]
     notizie, _, _ = _carica(sim[0])
     titoli = " ".join(n["t"] for n in notizie.values())
     for parola in ("Juventus", "Champions", "cinéma", "commento", "Live"):

@@ -81,3 +81,10 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 37. **Prove** [fatto]: 17 dell'app (nuove: aspetti e contrasti, riquadri) e 33 del raccoglitore; Chromium sui dati veri del 22 dic a 390 e 1440 px nei tre aspetti, più 800 e 1024 px, senza contrasti sotto 4,50:1 né tasti a capo.
 38. **Su dispositivi veri** [da verificare]: iPhone e Android, Safari e Firefox non sono stati provati.
 39. **Per il blocco 4**: il riquadro dell'albero è `albero(cat)` in `40-albero.js`; `S.vista` è la schermata sotto il pannello, `S.catAlbero` la categoria mostrata.
+
+## 11. Blocco 1 - ingresso e fonti (23 dic 2026)
+
+40. **Fatto** [fatto]: esito e misure nella riga Stato del blocco 1 di `docs/nodo-0.3-blocchi.md`; fonti, scarti, registro e pubblicazione nei punti 35, 36, 50, 51 e 95 della specifica.
+41. **Per il blocco 2**: `fuori_tema_min` a 0,25 fa entrare più storie con punteggio di filone basso (`cf`); le rassegne già salvate spariscono quando il blocco 2 alza `ricostruzione.versione`.
+42. **Fuori tema** [aperto]: titoli inglesi corti senza estratto (AP, Reuters) restano sotto soglia anche se seri. Con soglia 0 entrerebbe quasi tutto (3 persi su 101), ma sotto 0,25 la categoria è quasi a caso. Un modello migliore (blocco 6) può cambiare il quadro.
+43. **Prove** [fatto]: 34 del raccoglitore e 17 dell'app; un giro vero in locale con i modelli veri sullo stato del 22 dic, senza ANSA, BBC, France 24, DW ed Euronews (siti non raggiungibili dalla sessione).

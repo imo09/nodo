@@ -87,8 +87,8 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 ## E. Raccoglitore: il giro
 
 34. **1. Leggi**: per ogni feed di `fonti.json`, richiesta condizionale (ETag, Last-Modified), timeout 20 secondi, User-Agent `scia/1.0 (+https://scia.nautargo.com)`. Una fonte che fallisce si riprova al giro dopo; lo stato (ultima lettura riuscita, errore) finisce in `dati/fonti-stato.json`.
-35. **2. Normalizza**: id = sha1 dell'indirizzo senza parametri di tracciamento (`utm_*`, `fbclid`, `gclid`). Titolo ed estratto senza HTML; estratto al massimo di 280 caratteri, tagliato a fine parola. Data in UTC. Lingua presa dal feed (campo `lingua` di `fonti.json`).
-36. **3. Scarta**: notizie già viste; notizie più vecchie di 72 ore al primo passaggio; percorsi di opinione e dirette (`/opinion/`, `/opinione/`, `/commento/`, `/commenti/`, `/editoriale/`, `/analysis/`, `/blog/`, `/live/`) e di ambiti esclusi (`/sport/`, `/spettacoli/`, `/cinema/`, `/people/`, `/gossip/`); notizie fuori tema, con somiglianza sotto 0,30 rispetto a tutte le categorie o più vicine ai prototipi esclusi (sport, gossip, spettacolo) che a qualsiasi categoria.
+35. **2. Normalizza**: id = sha1 dell'indirizzo senza parametri di tracciamento (`utm_*`, `fbclid`, `gclid`). Titolo ed estratto senza HTML e senza la testatina dell'agenzia ("Roma, 22 dic. (askanews) - "), che nomina un luogo estraneo alla notizia; estratto al massimo di 280 caratteri, tagliato a fine parola. Data in UTC. Lingua presa dal feed (campo `lingua` di `fonti.json`).
+36. **3. Scarta**: notizie già viste; notizie più vecchie di 72 ore al primo passaggio; percorsi di opinione e dirette (`/opinion/`, `/opinione/`, `/commento/`, `/commenti/`, `/editoriale/`, `/analysis/`, `/blog/`, `/live/`) e di ambiti esclusi (`/sport/`, `/spettacoli/`, `/cinema/`, `/people/`, `/gossip/`) e di rassegne (`/dans-la-presse/`, `/une-semaine-dans-le-monde/`); rassegne e notiziari dal titolo ("la settimana in immagini", "Europe Tonight", "Latest news bulletin", "News kompakt", "RG delle"; elenco `programmi` di `esclusioni.json`), perché mescolano temi e incollano gruppi diversi; notizie fuori tema, con somiglianza sotto 0,25 (era 0,36: su 173 scarti letti 101 erano notizie serie) rispetto a tutte le categorie o più vicine ai prototipi esclusi (sport, gossip, spettacolo) che a qualsiasi categoria.
 37. **4. Traduci**: titoli ed estratti non italiani vengono tradotti in italiano con i modelli OPUS-MT (`en-it`, `fr-it`, `es-it`, `de-it`) [da verificare disponibilità e qualità di ciascuno nella prova P4]. L'originale resta sempre; la traduzione va nel campo `it`.
 38. **5. Vettori**: `paraphrase-multilingual-MiniLM-L12-v2` su "titolo. estratto" in lingua originale, normalizzati e salvati in int8 (384 byte). Analogia: ogni notizia diventa un punto su una mappa dei significati, e notizie con lo stesso senso, anche in lingue diverse, finiscono vicine.
 39. **6. Storie**: una notizia entra nella storia più vicina se l'ultima notizia ha meno di 36 ore e il coseno è almeno 0,75, oppure il punteggio combinato (coseno più 0,12 per nome raro in comune, pesato per rarità, meno 0,15 se una delle due ha nomi rari e non ne condividono nessuno, meno 0,05 se in comune hanno solo luoghi o nomi comuni e nomi rari diversi, meno 0,10 se una delle due non ha nomi rari, perché allora c'è solo il coseno) è almeno 0,85. Raro: in al più 6 storie degli ultimi 7 giorni, comune da 30 (in numero, non in quota del totale); i nomi comuni (Efe, governo) non contano. Nomi: parole maiuscole, il soggetto in testa al titolo, numeri con unità e luoghi ricondotti al codice del paese (`luoghi.json`); un nome di più parole vale una chiave sola, l'ultima parola ("Jensen Huang" e "Huang": huang); i nomi vengono dal titolo italiano (tradotto se serve), i luoghi anche dall'originale. Prima: esclusioni sul titolo (`esclusioni.json`: sport, programmi, titoli sotto 5 parole, prefissi e suffissi).
@@ -106,8 +106,8 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 47. **Centro**: media dei vettori delle ultime 30 storie del sotto-filone.
 48. **Conclusione automatica** [tolta nella 0.2]: le parole di chiusura sbagliavano ("hanno condannato l'attacco"); `parole-chiusura.json` non c'è più.
 49. **9. Scrivi**: aggiorna albero, stati e file. Conserva i pezzi orari per 7 giorni e i riassunti giornalieri per 180; i nodi senza storie da 365 giorni passano ad archiviati.
-50. **10. Pubblica**: riscrive il ramo `dati` e pubblica su Pages.
-51. **Registro del giro**: `dati/giro.json` con ora, fonti riuscite e fallite, notizie nuove, storie, sotto-filoni nati, fusi e conclusi, durata.
+50. **10. Pubblica**: riscrive il ramo `dati` e pubblica su Pages. Se la pubblicazione fallisce (GitHub a volte non vede ancora l'artefatto appena caricato), dopo 60 secondi si riprova solo quel passo.
+51. **Registro del giro**: `dati/giro.json` con ora, fonti riuscite e fallite, notizie nuove, storie, sotto-filoni nati, fusi e conclusi, durata; per ogni motivo di scarto sul titolo e per i fuori tema fino a 10 titoli di esempio (`esempi_scarti`, numero in `scarti.esempi`).
 52. **Parametri**: tutti in `parametri.json`. I valori di questa sezione sono di partenza e si tarano nella prova P2.
 
 ## F. Formati dei file (JSON UTF-8)
@@ -202,18 +202,23 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 ## K. Fonti
 
 94. **Criteri**: servizi pubblici e agenzie di stampa; feed pubblici e attivi; ogni testata entra solo nella lingua in cui è fonte primaria [deciso], senza le sue edizioni tradotte (niente BBC Mundo, niente France 24 in spagnolo): le stesse notizie ci sono già; giudizio di AllSides o Media Bias/Fact Check mostrato per testata, come informazione e non come filtro.
-95. **Predefinite** (feed da confermare tutti nella prova P1). Dove manca un feed ufficiale si usa la ricerca Google News limitata al sito della testata [deciso], con tre cautele [da verificare in P1]: il link passa da Google, il titolo porta in coda il nome della testata (da togliere), l'estratto può mancare.
+95. **Predefinite** (feed da confermare tutti nella prova P1). Dove manca un feed ufficiale si usa la ricerca Google News limitata al sito della testata [deciso], con tre cautele [da verificare in P1]: il link passa da Google, il titolo porta in coda il nome della testata (da togliere), l'estratto può mancare. La ricerca porta sempre `when:1d`: senza limite di tempo Google mette davanti voci vecchie (per RSI età mediana 109 ore, con il limite 10,50).
 
 | Fonte | Lingue | Feed | Giudizio | Stato |
 |---|---|---|---|---|
 | ANSA | IT | ansa.it/sito/ansait_rss.xml, mondo, politica; cronaca, economia [da verificare] | MBFC bias minimo, fattualità alta | accesa |
-| RSI | IT | [feed da verificare], altrimenti Google News | non trovato | accesa |
+| AGI | IT | agi.it/politica/rss, cronaca, estero, economia | non trovato | accesa |
+| Adnkronos | IT | adnkronos.com/RSS_Politica.xml, Cronaca, Esteri, Economia | non trovato | accesa |
+| askanews | IT | askanews.it/feed/ (ogni tanto chiude la connessione: si riprova al giro dopo, il feed copre circa 33 ore) | non trovato | accesa |
+| Rai News | IT | ricerca Google News su rainews.it/articoli | non trovato | accesa |
+| RSI | IT | rsi.ch/info/?f=rss, diretto e con estratti | non trovato | accesa |
 | BBC News | EN | feeds.bbci.co.uk/news/world/rss.xml, europe, politics, business | AllSides centro | accesa |
+| AP | EN | ricerca Google News su apnews.com/article | non trovato | accesa |
 | France 24 | FR | france24.com/fr/rss | MBFC bias minimo | accesa |
 | Deutsche Welle | DE, tradotta | rss.dw.com/rdf/rss-de-all | AllSides centro (fiducia bassa); MBFC centro-sinistra | accesa |
 | Euronews | EN | euronews.com/rss | MBFC centro-sinistra | accesa |
-| EFE | ES | [feed da verificare], altrimenti Google News | MBFC bias minimo, fattualità alta | accesa |
-| RTVE | ES | [feed da verificare], altrimenti Google News | non trovato | accesa |
+| EFE | ES | ricerca Google News [feed diretto da verificare] | MBFC bias minimo, fattualità alta | accesa |
+| RTVE | ES | ricerca Google News (il feed diretto è fermo al 2022) | non trovato | accesa |
 | Reuters | EN | solo via ricerca Google News RSS | AllSides centro | spenta, facoltativa [deciso] |
 
 96. **Riserva**: tagesschau, Deutschlandfunk, dpa (DE, MBFC bias minimo) [feed da verificare]; SWI swissinfo esce: al suo posto RSI, che nasce in italiano.

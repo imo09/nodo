@@ -32,10 +32,19 @@ def test_scarti_sul_titolo():
     for t in ["Pallamano: Svezia - Germania (f) dal vivo · Coppa d'Europa", "Baloncesto: Girona - Real Madrid, en directo | Liga U22",
               "La Promesa - Temporada 5 - Episodio 955 | Ver ahora", "Grigioni sera", "Piccole grandi invenzioni (3./5)",
               "Telecanarias Tarde - 26/11/2026", "Sorteo de la BonoLoto del miércoles 25 de noviembre", "Watch: Roofs torn off as storm hits US",
-              "Brahim rinnova con il Real Madrid fino al 2031"]:
+              "Brahim rinnova con il Real Madrid fino al 2031",
+              "La settimana in immagini", "Jensen Huang sur le grill, l'Espagne vire à droite : la semaine en images",
+              "Europe Tonight: Trump’s Miami G20 gamble as Israel’s new PM eyes an EU reset",
+              "Latest news bulletin | December 10th, 2026 – Evening", "News kompakt: Merz kritisiert Putin bei G20-Gipfel",
+              "RG delle 7.00 del 18.12.26, il servizio di Pervin Kavakcioglu", "Le notizie delle ore 18:00",
+              "PRIME PAGINE | Manovra, intesa sul condono", "Superenalotto, numeri vincenti oggi 22 dicembre: un 5 vince 149mila euro",
+              "Patriots rally past Chiefs as NFL playoffs near", "Morning Bid: Santa rally coming to town?"]:
         assert FILTRI.scarto(t), t
     for t in ["Video shows Levski fan caught giving Nazi salute before Marseille match",
               "La violenza dello stadio di Marsiglia si trasforma in un caso diplomatico fra Francia e Bulgaria",
+              "Essilux firma il nuovo integrativo, settimana corta in tutti gli stabilimenti italiani",
+              "Israël : une première semaine mouvementée pour le nouveau gouvernement d'Eisenkot",
+              "Naufragio Lampedusa, foto choc con cadaveri identificati da lettere alfabeto",
               "Iran nega attacchi al Kuwait, 'accuse per esacerbare instabilità'", "Il Partido Popular denuncia RTVE alla giunta elettorale"]:
         assert FILTRI.scarto(t) is None, t
 
@@ -45,6 +54,13 @@ def test_prefissi_e_suffissi():
     assert FILTRI.titolo("FACTBOX Spain election: what the main parties are proposing").startswith("Spain election")
     assert FILTRI.titolo("Feijóo dice que será presidente - EFE", [" - EFE"]) == "Feijóo dice que será presidente"
     assert FILTRI.titolo("📲 El PP denuncia a RTVE ante la Junta Electoral.") == "El PP denuncia a RTVE ante la Junta Electoral."
+
+
+def test_testatine_negli_estratti():
+    for e in ["Roma, 22 dic. (askanews) – Il governo si impegna", "Novo Selo (Bulgaria), 22 dic. (askanews) – Il governo si impegna",
+              "(Adnkronos) - Il governo si impegna", "AGI - Il governo si impegna", "AGI/Vista - Il governo si impegna"]:
+        assert FILTRI.estratto(e) == "Il governo si impegna", e
+    assert FILTRI.estratto("Roma - Milano, treni fermi") == "Roma - Milano, treni fermi"
 
 
 # --- luoghi ---------------------------------------------------------------------------------
