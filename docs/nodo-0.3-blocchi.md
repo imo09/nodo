@@ -18,7 +18,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 Serve a far lavorare in parallelo i blocchi del motore e dello schermo. Chi lo cambia lo scrive qui nella stessa pull request.
 
-8. **Nodo `sotto` in `albero.json`**, campi nuovi, tutti facoltativi (l'app deve funzionare anche senza):
+8. **Nodo `sotto` in `albero.json`** (o in `albero-vecchie.json`, stessa forma, se non ha storie da 14 giorni), campi nuovi, tutti facoltativi (l'app deve funzionare anche senza):
     - `firma`: fino a 3 parole (nomi rari o luoghi) che tengono insieme la vicenda;
     - `serie`: `true` per un bollettino ricorrente (borsa, petrolio, spread);
     - `tappe`: elenco in ordine di tempo di `{id, t, tl, it, d, nf}` (storia, titolo, lingua, titolo italiano se tradotto, data, fonti); la prima è l'inizio, l'ultima la più recente; al massimo `tappe.max` di `parametri.json`; resta anche quando le storie escono dai file. Se manca, bastano le storie nei file: si pubblica da `tappe.da_storie` tappe (3) in su, oppure appena una sua storia esce dallo stato;
@@ -65,7 +65,7 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 25. **Cosa**: Oggi per `peso` con sezioni Si muove, Nuove, Riprese dopo una pausa, e per ogni scheda titolo di oggi, filo in miniatura dei 30 giorni, giorno della vicenda e tappa precedente; pagina della vicenda a tre tempi (Oggi 72 ore, Settimane 30 giorni, Mesi e anni solo tappe) con "Com'è iniziata", "Da dove viene", "Cosa ne è nato"; albero con i rami come nei mock, ridotto alle vicende vive nella finestra, titolo sulle tappe, clic fissato con indirizzo, frecce, stelle, filtro che riduce, selezione e menu sulle righe, `serie` su una riga sola; "dall'ultima visita N tappe nuove".
 26. **File**: `30-motore.js` (senza DOM), `40-albero.js`, `60-ui.js`, `80-app.js`, `style.css`, test.
 27. **Fatto quando**: la storia d'uso del punto 4 della specifica riesce con i dati veri; l'albero in apertura sta in non più di 60 righe con il filtro Seguiti e la finestra Settimane.
-28. **Stato**: da fare.
+28. **Stato**: [fatto] il 23 dic 2026; con i dati veri l'albero apre a 60 righe con Seguiti e Settimane. Scelte e limiti nella sezione 15 di `docs/handoff-0.3-avvio.md`.
 
 ### Blocco 5 - Telefono e chiusura della 0.3 (app, dopo il 4)
 
