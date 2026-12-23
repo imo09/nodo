@@ -38,7 +38,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 14. **Effetto del fuori tema a 0,15** [da verificare]: vicenda più grande (limite 40), categoria diversa (limite 20%), `albero.json` (limite 400 kB), durata del giro. Se una misura esce, la prima cosa da provare è 0,20.
 15. **Vicende miste** [aperto]: 17 su 90 nelle letture del 23 dic, oltre il criterio di 3 su 30. Il cambio di modello non le riduce: serve lavorare sul motore.
 16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.
-16 bis. **Antefatti** [da verificare]: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic circa 130 vicende in attesa, 2 per giro.
+16 bis. **Antefatti** [da verificare]: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic 132 vicende in attesa, 2 per giro. Primo giro con gli antefatti (23 dic 14:59 UTC, 54,80 secondi, 14 fonti su 14): 1 vicenda trovata, la seconda ricerca rifiutata con 429 e da riprovare. Se si ripete spesso, `antefatti.per_giro` a 1.
 
 ## 5. Attività pianificate
 
