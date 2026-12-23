@@ -89,10 +89,9 @@ function vistaAlbero() {
   const I = S.I, n = nodoAperto(), righe = Motore.righe(I, { filtro: S.alb.filtro, finestra: S.D.imp.scala, aperti: S.alb.aperti, scelto: n && n.id });
   const icona = (az, i, t, extra = '') => `<button type="button" class="btn-icona" data-az="${az}" aria-label="${t}" title="${t}"${extra}>${ico(i, 20)}</button>`;
   const riga = r => {
-    const id = r.id, nome = esc(Motore.nome(I, id)), k = Motore.nonViste(I, id), u = Motore.ultima(I, id);
+    const id = r.id, nome = esc(Motore.nome(I, id)), k = Motore.nonViste(I, id), storie = Motore.conteggi(I, id).storie, u = Motore.ultima(I, id);
     if (r.tipo === 'fil') return `<div class="ea-fil"><a class="ell" href="#/nodo/${id}"${n && n.id === id ? ' aria-current="true"' : ''}>${nome}</a>${tuttiBtn(r)}</div>`;
-    return `<div class="ea-riga${S.sel.has(id) ? ' scelta' : ''}"${r.liv ? ` style="padding-left:${r.liv * 14}px"` : ''}><a href="#/nodo/${id}" data-sel="${id}"${n && n.id === id ? ' aria-current="true"' : ''}>${casella(id)}<span class="ea-t"><span class="ea-nome">${nome}</span><span class="mono mu">${plurale(Motore.conteggi(I, id).storie, 'storia', 'storie')}${u ? `, ultima ${dataBreve(u)}` : ''}</span></span>` +
-      `${Motore.nuovo(I, id) ? '<span class="etichetta e-o">nuova</span>' : k ? `<span class="conta c-v" title="Storie non lette">${k}</span>` : ''}</a>${stellaBtn(id)}</div>`;
+    return `<div class="ea-riga${S.sel.has(id) ? ' scelta' : ''}"${r.liv ? ` style="padding-left:${r.liv * 14}px"` : ''}><a href="#/nodo/${id}" data-sel="${id}"${n && n.id === id ? ' aria-current="true"' : ''}>${casella(id)}<span class="ea-t"><span class="ea-nome">${nome}</span><span class="mono mu">${Motore.nuovo(I, id) ? '<span class="tx-ot">nuova</span>, ' : ''}${k && !Motore.nuovo(I, id) ? `<span class="tx-v">${k} su ${storie} da leggere</span>` : plurale(storie, 'storia', 'storie')}${u ? `, ultima ${dataBreve(u)}` : ''}</span></span></a>${stellaBtn(id)}</div>`;
   };
   const quante = Motore.oggi(I, S.rif).carte.length;
   let html = titoloSchermata('Albero', infoBtn('linea', 'Come leggere l\'albero degli eventi') + '<span class="spinta"></span>' + icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`) + icona('grafico', 'ruota', 'Grafico: si apre anche ruotando il telefono')) +
@@ -100,7 +99,7 @@ function vistaAlbero() {
     `<a class="btn-scuro ea-oggi" href="#/oggi">${ico('oggi', 20)}<span class="spinta">Oggi</span>${quante ? `<span class="mono">${quante}</span>` : ''}${ico('avanti', 18)}</a>`;
   for (const c of righe.filter(r => r.tipo === 'cat')) {
     const aperta = S.aperte.has(c.id), nuove = nuoveIn(c.id), fil = righe.filter(r => r.tipo === 'fil' && r.gen === c.id);
-    html += `<section class="carta ea-cat"><div class="ea-testa"><button type="button" class="ea-apri" data-az="apri-cat" data-id="${c.id}" aria-expanded="${aperta}">${quadratino(c.id, 34)}<strong class="ell">${esc(Motore.nome(I, c.id))}</strong>${nuove ? `<span class="etichetta e-o">${plurale(nuove, 'nuova', 'nuove')}</span>` : ''}<span class="spinta"></span>${aperta ? '' : `<span class="mono mu">${plurale(c.tot, 'filone', 'filoni')}</span>`}${ico(aperta ? 'giu' : 'avanti', 18)}</button>` +
+    html += `<section class="carta ea-cat"><div class="ea-testa"><button type="button" class="ea-apri" data-az="apri-cat" data-id="${c.id}" aria-expanded="${aperta}">${quadratino(c.id, 34)}<span class="ea-t"><strong>${esc(Motore.nome(I, c.id))}</strong><span class="mono mu">${nuove ? `<span class="tx-ot">${plurale(nuove, 'nuova', 'nuove')}</span>, ` : ''}${plurale(c.tot, 'filone', 'filoni')}</span></span>${ico(aperta ? 'giu' : 'avanti', 18)}</button>` +
       `<button type="button" class="btn-icona" data-az="menu" data-id="${c.id}" aria-label="Altre azioni: ${esc(Motore.nome(I, c.id))}">${ico('altro', 20)}</button></div>` +
       (aperta ? `<div class="ea-corpo">${fil.map(f => { const i = righe.indexOf(f), j = righe.findIndex((r, q) => q > i && r.tipo !== 'ev'); return righe.slice(i, j < 0 ? undefined : j).map(riga).join(''); }).join('')}${c.n < c.tot || S.alb.aperti.has(c.id) ? `<div class="ea-fil"><span>Filoni</span>${tuttiBtn(c)}</div>` : ''}</div>` : '') + '</section>';
   }

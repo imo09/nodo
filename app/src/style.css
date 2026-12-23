@@ -166,9 +166,8 @@ main>*{flex-shrink:0}
 .ea-riga>a{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 2px 6px 8px}
 .ea-riga>.btn-icona{color:var(--mu)}.ea-riga>.btn-icona.tx-o{color:var(--o)}
 .ea-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ea-t .mono{font-size:11px}
+.ea-t .mono{font-size:12px}
 .ea-nome{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
-.ea-riga .conta{margin:0}
 .ea-riga.scelta,.ea-riga:has(>[aria-current]),.ea-fil:has(>[aria-current]){background:var(--vf);border-radius:var(--rs)}
 .ea-riga>[aria-current] .ea-nome{color:var(--vt);font-weight:700}
 
@@ -250,6 +249,7 @@ main>*{flex-shrink:0}
 .ramo-testa{display:flex;align-items:center;gap:10px;min-height:52px;font-size:17px}
 .ramo-testa a{display:flex;align-items:center;gap:10px}
 .ramo-carta>.sg-riga{padding-left:30px}
+.ramo-riga{display:flex;align-items:center;gap:4px 10px}
 
 /* liste di storie */
 .rg-storia{display:flex;align-items:flex-start;gap:14px;padding:12px 16px}
@@ -627,13 +627,50 @@ body[data-rotta="impostazioni"] .barra,body[data-rotta="fonti"] .barra,body[data
   .con-grafico .al-testa .btn-t{min-width:40px;min-height:40px;justify-content:center}
   .con-grafico .al-testa .par{display:none}
   .con-grafico .al-corpo{overscroll-behavior:contain}
+  .con-grafico .ar-n .btn-riga:is([data-az="menu"],[data-az="stella"]:not(.tx-o)){display:none}  /* sono nel dettaglio */
   .con-grafico .al-tel-scorri{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0}
   .con-grafico .al-asse{position:sticky;bottom:0;z-index:4;background:var(--ca)}
+  /* sul telefono il titolo ha tutta la larghezza; data, percorso e pulsanti stanno su una riga loro */
+  .nato{display:grid;grid-template-columns:1fr auto auto;gap:0}
+  .nato-link{grid-area:1/1/2/-1;display:grid;grid-template-columns:auto 1fr;gap:8px 10px}
+  .nato-link>span:last-child{display:contents}
+  .nato-link strong{grid-area:1/1/2/-1}
+  .nato-link .quad{width:24px!important;height:24px!important}
+  .nato-link .mu{font-size:14px;padding-right:44px;min-height:32px;display:flex;align-items:center}
+  .nato>:not(a){grid-row:1;align-self:end;margin:0 0 -6px}
+  .nato>.btn-icona{grid-column:2}
+  .nato .seguito{display:none}
+  .nato:has(.btn-segui) .mu{padding-right:88px}
   .nato .par{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .nato .btn-segui{width:44px;padding:0;justify-content:center}
-  .rg-storia{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding-right:4px}
+  .nato .btn-segui{grid-column:3;width:44px;padding:0;justify-content:center;border-color:transparent}
+  .rg-storia{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
   .rg-storia .rg-corpo{grid-row:2;grid-column:1/-1}
   .rg-storia .rg-data{width:auto}
+  .lista>li:has(>.rg-storia){position:relative;padding:0}
+  .lista>li>.rg-storia~.btn-icona{position:absolute;top:0;right:4px;margin:0}
+  .rg-storia .rg-conta{margin-right:32px}
+  .vt-voce{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px}
+  .vt-voce>:is(a,.vt-ferma){grid-row:2;grid-column:1/-1}
+  .vt-voce:not(:has(>.vt-ora))>:is(a,.vt-ferma){grid-row:1}
+  .vt-voce>.vt-ora{align-self:center;padding:0}
+  .vt-voce>.micro{grid-column:2;margin:-4px 0;gap:14px}
+  .vt-voce .btn-micro{width:32px;height:32px}
+  .vt-voce>.btn-icona{grid-column:3;margin:-10px -8px -10px 0}
+  .oc-testa{display:grid;grid-template-columns:auto 1fr auto;gap:2px 8px}
+  .oc-testa>.quad{align-self:start}
+  .oc-testa>strong{white-space:normal}
+  .oc-testa>strong+.mu{grid-area:2/2}
+  .oc-stella{grid-area:1/3}
+  .oc-meta{gap:4px 12px}
+  :is(.pref-filone,.pref-storia)>.tx-o{display:none}
+  .pf-meta .ell{flex:1;min-width:50%}
+  :is(.pf-meta,.ant-v,.oc-prima,.ramo-riga)>.ell,.pf-meta .ell,.ramo-riga .ell,.st-chips .ell{white-space:normal}
+  .st-chips .chip{white-space:normal;border-radius:16px}
+  .ant-v{align-items:flex-start;padding:4px 0}
+  .ramo-carta>.sg-riga{flex-wrap:wrap;padding:8px 0}
+  .ramo-riga>.rr-corpo{flex-basis:100%;padding:0}
+  .ramo-riga>.spinta{display:none}
+  .el-comandi>.spinta{flex-basis:100%}
 }
 @media (min-width:480px) and (max-height:500px){
   .con-grafico .dettaglio{top:0;left:auto;width:46%;height:auto;border-width:0 0 0 1px;border-radius:0;animation:none;padding-right:env(safe-area-inset-right,0px)}

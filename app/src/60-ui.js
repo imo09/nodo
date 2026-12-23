@@ -86,7 +86,7 @@ function vistaPreferiti() {
       const dove = Motore.doveSta(I, s.id)[0];
       const seg = Motore.doveSta(I, s.id).some(a => Motore.seguito(I, a.id));
       const perc = dove ? [Motore.antenati(I, dove.id).slice(-1).map(a => Motore.nome(I, a))[0], Motore.nome(I, dove.id)].filter(Boolean).join(' › ') : '';
-      return `<li><a class="pref-storia" href="#/storia/${s.id}${dove ? '/' + dove.id : ''}"><span class="tx-o">${ico('stella', 15, 'pieno')}</span><span class="pf-corpo">${titoloStoriaHtml(s, 'span', 'serif pf-tit')}<span class="mu pf-meta">${dove ? quadratino(Motore.categoria(I, dove.id), 22) : ''}<span class="mono">${data(s.p)}</span><span class="ell">- ${esc(perc)}</span>${seg ? '' : '<span class="etichetta e-a">non seguita</span>'}</span></span></a></li>`;
+      return `<li><a class="pref-storia" href="#/storia/${s.id}${dove ? '/' + dove.id : ''}"><span class="tx-o">${ico('stella', 15, 'pieno')}</span><span class="pf-corpo">${titoloStoriaHtml(s, 'span', 'serif pf-tit')}<span class="mu pf-meta">${dove ? quadratino(Motore.categoria(I, dove.id), 22) : ''}<span class="ell">${perc ? esc(perc) + ' - ' : ''}${data(s.p)}</span>${seg ? '' : '<span class="etichetta e-a">non seguita</span>'}</span></span></a></li>`;
     }).join('') + '</ul>' : '<p class="vuoto">Tocca la stella su una storia per tenerla qui.</p>');
   }
   return html;
@@ -352,7 +352,7 @@ const BASI = { oggi: 'Oggi', albero: 'Albero', preferiti: 'Preferiti', cerca: 'C
 function barra() {
   return [['albero', 'ramo'], ['preferiti', 'stella'], ['cerca', 'cerca']].map(([k, i]) => `<a href="#/${k}"${S.tab === k ? ' aria-current="page"' : ''}>${ico(i, 26, S.tab === k && k === 'preferiti' ? 'pieno' : '')}<span>${BASI[k]}</span></a>`).join('');
 }
-/** Testa del foglio sul telefono: presa, percorso o ritorno alla vicenda, stella, Segui, menu, Chiudi. */
+/** Testa del foglio sul telefono: presa, percorso o ritorno alla vicenda, stella, Segui (se non lo è già: per smettere c'è il menu), menu, Chiudi. */
 function testaFoglio(r) {
   const I = S.I, storia = r.nome === 'storia', n = storia ? contesto(r) : Motore.nodo(I, r.id), nodo = r.nome === 'nodo' && n;
   const ss = storia && n ? Motore.storieDi(I, n.id).slice().reverse() : [], i = ss.findIndex(s => s.id === r.id), seg = nodo && Motore.seguito(I, n.id);
@@ -360,7 +360,7 @@ function testaFoglio(r) {
     (nodo ? `<nav class="nd-perc mu" aria-label="Percorso">${Motore.antenati(I, n.id).map((a, k) => (k ? `<a class="ell" href="#/nodo/${a}">${esc(Motore.nome(I, a))}</a>` : `<a href="#/nodo/${a}" aria-label="${esc(Motore.nome(I, a))}">${quadratino(a, 24)}</a>`)).join('')}</nav>` : n ? `<a class="t-indietro" href="#/nodo/${n.id}">${ico('indietro', 20)}<span class="ell">${esc(Motore.nome(I, n.id))}</span></a>` : '') + '<span class="spinta"></span>' +
     (i >= 0 ? `<span class="mono mu">${i + 1} di ${ss.length}</span>` : '') +
     (nodo && n.tipo !== 'categoria' || storia && S.D.storie.has(r.id) ? stellaBtn(nodo ? n.id : r.id, 20) : '') +
-    (nodo ? `<button type="button" class="btn-icona${seg ? ' tx-v' : ''}" data-az="segui" data-id="${n.id}" aria-pressed="${seg}" aria-label="${seg ? 'Non seguire' : 'Segui'}">${ico(seg ? 'spunta' : 'piu', 20)}</button><button type="button" class="btn-icona" data-az="menu" data-id="${n.id}" aria-label="Altre azioni">${ico('altro', 20)}</button>`
+    (nodo ? `${seg ? '' : `<button type="button" class="btn-icona" data-az="segui" data-id="${n.id}" aria-label="Segui">${ico('piu', 20)}</button>`}<button type="button" class="btn-icona" data-az="menu" data-id="${n.id}" aria-label="Altre azioni">${ico('altro', 20)}</button>`
       : storia ? `<button type="button" class="btn-icona" data-az="menu-storia" data-id="${r.id}" data-x="${n ? n.id : ''}" aria-label="Altre azioni">${ico('altro', 20)}</button>` : '') +
     `<a class="btn-icona" href="#/${S.tab}" aria-label="Chiudi il dettaglio">${ico('chiudi', 20)}</a></div>`;
 }
