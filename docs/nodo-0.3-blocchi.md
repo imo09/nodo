@@ -77,7 +77,7 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 31. **Cosa**: confronto fra il modello attuale e 2-3 modelli multilingue più recenti di taglia vicina, sugli stessi 30 giorni: 200 coppie di storie etichettate a mano (stesso fatto, stessa vicenda, altro) e 200 storie con il filone giusto; tempo per giro su Actions; peso dei vettori. Lo stesso per la traduzione su 100 titoli per lingua. Esito in `docs/prove.md`; la sostituzione, se conviene, è un blocco a parte.
 32. **File**: `docs/prove.md`, script in `raccoglitore/strumenti/`.
 33. **Serve**: abilitare huggingface.co nella chat.
-34. **Stato**: da fare.
+34. **Stato**: [fatto] il 23 dic 2026; esito, misure e limiti in `docs/prove.md`. Conviene cambiare la traduzione (errori dal 21,00% al 10,00%) e probabilmente la somiglianza (filone giusto dal 66,48% al 75,42%), in due blocchi a parte [proposto].
 
 ### Blocco 7 - Dopo
 
