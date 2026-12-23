@@ -177,15 +177,27 @@ def misura(p, y):
     return {"auc": auc, "precisione": g / q, "richiamo": g / v, "soglia": soglia_migliore(p, y)[1]}
 
 
+def differenza(p, q, y):
+    """Intervallo al 95% di AUC(p) - AUC(q) ricampionando le coppie: se contiene lo zero la differenza non è sicura."""
+    rnd, d = np.random.default_rng(SEME), []
+    auc = lambda s, v: np.mean(np.sign(s[v][:, None] - s[~v][None]) / 2 + 0.5)  # noqa: E731
+    for _ in range(2000):
+        k = rnd.integers(0, len(y), len(y))
+        if 0 < y[k].sum() < len(k):
+            d.append(auc(p[k], y[k]) - auc(q[k], y[k]))
+    return [float(v) for v in np.percentile(d, (2.5, 97.5))]
+
+
 def vettori(x):
-    cp, fl = leggi_json(ETICHETTE / "coppie.json"), leggi_json(ETICHETTE / "filoni.json")
+    # i bollettini ricorrenti ("serie": borsa, gas, notiziari) si somigliano sempre e avranno una regola loro: fuori dalle misure
+    cp, fl = [c for c in leggi_json(ETICHETTE / "coppie.json") if c["et"] != "serie"], leggi_json(ETICHETTE / "filoni.json")
     base, par, mot = configurazione("albero-base.json"), configurazione("parametri.json"), motore_nomi(notizie(x.dati))
     et = np.array([c["et"] for c in cp])
     entro = np.array([abs(da_iso(c["a"]["d"]) - da_iso(c["b"]["d"])) < timedelta(hours=36) for c in cp])
     lingue = np.array([c["a"]["l"] != c["b"]["l"] for c in cp])
     nomi = [(mot._nomi_notizia(c["a"]), mot._nomi_notizia(c["b"])) for c in cp]
     buone = [n for n in fl if n["giusto"] != ["x"]]
-    out, giusti, spread0 = {}, {}, None
+    out, giusti, comb_di, spread0 = {}, {}, {}, None
     for nome in VETTORI:
         cod = Codificatore(nome)
         va, vb = (cod.codifica([testo(c[k]) for c in cp]) for k in "ab")
@@ -208,6 +220,9 @@ def vettori(x):
                      "vicenda": misura(cos, et != "altro"), "vicenda_nomi": misura(comb, et != "altro"),
                      "vicenda_altra_lingua": misura(cos[lingue], (et != "altro")[lingue]),
                      "categoria": np.mean(cat), "filone": np.mean(fil)}
+        comb_di[nome] = comb
+        out[nome]["fatto_differenza"] = differenza(comb[entro], comb_di["attuale"][entro], (et == "fatto")[entro])
+        out[nome]["vicenda_differenza"] = differenza(comb, comb_di["attuale"], et != "altro")
         # differenza dal modello attuale: quante giuste in più e in meno
         out[nome]["filone_piu_meno"] = [int((giusti[nome]["filone"] & ~giusti["attuale"]["filone"]).sum()),
                                         int((~giusti[nome]["filone"] & giusti["attuale"]["filone"]).sum())]
