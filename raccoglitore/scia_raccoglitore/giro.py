@@ -16,12 +16,12 @@ def registro_vuoto(ora):
             "notizie": {"lette": 0, "nuove": 0, "scartate": {"viste": 0, "vecchie": 0, "percorso": 0, "sport": 0, "programmi": 0, "corti": 0, "fuori_tema": 0, "future": 0}},
             "esempi_scarti": {},
             "storie": {"nuove": 0, "aggiornate": 0},
-            "sotto": {"nati": [], "fusi": [], "figli": []}, "filoni_nati": [],
+            "sotto": {"nati": [], "fusi": []}, "filoni_nati": [],
             "vivaio": 0, "senza_posto": [], "modelli": {"vettori": None, "traduttore": None, "errori": []}}
 
 
 def esegui(dati, stato_dir, modello="vero", tabella=None, feed_cartella=None, ora=None, simula=False,
-           fonti_file=None, figli_forza=False, vettori=None, traduttore=None):
+           fonti_file=None, vettori=None, traduttore=None):
     """Esegue un giro. Restituisce il registro. Non solleva eccezioni per fonti o modelli."""
     t0 = time.time()
     ora = ora or ora_utc()
@@ -122,11 +122,15 @@ def esegui(dati, stato_dir, modello="vero", tabella=None, feed_cartella=None, or
     if ricostruito:
         pubblicate = [n for p in sorted((pathlib.Path(dati) / "giorni").glob("*.json")) for n in leggi_json(p, {}).get("notizie", [])]
         motore.ricostruisci(pubblicate, lambda n: filtri.scarto(filtri.titolo(n["t"], suffissi.get(n["f"], ()))))
-    cambiate = motore.esegui(buone, vett, figli_forza)
+    cambiate = motore.esegui(buone, vett)
     pota_stato(stato, ora, par)
     reg["durata_s"] = round(time.time() - t0, 1)
+    if ricostruito:  # le altre sono già nei pezzi pubblicati e si aggiornano lì
+        ids = {n["id"] for n in buone}
+        cambiate = {i for i in cambiate if i in stato["storie"] and ids & set(stato["storie"][i]["n"])}
+    da_riscrivere = ricostruito or not (pathlib.Path(dati) / "vettori").exists()  # dati di prima dei vettori a parte
     scrivi(dati, stato, cambiate, buone, fonti, ora, par, reg)
-    if ricostruito:
-        riscrivi(dati, stato, par)
+    if da_riscrivere:
+        riscrivi(dati, stato)
     scrivi_json(sp, stato)
     return reg

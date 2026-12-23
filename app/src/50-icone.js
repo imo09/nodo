@@ -27,6 +27,7 @@ const ICONE = {
   fonte: '<path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1.4"/>',
   lingue: '<path d="M3 5h9M7.5 3v2M5 9c1.4 2.6 3.5 4.4 6 5.4M10.5 5c-.9 3.8-3.2 6.7-7 8.5"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/>',
   luna: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  riproduci: '<path d="M8 5l11 7-11 7z"/>',
   pausa: '<path d="M8 5v14M16 5v14"/>',
   libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
   scarica: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',

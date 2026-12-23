@@ -1,5 +1,5 @@
 """Test del raccoglitore con feed finti e modelli di prova (python -m pytest raccoglitore/test)."""
-import csv, json, pathlib, sys
+import csv, json, pathlib, shutil, sys
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -12,7 +12,7 @@ sys.path.insert(0, str(QUI))
 from scia_raccoglitore import giro, modelli, prove  # noqa: E402
 from scia_raccoglitore.leggi import LettoreFile, pulisci_url, voci  # noqa: E402
 from scia_raccoglitore.motore import Motore, gruppi_medi  # noqa: E402
-from scia_raccoglitore.util import b64, configurazione, da_iso, iso, nomi_maiuscoli, taglia  # noqa: E402
+from scia_raccoglitore.util import b64, configurazione, da_b64, da_iso, iso, nomi_maiuscoli, taglia  # noqa: E402
 import simula  # noqa: E402
 
 PAR = configurazione("parametri.json")
@@ -98,11 +98,9 @@ def test_traduzioni_segnalate(sim):
     assert all("it" not in n for n in notizie.values() if n["l"] == "it")
 
 
-def test_sotto_filoni_senza_figli_e_senza_stati(sim):
+def test_sotto_filoni_senza_stati(sim):
     _, storie, nodi = _carica(sim[0])
     sotto = [n for n in nodi.values() if n["tipo"] == "sotto"]
-    porto = next(n for n in sotto if "Porto di Levante" in n["nome"] and n.get("gen", "").count(".") == 1)
-    assert not any(n.get("gen") == porto["id"] for n in sotto)  # figli sospesi: figli.attivi nei parametri
     assert all(n.get("stato", "attivo") in ("attivo", "archiviato") for n in nodi.values())
     assert all(not ({"chiuso_il", "riaperto_il", "ch"} & set(n)) for n in nodi.values())
     assert all("ch" not in s for s in storie.values())
@@ -130,8 +128,8 @@ def test_formati_sezione_f(sim):
     for n in notizie.values():
         assert set(n) <= {"id", "f", "l", "u", "t", "e", "it", "d"} and len(n["e"]) <= 281
     for s in storie.values():
-        assert set(s) <= {"id", "t", "tl", "n", "nf", "p", "u", "v", "s", "cf", "dove"}
-        assert len(np.frombuffer(__import__("base64").b64decode(s["v"]), dtype=np.int8)) == 384
+        assert set(s) <= {"id", "t", "tl", "n", "nf", "p", "u", "s", "cf", "dove"}
+        assert len(da_b64(json.loads((d / "vettori" / f"{s['p'][:10]}.json").read_text("utf-8"))[s["id"]])) == modelli.DIM
         for x in s["s"]:
             assert x["m"] in ("sicura", "incerta", "vivaio", "sciolta") and x["id"] in nodi
     for n in nodi.values():
@@ -140,6 +138,46 @@ def test_formati_sezione_f(sim):
     giro_ = json.loads((d / "giro.json").read_text("utf-8"))
     assert {"ora", "fonti", "notizie", "storie", "sotto", "durata_s"} <= set(giro_)
     assert len(nodi) >= 9 + 40
+
+
+def test_ogni_storia_in_un_solo_giorno(sim):
+    giorni = [json.loads(p.read_text("utf-8")) for p in sorted((sim[0] / "dati" / "giorni").glob("*.json"))]
+    ids = [s["id"] for g in giorni for s in g["storie"]]
+    assert len(ids) == len(set(ids)) > 0
+
+
+def test_dopo_la_ricostruzione(sim, tmp_path):
+    """Il pregresso si aggiorna nei pezzi già pubblicati, i vettori di prima spariscono e l'indice lo dice all'app."""
+    shutil.copytree(sim[0], tmp_path, dirs_exist_ok=True)
+    d, sp = tmp_path / "dati", tmp_path / "stato" / "stato.json"
+    stato = json.loads(sp.read_text("utf-8"))
+    sp.write_text(json.dumps({**stato, "ricostruito": 0}), "utf-8")
+    (d / "vettori" / "2020-01-01.json").write_text('{"vecchia": "AA=="}', "utf-8")
+    giro.esegui(d, tmp_path / "stato", feed_cartella=QUI / "feed", fonti_file=QUI / "feed" / "fonti-prova.json",
+                ora=simula.FINE + timedelta(minutes=15), simula=True, vettori=VETT, traduttore=TRAD)
+    stato, ind = (json.loads(p.read_text("utf-8")) for p in (sp, d / "indice.json"))
+    assert ind["ricostruito"] == PAR["ricostruzione"]["versione"] and "2020-01-01" not in [x["id"] for x in ind["vettori"]]
+    pubblicate = {s["id"]: s for p in (d / "giorni").glob("*.json") for s in json.loads(p.read_text("utf-8"))["storie"]}
+    assert set(stato["storie"]) <= set(pubblicate) and not set(stato["via"]) & set(pubblicate)
+    assert all(pubblicate[i]["s"] == s["s"] for i, s in stato["storie"].items())
+
+
+def test_dati_di_prima_dei_vettori_a_parte(sim, tmp_path):
+    """Senza cartella vettori il giro riscrive i pezzi pubblicati e la crea per tutte le storie, senza rifare le vicende."""
+    shutil.copytree(sim[0], tmp_path, dirs_exist_ok=True)
+    d, sp = tmp_path / "dati", tmp_path / "stato" / "stato.json"
+    stato = json.loads(sp.read_text("utf-8"))
+    prima = {n for n, x in stato["nodi"].items() if x["tipo"] == "sotto"}
+    sp.write_text(json.dumps({**stato, "viste": {}}), "utf-8")  # le notizie recenti tornano nuove: il giro ha storie da scrivere
+    shutil.rmtree(d / "vettori")
+    vecchio = min((d / "giorni").glob("*.json"))
+    pezzo = json.loads(vecchio.read_text("utf-8"))
+    vecchio.write_text(json.dumps({**pezzo, "storie": [{**s, "v": "AA=="} for s in pezzo["storie"]]}), "utf-8")
+    giro.esegui(d, tmp_path / "stato", feed_cartella=QUI / "feed", fonti_file=QUI / "feed" / "fonti-prova.json",
+                ora=simula.FINE + timedelta(minutes=15), simula=True, vettori=VETT, traduttore=TRAD)
+    stato = json.loads(sp.read_text("utf-8"))
+    assert {i for p in (d / "vettori").glob("*.json") for i in json.loads(p.read_text("utf-8"))} == set(stato["storie"])
+    assert '"v":' not in vecchio.read_text("utf-8") and prima <= set(stato["nodi"])
 
 
 def test_fonte_che_fallisce_non_ferma_il_giro(tmp_path):
@@ -197,28 +235,11 @@ def _storia(m, sid, v, giorno, titolo="Storia di prova", fil="giustizia.inchiest
     return st
 
 
-def test_figli_raggruppamento_medio():
+def test_raggruppamento_medio():
     a, b = _vettore(1), _vettore(2)
     m = np.stack([_vettore(10 + i, a, 0.5) for i in range(6)] + [_vettore(20 + i, b, 0.5) for i in range(6)])
-    gruppi = gruppi_medi(m, PAR["figli"]["soglia"])
+    gruppi = gruppi_medi(m, PAR["vivaio"]["gruppo"])
     assert sorted(sorted(g) for g in gruppi) == [list(range(6)), list(range(6, 12))]
-
-
-def test_figli_nascono_la_domenica():
-    m = _motore()
-    a, b = _vettore(1), _vettore(2)
-    centro = (a + b) / np.linalg.norm(a + b)
-    nodo = m._nodo("nx", "sotto", "Vicenda", "giustizia.inchieste")
-    m.s["nodi"]["nx"] = nodo
-    for i in range(14):
-        st = _storia(m, f"s{i}", _vettore(30 + i, a if i < 7 else b, 0.5), 40 - i, f"Vicenda {'indagini' if i < 7 else 'processo'} {i}")
-        st["s"] = [{"id": "nx", "c": 0.8, "m": "sicura"}]
-        m._entra(st, nodo, True, "incerta")
-    assert float(np.dot(centro, centro)) > 0.99
-    m.figli(forza=True)
-    figli = [n for n in m.s["nodi"].values() if n.get("gen") == "nx"]
-    assert len(figli) == 2 and all(len(f["prime"]) >= PAR["figli"]["min_gruppo"] for f in figli)
-    assert all(any(x["id"] == "nx" for x in m.s["storie"]["s0"]["s"]) for _ in [0])  # resta nel genitore
 
 
 def test_fusione_conserva_alias():

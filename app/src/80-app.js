@@ -3,7 +3,7 @@ const S = {
   I: null, D: { nodi: new Map(), storie: new Map(), notizie: new Map(), fonti: [], fontiStato: {}, scelte: null, imp: null, par: PARAMETRI, adesso: new Date() },
   meta: {}, rotta: { nome: 'oggi' }, vista: null, tab: 'oggi', centro: 'oggi', fondo: 'oggi', rif: null, aggiornando: false, errore: null, ultimoOk: false,
   vistaPref: 'tutti', elencoVista: 'storie', elencoQuanti: 10, aperte: new Set(), q: '', paroleAperte: true,
-  sel: new Set(), selModo: false, notaAperta: null, alb: { filtro: 'seguiti', aperti: new Set(), chiusi: new Set(), righe: [], visto: null },
+  sel: new Set(), selModo: false, notaAperta: null, alb: { filtro: 'seguiti', aperti: new Set(), chiusi: new Set(), righe: [], visto: null, indietro: null, corre: null },  // indietro: giorni di Riavvolgi (null: chiuso)
   visite: new Map(), oggiTutte: new Set(),
   foglio: 1, grafico: null  // telefono: altezza del foglio (indice di app.foglio.quote), grafico aperto o chiuso a mano (null: segue la rotazione)
 };
@@ -51,6 +51,17 @@ async function caricaArchivio() {
   if (!D.scelte.primoAvvio) { D.scelte.primoAvvio = new Date().toISOString(); Archivio.scrivi('scelte', D.scelte); }
   fonti.forEach(f => { if (!(f.id in D.imp.fonti)) D.imp.fonti[f.id] = !!f.predefinita; });
   S.meta = meta || {};
+  await caricaVettori();
+}
+const caricaVettori = async () => { S.D.vettori = Object.assign({}, ...await Promise.all(Dati.vettoriQui(S.meta).map(k => Archivio.leggi(k, {})))); };
+/** Storie corrette a mano: insegnano dove mettere quelle simili. */
+const corrette = () => [...Object.keys(S.D.scelte.sposta), ...S.D.scelte.tolte.map(k => k.split('|')[0])];
+/** Scarica i vettori che servono a imparare; senza correzioni non scarica nulla. */
+async function impara() {
+  const c = corrette();
+  if (!c.length || !await Dati.vettori(Archivio, S.meta, S.D.par, c.map(id => (S.D.storie.get(id) || {}).p).filter(Boolean).map(p => p.slice(0, 10)))) return;
+  await caricaVettori();
+  reindicizza();
 }
 const salvaScelte = () => Archivio.scrivi('scelte', S.D.scelte);
 function salvaImp() {
@@ -77,6 +88,7 @@ async function aggiorna(manuale = false) {
     const esito = await Dati.aggiorna(Archivio, S.meta, S.D.par);
     await caricaArchivio();
     reindicizza();
+    await impara();
     await pulisci();
     S.ultimoOk = true;
     if (manuale) avviso(esito.nuoveStorie ? `${plurale(esito.nuoveStorie, 'storia nuova', 'storie nuove')}` : 'Nessuna storia nuova');
@@ -333,10 +345,11 @@ const slug = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').repla
 /** Il filone è maschile, vicenda e categoria femminili. */
 const accordo = (id, radice) => radice + ((Motore.nodo(S.I, id) || {}).tipo === 'filone' ? 'o' : 'a');
 async function cambia(fn, testo) {
-  const prima = JSON.stringify(S.D.scelte);
+  const prima = JSON.stringify(S.D.scelte), n = corrette().length;
   fn(S.D.scelte);
   await salvaScelte();
   reindicizza(); disegna();
+  if (corrette().length > n) impara().then(disegna, e => console.warn('vettori:', e.message));
   if (testo) avviso(testo, async () => { S.D.scelte = JSON.parse(prima); await salvaScelte(); reindicizza(); disegna(); });
 }
 function spostaStoria(sid, da) {
@@ -414,6 +427,17 @@ function cambiaMisura(lato, v, salva = true) {
   riquadri();
   if (salva) salvaImp();
 }
+// ---------- riavvolgi ----------
+function fermaTempo() { clearInterval(S.alb.corre); S.alb.corre = null; }
+/** Cambia solo il disegno: il cursore che si sta trascinando resta al suo posto. */
+function vaiAlGiorno(k) {
+  S.alb.indietro = k;
+  const box = document.querySelector('#albero .al-disegno'), c = document.getElementById('al-cursore'), corpo = e => box.querySelector(e) || {};
+  const y = corpo('.al-corpo').scrollTop, x = corpo('.al-tel-scorri').scrollLeft;
+  box.innerHTML = disegnoAttuale(!!box.dataset.dritto);
+  corpo('.al-corpo').scrollTop = y; corpo('.al-tel-scorri').scrollLeft = x;
+  c.value = -k; c.setAttribute('aria-valuetext', testoTempo()); c.nextElementSibling.textContent = testoTempo();
+}
 const AZIONI = {
   info: (b) => apriNuvola(b, b.dataset.id),
   'apri-cat': (b) => { const id = b.dataset.id; S.aperte.has(id) ? S.aperte.delete(id) : S.aperte.add(id); disegna(); },
@@ -469,6 +493,13 @@ const AZIONI = {
   'albero-chiudi': (b) => { const id = b.dataset.id; S.alb.chiusi.has(id) ? S.alb.chiusi.delete(id) : S.alb.chiusi.add(id); disegna(); },
   'albero-tutti': (b) => { const id = b.dataset.id; S.alb.aperti.has(id) ? S.alb.aperti.delete(id) : S.alb.aperti.add(id); S.alb.chiusi.delete(id); disegna(); },
   'albero-riduci': () => { if (S.alb.chiusi.size) S.alb.chiusi.clear(); else Motore.figli(S.I, null).forEach(c => S.alb.chiusi.add(c.id)); disegna(); },
+  riavvolgi: () => { fermaTempo(); S.alb.indietro = S.alb.indietro === null ? 0 : null; disegna(); const c = document.getElementById('al-cursore'); if (c) c.focus(); },
+  riproduci: () => {
+    if (S.alb.corre) { fermaTempo(); return disegna(); }
+    if (!S.alb.indietro) S.alb.indietro = Motore.giorniIndietro(S.I);
+    S.alb.corre = setInterval(() => { if (!S.alb.indietro || !document.getElementById('al-cursore')) { fermaTempo(); return disegna(); } vaiAlGiorno(S.alb.indietro - 1); }, S.D.par.albero.passo_ms);
+    disegna();
+  },
   grafico: () => { S.grafico = !grafico(); disegna(); },
   'foglio-misura': () => misuraFoglio(S.foglio + 1 < S.D.par.foglio.quote.length ? S.foglio + 1 : 0),
   scegli: (b) => { const f = S.sceltaNodo; chiudiFoglio(); if (f) f(b.dataset.id); },
@@ -496,7 +527,7 @@ const AZIONI = {
   riapri: (b) => { const lato = b.dataset.id; cambiaMisura(lato, S.D.par.riquadri[disp()][lato][2]); document.querySelector(`#r-${lato} .maniglia`).focus(); },
   tema: async (b) => { S.D.imp.tema = b.dataset.id; await salvaImp(); applicaTema(S.D.imp.tema); disegna(); },
   fonte: async (b) => { const id = b.dataset.id; S.D.imp.fonti[id] = S.D.imp.fonti[id] === false; await salvaImp(); reindicizza(); disegna(); },
-  'aggiungi-feed': () => apriFoglio(`<h2>Aggiungi un feed RSS</h2><p class="serif">Nella versione personale le fonti stanno nel repository dell\'app su GitHub.</p><ol class="passi">${PASSI_FEED.map(p => `<li>${esc(p)}</li>`).join('')}</ol><div class="riga-btn"><button type="button" class="btn-bordo" data-az="chiudi-foglio">Chiudi</button><a class="btn-scuro" href="https://github.com/imo09/scia/edit/main/raccoglitore/fonti.json" target="_blank" rel="noopener noreferrer">Apri su GitHub</a></div>`, 'Aggiungi un feed RSS'),
+  'aggiungi-feed': () => apriFoglio(`<h2>Aggiungi un feed RSS</h2><p class="serif">Nella versione personale le fonti stanno nel repository dell\'app su GitHub.</p><ol class="passi">${PASSI_FEED.map(p => `<li>${esc(p)}</li>`).join('')}</ol><div class="riga-btn"><button type="button" class="btn-bordo" data-az="chiudi-foglio">Chiudi</button><a class="btn-scuro" href="https://github.com/${S.D.par.repository}/edit/main/raccoglitore/fonti.json" target="_blank" rel="noopener noreferrer">Apri su GitHub</a></div>`, 'Aggiungi un feed RSS'),
   'parole-guida': () => { S.paroleAperte = !S.paroleAperte; disegna(); },
   esporta: async () => { const c = Motore.copia(S.I); S.D.scelte.ultimaCopia = new Date().toISOString(); await salvaScelte(); scarica(`nodo-copia-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(c), 'application/json'); disegna(); avviso('Copia esportata'); },
   importa: () => document.getElementById('file-copia').click(),
@@ -588,6 +619,7 @@ function eventi() {
   document.addEventListener('click', e => { if (S.trascinato && Date.now() - S.trascinato < 80 && e.target.closest('.dt-testa')) { e.preventDefault(); e.stopPropagation(); } }, true);
   let attesa = null;
   document.addEventListener('input', e => {
+    if (e.target.id === 'al-cursore') { if (S.alb.corre) { fermaTempo(); e.target.previousElementSibling.innerHTML = ico('riproduci', 16); } vaiAlGiorno(-e.target.value); }
     if (e.target.id === 'cerca' || e.target.id === 'cerca-pc') {
       S.q = e.target.value;
       clearTimeout(attesa);

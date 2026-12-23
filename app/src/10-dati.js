@@ -10,16 +10,22 @@ const Dati = (() => {
   // vince la versione più recente: ultima notizia più tarda, poi più notizie, poi il pezzo più nuovo
   const prima = (a, b) => (!a || (b.u || '') > (a.u || '') || ((b.u || '') === (a.u || '') && (b.n || []).length >= (a.n || []).length));
 
+  const primoAvvio = (par, adesso) => new Date(adesso - par.giorni_primo_avvio * 86400000).toISOString().slice(0, 10);
+  const vettoriQui = meta => Object.keys(meta.scaricati || {}).filter(k => k.startsWith('vettori/'));
+
   /** Aggiorna l'archivio. meta: {scaricati:{}, ultimoGiro, ultimoControllo}. Restituisce un riepilogo. */
   async function aggiorna(arch, meta, par, adesso = new Date()) {
     const indice = await json('indice.json');
     const scaricati = meta.scaricati || {};
     const esito = { nuoveStorie: 0, pezzi: 0, albero: false, giro: indice.giro };
-    const assenza = !meta.ultimoControllo || (adesso - new Date(meta.ultimoControllo)) > par.giorni_assenza_riassunti * 86400000;
+    // il pregresso è stato rifatto: si riscaricano i giorni, non solo le ultime ore, e i vettori di prima non valgono più
+    const rifatto = meta.ricostruito !== indice.ricostruito;
+    if (rifatto) for (const k of vettoriQui(meta)) { delete scaricati[k]; await arch.togli('kv', [k]); }
+    const assenza = rifatto || !meta.ultimoControllo || (adesso - new Date(meta.ultimoControllo)) > par.giorni_assenza_riassunti * 86400000;
     let elenco;
     if (assenza) {
-      const da = new Date(adesso - par.giorni_primo_avvio * 86400000).toISOString().slice(0, 10);
-      const ultimo = meta.ultimoControllo ? meta.ultimoControllo.slice(0, 10) : da;
+      const da = primoAvvio(par, adesso);
+      const ultimo = meta.ultimoControllo && !rifatto ? meta.ultimoControllo.slice(0, 10) : da;
       const dal = ultimo > da ? ultimo : da;
       elenco = indice.giorni.filter(g => g.id >= dal).map(g => ({ ...g, tipo: 'giorni' }));
       // le ore dei giorni scaricati risultano gia viste
@@ -62,6 +68,7 @@ const Dati = (() => {
       esito.pezzi++;
     }
     meta.scaricati = scaricati;
+    meta.ricostruito = indice.ricostruito;
     meta.ultimoGiro = indice.giro;
     meta.ultimoControllo = adesso.toISOString();
     await arch.scrivi('meta', meta);
@@ -93,5 +100,16 @@ const Dati = (() => {
     await arch.scrivi('meta', meta);
     return nuove;
   }
-  return { aggiorna, json, vecchie, primoGiorno };
+  /** Vettori per imparare dalle correzioni: gli ultimi giorni più quelli delle storie corrette. Restituisce true se è cambiato qualcosa. */
+  async function vettori(arch, meta, par, giorni, adesso = new Date()) {
+    const indice = await json('indice.json'), scaricati = meta.scaricati || {}, da = primoAvvio(par, adesso);
+    const servono = new Map((indice.vettori || []).filter(g => g.id >= da || giorni.includes(g.id)).map(g => ['vettori/' + g.id, g.sha]));
+    const via = vettoriQui(meta).filter(k => !servono.has(k)), nuovi = [...servono].filter(([k, sha]) => scaricati[k] !== sha);
+    for (const [k, sha] of nuovi) { await arch.scrivi(k, await json(k + '.json')); scaricati[k] = sha; }
+    await arch.togli('kv', via); via.forEach(k => delete scaricati[k]);
+    meta.scaricati = scaricati;
+    await arch.scrivi('meta', meta);
+    return nuovi.length + via.length > 0;
+  }
+  return { aggiorna, json, vecchie, primoGiorno, vettori, vettoriQui };
 })();
