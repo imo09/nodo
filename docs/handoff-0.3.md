@@ -54,5 +54,5 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 22. **Oggi nella barra** [aperto]: (a) resta com'è; (b) quarta voce Oggi.
 23. **Giro ogni ora** [aperto]: il 23 dic due avvii non programmati alle 07:28 e alle 08:28 UTC, nessuno alle 09:28: l'avvio esterno non risulta attivo.
-24. **Indirizzo** [aperto]: scia.nautargo.com o nodo.nautargo.com; il file `CNAME` in radice dice test.nautargo.com.
+24. **Indirizzo** [deciso]: nodo.nautargo.com, ancora da spostare (task 13.1 di `docs/nodo-0.4-blocchi.md`); oggi il file `CNAME` in radice dice test.nautargo.com.
 25. **Il resto**: `docs/nodo-0.4-blocchi.md`.

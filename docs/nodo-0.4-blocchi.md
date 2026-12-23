@@ -10,12 +10,25 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 |---|---|---|---|---|
 | 8 | Collaudo della 0.3 | - | Simo, poi una chat per i difetti | da fare |
 | 9 | Misure del 30 dic | 7 giorni di dati | una chat, senza codice | dal 30 dic |
-| 10 | Nuovo modello di somiglianza | 9 | una chat | da fare |
+| 10 | Nuovo modello di somiglianza | niente per iniziare; 9 prima di unire | una chat | da fare |
 | 11 | Primo avvio più leggero | 10 | una chat | da fare |
 | 12 | Racconto nel tempo | 8, scelte di Simo | una o due chat | da definire |
-| 13 | Verso la 1.0 | 8, 10, 11 | Simo e una chat | da fare |
+| 13 | Verso la 1.0 | 13.1, 13.2 e 13.4 da subito; il resto dopo 8, 10, 11 | Simo e una chat | da fare |
 
 1. **Perché in quest'ordine**: il 9 fissa le misure prima di cambiare il motore; il 10 cambia i vettori, quindi l'11, che decide dove tenerli, viene dopo; il 13 chiede un'app già provata.
+
+1 bis. **Sequenza e parallelo** [proposto]:
+
+| Fase | In contemporanea | Condizione per passare oltre |
+|---|---|---|
+| 1, da subito | 13.1 indirizzo, poi 8.1-8.4 (Simo); 10 su un ramo, senza unirlo; 13.2 e 13.4 (ricerca, senza codice) | indirizzo spostato prima di installare l'app e di contare le 5 mattine |
+| 2, dal 30 dic | 9 (misure); 8.5 difetti (solo app); il 10 continua sul suo ramo | misure del 9 scritte |
+| 3 | 10 si unisce; 12.1 solo dopo l'8.5, perché tocca gli stessi file dell'app | un giro vero riuscito con il modello nuovo |
+| 4 | 11 e 12.1 o 12.2 | - |
+| 5 | 13.3 e 13.5 | i criteri del punto 123 |
+
+- **Mai insieme**: 9 e unione del 10 (le misure del 30 dic non sarebbero confrontabili); 10 e 11 (stessi vettori); 8.5 e 12.1 (stessi file dell'app).
+- **Unico contatto fra 10 e 8.5**: `app.impara_soglia` in `parametri.json`, sezione `app`; la tocca solo il 10.
 
 ## B. Blocco 8 - Collaudo della 0.3
 
@@ -60,7 +73,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 ## G. Blocco 13 - Verso la 1.0
 
-28. **13.1 Indirizzo** (Simo): scia.nautargo.com o nodo.nautargo.com, poi `CNAME`. Cambiare indirizzo svuota l'archivio del browser: prima la copia di sicurezza.
+28. **13.1 Indirizzo** [deciso: nodo.nautargo.com, ancora da spostare]: copia di sicurezza dall'app, record CNAME `nodo` verso `imo09.github.io` su Aruba, dominio su GitHub Pages (passi in `docs/guida-pubblicazione.md`, sezione C, con `nodo` al posto di `scia`), importazione della copia all'indirizzo nuovo. Poi una sessione aggiorna `CNAME`, `rete.user_agent` in `parametri.json`, specifica e guida. L'archivio del browser non passa da un indirizzo all'altro.
 29. **13.2 Nome**: resta nodo [deciso]; i marchi registrati non sono verificati [da verificare].
 30. **13.3 Criteri**: punto 123 della specifica, uno per uno.
 31. **13.4 Diritti**: uso di titoli ed estratti prima di aprire al pubblico [da verificare].
