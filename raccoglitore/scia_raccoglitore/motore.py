@@ -549,7 +549,8 @@ class Motore:
             sim = self._combina(cos, nomi, nomi) - self._freni(cos, cat, cat)
             for g in gruppi_medi(m, pv["gruppo"], sim):
                 gruppo = [viv[i] for i in g]
-                if len(gruppo) > 2 or gruppo[0]["nf"] >= pv["fonti"] or len(gruppo) == 2 and sim[g[0], g[1]] >= pv["coppia"]:
+                nucleo = sim[np.ix_(g, g)][np.triu_indices(len(g), 1)].max(initial=-1)  # le due storie più vicine
+                if nucleo >= pv["coppia"] or gruppo[0]["nf"] >= pv["fonti"]:
                     self._nasce(gruppo, gen=Counter(x["_fil"] for x in gruppo).most_common(1)[0][0])
             self._prova_esistenti([st for st in viv if st.get("_viv")])  # anche nei sotto-filoni appena nati
         for st in self.s["storie"].values():
@@ -697,8 +698,9 @@ class Motore:
                 self._nomina(nodo)
 
     def _nomina(self, nodo):
-        """Firma, bollettino, parole e, finché non è fisso, il nome a regole (punto 46): firma e tema, tema e luogo, firma di almeno due parole, altrimenti il titolo
-        della storia più coperta. Mai il solo nome di un paese, mai un nome già preso da un altro sotto-filone."""
+        """Firma, bollettino, parole e, finché non è fisso, il nome a regole (punto 46): firma e tema, tema e luogo,
+        firma di almeno due parole, altrimenti il titolo della storia più coperta. Mai il solo nome di un paese,
+        mai un nome già preso da un altro sotto-filone."""
         vs = [x for x in nodo.get("_vs", []) if len(x) > 2 and x[2]]
         if not vs:
             nodo["nome"] = nodo["nome"] or "Senza nome"
@@ -765,6 +767,9 @@ class Motore:
                 tutte[x[0]] = {"id": x[0], "t": st["t"], "tl": st["tl"], "d": st["p"], "nf": st["nf"], **({"it": x[2]} if st["tl"] != "it" else {})}
         via = set(self.s.get("via", []))
         tutte = sorted((x for x in tutte.values() if x["id"] not in via), key=lambda x: (x["d"], x["id"]))
+        nodo["tappe"] = []
+        if not tutte:  # storie già uscite dallo stato prima che ci fossero le tappe
+            return
         vett = {x[0]: da_b64(x[1]) for x in nodo["_vs"]}
         v = np.stack([vett.get(x["id"], np.zeros(384, np.float32)) for x in tutte])
         nuovo, t = 1 - v @ v.T, np.array([da_iso(x["d"]).timestamp() for x in tutte])

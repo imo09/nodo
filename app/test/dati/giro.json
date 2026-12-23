@@ -1,6 +1,6 @@
 {
  "ora": "2026-11-27T12:52:00Z",
- "durata_s": 0.0,
+ "durata_s": 0.1,
  "esito": "ok",
  "fonti": {
   "riuscite": [
@@ -41,7 +41,7 @@
   "figli": []
  },
  "filoni_nati": [],
- "vivaio": 3,
+ "vivaio": 6,
  "senza_posto": [],
  "modelli": {
   "vettori": "prova",
@@ -49,11 +49,15 @@
   "errori": []
  },
  "misure": {
-  "sotto": 11,
-  "piu_grande": 10,
-  "da_due": 3,
+  "sotto": 13,
+  "piu_grande": 15,
+  "da_due": 5,
   "poco_coesi": 0,
   "coesione_media": 0.724,
-  "storie_piu_fonti": 0.8889
+  "storie_piu_fonti": 0.8571,
+  "tre_fonti": 11,
+  "in_vicende": 0.7857,
+  "nomi_ripetuti": 0,
+  "categoria_diversa": 0.087
  }
 }
