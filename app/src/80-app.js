@@ -1,9 +1,10 @@
 /* 80-app: avvio, rotte, disegno, azioni, aggiornamento, apertura animata. */
 const S = {
   I: null, D: { nodi: new Map(), storie: new Map(), notizie: new Map(), fonti: [], fontiStato: {}, scelte: null, imp: null, par: PARAMETRI, adesso: new Date() },
-  meta: {}, rotta: { nome: 'oggi' }, vista: null, tab: 'oggi', centro: 'oggi', fondo: 'oggi', catAlbero: null, rif: null, aggiornando: false, errore: null, ultimoOk: false,
+  meta: {}, rotta: { nome: 'oggi' }, vista: null, tab: 'oggi', centro: 'oggi', fondo: 'oggi', rif: null, aggiornando: false, errore: null, ultimoOk: false,
   filtroSeguiti: 'tutti', vistaPref: 'tutti', elencoVista: 'storie', elencoQuanti: 10, aperte: new Set(), q: '', paroleAperte: true,
-  sel: new Set(), selModo: false, notaAperta: null, alb: { scala: 'adatta', chiusi: new Set(), cat: null, da: null, a: null }
+  sel: new Set(), selModo: false, notaAperta: null, alb: { filtro: 'seguiti', aperti: new Set(), chiusi: new Set(), righe: [], visto: null },
+  visite: new Map(), oggiTutte: new Set()
 };
 const ls = { get: k => { try { return localStorage.getItem('scia.' + k); } catch (e) { return null; } },
              set: (k, v) => { try { localStorage.setItem('scia.' + k, v); } catch (e) { /* niente */ } } };
@@ -49,7 +50,6 @@ async function caricaArchivio() {
   if (!D.scelte.primoAvvio) { D.scelte.primoAvvio = new Date().toISOString(); Archivio.scrivi('scelte', D.scelte); }
   fonti.forEach(f => { if (!(f.id in D.imp.fonti)) D.imp.fonti[f.id] = !!f.predefinita; });
   S.meta = meta || {};
-  S.alb.scala = D.imp.scala || 'adatta';
 }
 const salvaScelte = () => Archivio.scrivi('scelte', S.D.scelte);
 function salvaImp() {
@@ -110,6 +110,10 @@ function leggiRotta() {
   const nome = p[0] || 'oggi';
   const r = { nome, id: p[1] ? decodeURIComponent(p[1]) : null, da: p[2] ? decodeURIComponent(p[2]) : null };
   if (r.nome === 'guida' && r.id) r.id = Number(r.id);
+  if (largo() && ['seguiti', 'preferiti'].includes(r.nome)) {  // sul computer sono filtri dell'albero
+    S.alb.filtro = r.nome;
+    if (r.nome === 'seguiti') r.nome = 'oggi';
+  }
   return r;
 }
 function suRotta() {
@@ -119,18 +123,30 @@ function suRotta() {
   segnaPosto(r);
   if (r.nome === 'storia' && ampio() && !misura('storia')) cambiaMisura('storia', S.D.par.riquadri[disp()].storia[2]);
   if (r.nome === 'elenco' && (prima.nome !== 'elenco' || prima.id !== r.id)) S.elencoQuanti = S.D.imp.perVolta;
-  if (r.nome === 'nodo' && Motore.nodo(S.I, r.id)) {
-    S.aperte.add(Motore.categoria(S.I, r.id));
-    if (Motore.nodo(S.I, r.id).tipo === 'sotto') { Motore.segnaLetti(S.I, [r.id]); salvaScelte(); }
+  const n = r.nome === 'nodo' ? Motore.nodo(S.I, r.id) : r.nome === 'storia' && largo() ? contesto(r) : null;
+  if (n) {
+    S.aperte.add(Motore.categoria(S.I, n.id));
+    if (n.tipo === 'sotto') visita(n.id);
   }
   chiudiNuvola(); chiudiFoglio();
   disegna();
   if (prima.nome !== r.nome || prima.id !== r.id) { const c = document.getElementById(largo() && inPannello(r) ? 'pannello' : largo() && r.nome === 'storia' ? 'storia' : 'centro'); if (c && !(largo() && inPannello(prima) && !inPannello(r))) c.scrollTop = 0; window.scrollTo(0, 0); }
 }
+/** Segna la vicenda come letta e tiene la visita prima, per dire cosa è arrivato da allora. */
+function visita(id) {
+  if (!S.visite.has(id) || Motore.nonViste(S.I, id)) S.visite.set(id, S.D.scelte.visti[id] || null);
+  Motore.segnaLetti(S.I, [id]); salvaScelte();
+}
+/** Accanto a una storia il centro mostra la sua vicenda, o l'elenco da cui è stata scelta. */
+function centroDi(v) {
+  const c = leggiDa(S.centro), n = contesto(v);
+  if (n && !(['nodo', 'elenco'].includes(c.nome) && Motore.nodo(S.I, c.id) === n)) S.centro = 'nodo/' + n.id;
+  return leggiDa(S.centro);
+}
 /** Ricorda dove si è: il centro (tutto tranne la storia) e il fondo su cui si apre il riquadro delle impostazioni. */
 function segnaPosto(r) {
   if (inPannello(r)) return;
-  S.fondo = location.hash.replace(/^#\/?/, '') || 'oggi';
+  S.fondo = [r.nome, r.id, r.da].filter(Boolean).map(encodeURIComponent).join('/');
   if (r.nome !== 'storia') S.centro = S.fondo;
 }
 const inPannello = r => ['impostazioni', 'fonti', 'guida', 'dati'].includes(r.nome);
@@ -174,19 +190,27 @@ function disegna() {
   disegnaTestata();
   document.getElementById('barra').innerHTML = barra();
   const centro = document.getElementById('centro'), storia = document.getElementById('storia'), pan = document.getElementById('pannello');
-  const attivo = document.activeElement && document.activeElement.id, inStoria = pc && v.nome === 'storia';
-  centro.innerHTML = vistaPer(inStoria ? leggiDa(S.centro) : v);
-  storia.innerHTML = inStoria ? vistaStoria(v.id, v.da, true) : '<p class="vuoto">Scegli una storia nell\'albero o nel dettaglio: qui compaiono la storia e le notizie delle fonti.</p>';
+  const fuoco = document.activeElement, attivo = fuoco && fuoco.id, riga = fuoco && fuoco.closest && fuoco.closest('#albero .ar'), inStoria = pc && v.nome === 'storia', destra = pc && storiaAperta();
+  centro.innerHTML = vistaPer(inStoria ? centroDi(v) : v);
+  storia.innerHTML = destra ? vistaStoria(destra, inStoria ? v.da : v.id, true) : '<p class="vuoto">Scegli una storia nell\'albero o nel dettaglio: qui compaiono la storia e le notizie delle fonti.</p>';
   pan.innerHTML = sopra ? pannello(r) : ''; pan.hidden = !sopra;
   document.body.classList.toggle('con-storia', inStoria);
   if (pc) {
-    const box = document.getElementById('albero'), c = box.querySelector('.al-corpo'), prima = S.catAlbero, y = c ? c.scrollTop : 0, cat = categoriaAlbero();
-    box.innerHTML = albero(cat);
-    riquadri(); riempiAlberi();
-    if (cat === prima) box.querySelector('.al-corpo').scrollTop = y;
+    const box = document.getElementById('albero'), c = box.querySelector('.al-corpo'), y = c ? c.scrollTop : 0;
+    box.innerHTML = albero();
+    riquadri(); mostraScelto(box.querySelector('.al-corpo'), y);
+    if (riga) { const x = box.querySelector(`.ar[data-id="${riga.dataset.id}"]`); if (x) x.focus({ preventScroll: true }); }
   }
   document.querySelectorAll('.al-tel-scorri').forEach(e => { e.scrollLeft = e.scrollWidth; });  // l'albero del telefono si apre su oggi
   if (attivo && /^cerca/.test(attivo)) { const el = document.getElementById(attivo); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+}
+/** L'albero resta dov'era; se cambia ciò che è scelto, il filtro o la finestra, scorre fino alla riga scelta. */
+function mostraScelto(corpo, y) {
+  if (!corpo) return;
+  const n = nodoAperto(), i = S.alb.righe.findIndex(r => n && r.id === n.id), k = [n && n.id, S.alb.filtro, S.D.imp.scala].join('|');
+  corpo.scrollTop = y;
+  if (k !== S.alb.visto && i >= 0 && (i * RIGA < y || (i + 1) * RIGA > y + corpo.clientHeight)) corpo.scrollTop = i * RIGA - corpo.clientHeight / 3;
+  S.alb.visto = k;
 }
 function leggiDa(h) {
   const p = (h || 'oggi').split('/');
@@ -347,21 +371,24 @@ function riquadri() {
 function cambiaMisura(lato, v, salva = true) {
   const p = S.D.par.riquadri, [mi, ma] = p[disp()][lato], x = v < mi * p.quota_chiusura ? 0 : Math.max(mi, Math.min(ma, Math.round(v))), k = S.D.imp.misure || {};
   S.D.imp.misure = { ...k, [disp()]: { ...k[disp()], [lato]: x } };
-  riquadri(); riempiAlberi();
+  riquadri();
   if (salva) salvaImp();
 }
-function spostaAlbero(quota) {
-  const span = S.alb.a - S.alb.da;
-  S.alb.da += span * quota; S.alb.a += span * quota;
-  riempiAlberi();
-}
-
 const AZIONI = {
   info: (b) => apriNuvola(b, b.dataset.id),
   'apri-cat': (b) => { const id = b.dataset.id; S.aperte.has(id) ? S.aperte.delete(id) : S.aperte.add(id); disegna(); },
   filtro: (b) => { S.filtroSeguiti = b.dataset.id; disegna(); },
   pref: (b) => { S.vistaPref = b.dataset.id; disegna(); },
-  scala: async (b) => { S.alb.scala = S.D.imp.scala = b.dataset.id; S.alb.da = null; await salvaImp(); disegna(); },
+  scala: async (b) => { S.D.imp.scala = b.dataset.id; await salvaImp(); disegna(); },
+  'filtro-albero': (b) => {
+    const f = S.alb.filtro = b.dataset.id, r = S.rotta.nome;
+    if (f === 'preferiti' && r === 'oggi') location.hash = '#/preferiti'; else if (f !== 'preferiti' && r === 'preferiti') location.hash = '#/oggi'; else disegna();
+  },
+  'oggi-tutte': (b) => { S.oggiTutte.add(b.dataset.id); disegna(); },
+  vicino: (b) => {
+    const rr = S.alb.righe.filter(r => r.tipo !== 'cat'), n = nodoAperto(), i = rr.findIndex(r => n && r.id === n.id), k = Number(b.dataset.id);
+    if (rr.length) location.hash = '#/nodo/' + rr[i < 0 ? 0 : (i + k + rr.length) % rr.length].id;
+  },
   stella: (b) => cambia(() => Motore.cambiaStella(S.I, b.dataset.id)),
   segui: (b) => { const id = b.dataset.id, si = !Motore.seguito(S.I, id); chiudiFoglio(); cambia(() => Motore.segui(S.I, id, si), si ? `Segui ${Motore.nome(S.I, id)}` : `Non segui più ${Motore.nome(S.I, id)}`); },
   giusto: (b) => cambia(sc => { sc.giuste = [...new Set([...sc.giuste, `${b.dataset.id}|${b.dataset.x}`])]; }, 'Segnata come giusta'),
@@ -382,11 +409,11 @@ const AZIONI = {
   nav: (b, e) => {
     const id = b.dataset.id;
     if (e && e.shiftKey && S.ultimoSel) {
-      const righe = [...document.querySelectorAll('#albero [data-az="nav"]')].map(x => x.dataset.id), a = righe.indexOf(S.ultimoSel), z = righe.indexOf(id);
+      const righe = [...document.querySelectorAll('#albero .ar')].map(x => x.dataset.id), a = righe.indexOf(S.ultimoSel), z = righe.indexOf(id);
       righe.slice(Math.min(a, z), Math.max(a, z) + 1).forEach(x => S.sel.add(x));
       return disegna();
     }
-    if ((e && (e.ctrlKey || e.metaKey)) || S.selModo) { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); S.ultimoSel = id; return disegna(); }
+    if (((e && (e.ctrlKey || e.metaKey)) || S.selModo) && Motore.nodo(S.I, id).tipo !== 'categoria') { S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); S.ultimoSel = id; return disegna(); }
     S.sel.clear(); S.ultimoSel = id; location.hash = '#/nodo/' + id;
   },
   'sel-modo': () => { S.selModo = !S.selModo; if (!S.selModo) S.sel.clear(); disegna(); },
@@ -401,11 +428,9 @@ const AZIONI = {
   separa: (b) => cambia(sc => { sc.separati = [...(sc.separati || []), [b.dataset.id, b.dataset.x]]; }, 'Separata su questo dispositivo'),
   nota: (b) => { S.notaAperta = b.dataset.id; disegna(); const t = document.getElementById('nota'); if (t) t.focus(); },
   'albero-storia': (b) => { location.hash = `#/storia/${b.dataset.id}/${b.dataset.x}`; },
-  'albero-ramo': (b) => { location.hash = '#/nodo/' + b.dataset.id; },
-  'albero-filone': (b) => { const id = b.dataset.id; S.alb.chiusi.has(id) ? S.alb.chiusi.delete(id) : S.alb.chiusi.add(id); riempiAlberi(); disegna(); },
-  'albero-riduci': () => { const cat = S.alb.cat; if (S.alb.chiusi.size) S.alb.chiusi.clear(); else Motore.figli(S.I, cat).forEach(f => S.alb.chiusi.add(f.id)); disegna(); },
-  'albero-pan': (b) => spostaAlbero(Number(b.dataset.id) * 0.5),
-  'albero-oggi': () => { const span = S.alb.a - S.alb.da, fine = S.D.adesso.getTime() + span * 0.05; S.alb.da = fine - span; S.alb.a = fine; riempiAlberi(); },
+  'albero-chiudi': (b) => { const id = b.dataset.id; S.alb.chiusi.has(id) ? S.alb.chiusi.delete(id) : S.alb.chiusi.add(id); disegna(); },
+  'albero-tutti': (b) => { const id = b.dataset.id; S.alb.aperti.has(id) ? S.alb.aperti.delete(id) : S.alb.aperti.add(id); S.alb.chiusi.delete(id); disegna(); },
+  'albero-riduci': () => { if (S.alb.chiusi.size) S.alb.chiusi.clear(); else Motore.figli(S.I, null).forEach(c => S.alb.chiusi.add(c.id)); disegna(); },
   scegli: (b) => { const f = S.sceltaNodo; chiudiFoglio(); if (f) f(b.dataset.id); },
   'chiudi-foglio': () => chiudiFoglio(),
   originale: (b) => { const p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); b.textContent = p.hidden ? 'Mostra il titolo originale' : 'Nascondi il titolo originale'; },
@@ -479,25 +504,20 @@ function eventi() {
       const v = verso ? (w ? (w + verso < mi ? 0 : w + verso) : verso > 0 ? mi : 0) : { Home: mi, End: ma, Enter: w ? 0 : pr }[e.key];
       if (v !== undefined) { e.preventDefault(); cambiaMisura(lato, v); }
     }
-    if (e.target.classList && e.target.classList.contains('al-tr') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); spostaAlbero(e.key === 'ArrowLeft' ? -0.2 : 0.2); }
-    const r = e.target.closest && e.target.closest('[data-az="nav"], .pt');
+    const ar = e.target.classList && e.target.classList.contains('ar') && { ArrowDown: e.target.nextElementSibling, ArrowUp: e.target.previousElementSibling }[e.key];
+    if (ar && ar.classList.contains('ar')) { e.preventDefault(); ar.focus(); }
+    const r = e.target.closest && e.target.closest('[data-az="nav"]');
     if (r && e.target === r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); r.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: e.ctrlKey, metaKey: e.metaKey, shiftKey: e.shiftKey })); }
   });
   document.addEventListener('dblclick', e => { const d = e.target.closest && e.target.closest('.maniglia'); if (d) cambiaMisura(d.dataset.lato, S.D.par.riquadri[disp()][d.dataset.lato][2]); });
   document.addEventListener('pointerdown', e => {
-    const d = e.target.closest && e.target.closest('.maniglia'), tr = e.target.closest && e.target.closest('.al-tr');
+    const d = e.target.closest && e.target.closest('.maniglia');
     if (d) {
       e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add('attivo');
       const lato = d.dataset.lato, asse = inAltezza(lato) ? 'clientY' : 'clientX', p0 = e[asse], r = document.getElementById('r-' + lato), w0 = inAltezza(lato) ? r.offsetHeight : r.offsetWidth;
       const mv = ev => { if (ev[asse] !== p0) cambiaMisura(lato, w0 + (ev[asse] - p0) * (lato === 'albero' ? 1 : -1), false); };
       d.addEventListener('pointermove', mv);
       d.addEventListener('pointerup', () => { d.removeEventListener('pointermove', mv); d.classList.remove('attivo'); salvaImp(); }, { once: true });
-    } else if (tr && !e.target.closest('.pt') && e.button === 0) {
-      const x0 = e.clientX, W = tr.clientWidth, da = S.alb.da, a = S.alb.a;
-      tr.setPointerCapture(e.pointerId);
-      const mv = ev => { const dt = -(ev.clientX - x0) / W * (a - da); S.alb.da = da + dt; S.alb.a = a + dt; riempiAlberi(); };
-      tr.addEventListener('pointermove', mv);
-      tr.addEventListener('pointerup', () => tr.removeEventListener('pointermove', mv), { once: true });
     }
   });
   let attesa = null;

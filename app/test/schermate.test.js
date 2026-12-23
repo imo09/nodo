@@ -7,14 +7,14 @@ const { JSDOM, VirtualConsole } = require('jsdom');
 
 const HTML = fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'), 'utf8');
 const DATI = path.join(__dirname, 'dati');
-const albero = JSON.parse(fs.readFileSync(path.join(DATI, 'albero.json'), 'utf8')).nodi;
+const albero = ['albero.json', 'albero-vecchie.json'].flatMap(f => JSON.parse(fs.readFileSync(path.join(DATI, f), 'utf8')).nodi);
 const idDi = nome => albero.find(n => n.nome === nome || (n.tipo === 'sotto' && n.nome.includes(nome) && !albero.find(m => m.id === n.gen && m.tipo === 'sotto'))).id;
 const PORTO = 'Porto di Levante';
 const ORA = Date.parse('2026-11-27T13:00:00Z');
 const aspetta = ms => new Promise(r => setTimeout(r, ms));
 
 async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
-  const errori = [];
+  const errori = [], chiesti = [];
   const vc = new VirtualConsole();
   vc.on('error', e => errori.push(String(e))); vc.on('jsdomError', e => errori.push(String(e)));
   vc.on('warn', e => errori.push(String(e)));
@@ -31,6 +31,7 @@ async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
       w.fetch = async url => {
         const p = new URL(url, 'https://scia.nautargo.com/').pathname.replace(/^\/dati\//, '');
         const f = path.join(DATI, p);
+        chiesti.push(p);
         if (!fs.existsSync(f)) return { ok: false, status: 404, json: async () => ({}) };
         const testo = fs.readFileSync(f, 'utf8');
         return { ok: true, status: 200, json: async () => JSON.parse(testo) };
@@ -42,7 +43,7 @@ async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
   for (let i = 0; i < 100 && !/vicend[ae] si (sono mosse|è mossa)|Nessuna novità/.test(w.document.body.textContent); i++) await aspetta(30);
   await aspetta(50);
   aperte.push(w);
-  return { w, d: w.document, errori, va: async h => { w.location.hash = h; await aspetta(40); } };
+  return { w, d: w.document, errori, chiesti, va: async h => { w.location.hash = h; await aspetta(40); } };
 }
 const aperte = [];
 test.afterEach(() => { while (aperte.length) aperte.pop().close(); });
@@ -51,7 +52,8 @@ const testo = d => d.getElementById('centro').textContent.replace(/\s+/g, ' ');
 test('Oggi, Seguiti, Esplora, Preferiti sul telefono, senza stati', async () => {
   const { d, va, errori } = await apri();
   assert.match(testo(d), /Oggi/);
-  assert.ok(d.querySelectorAll('.oggi-carta').length >= 3, 'carte dei filoni mossi');
+  assert.ok(d.querySelectorAll('.oggi-carta .filo .pt').length >= 3, 'carte delle vicende mosse, con il filo');
+  assert.ok([...d.querySelectorAll('#centro .sezione')].every(h => /^(Si muove|Nuove|Riprese dopo una pausa)\d+$/.test(h.textContent)));
   assert.ok(!d.querySelector('.evento [data-az="annulla"]') && !d.querySelector('.pillola'), 'niente eventi di chiusura né stati');
   assert.ok(!/In corso|Concluso|Fermo da/.test(d.body.textContent));
   assert.equal(d.querySelector('.barra [aria-current]').textContent.trim(), 'Oggi');
@@ -72,11 +74,19 @@ test('Oggi, Seguiti, Esplora, Preferiti sul telefono, senza stati', async () => 
 test('categoria con albero, sotto-filone con figli, sotto-filone, storia, elenco completo', async () => {
   const { d, w, va, errori } = await apri();
   await va('#/nodo/giustizia');
-  assert.ok(d.querySelector('.al-tel svg .c'), 'albero degli eventi della categoria sul telefono');
+  assert.ok(d.querySelector('.al-tel .ar.ev .pt'), 'albero degli eventi della categoria sul telefono');
   await va('#/nodo/' + idDi(PORTO));
   assert.match(testo(d), /Storie/);
-  assert.ok(d.querySelector('.linea-sotto svg'), 'linea del tempo del sotto-filone');
+  assert.ok(d.querySelector('.linea-sotto .filo .pt'), 'linea del tempo del sotto-filone');
   assert.ok(d.querySelectorAll('.verticale .vt-giorno').length >= 2, 'storie raggruppate per giorno');
+  // i tre tempi: in Mesi e anni restano le tappe; ogni storia ha la sua stella
+  d.querySelector('#centro [data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
+  assert.match(testo(d), /Com'è iniziata/); assert.equal(d.querySelector('.sez-testa h2').textContent, 'Tappe');
+  assert.ok(!/\bcausa\b/i.test(d.querySelector('.antefatti').textContent));
+  d.querySelector('#centro [data-az="scala"][data-id="settimane"]').click(); await aspetta(40);
+  const st = d.querySelector('.verticale [data-az="stella"]').dataset.id;
+  d.querySelector(`.verticale [data-id="${st}"][data-az="stella"]`).click(); await aspetta(40);
+  assert.equal(d.querySelector(`.verticale [data-id="${st}"][data-az="stella"]`).getAttribute('aria-pressed'), 'true');
   const processo = idDi('Processo');
   await va('#/nodo/' + processo);
   assert.match(testo(d), /Parole della vicenda/);
@@ -145,14 +155,34 @@ test('computer: riquadri, albero con comandi sulle righe, percorso una volta, ma
   const { d, w, va, errori } = await apri('#/oggi', 1440);
   const porto = idDi(PORTO), tasto = (el, key, altro = {}) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, ...altro }));
   assert.ok(!d.getElementById('esploratore'), 'niente colonna di sinistra');
-  assert.deepEqual([...d.querySelectorAll('.t-nav a')].map(a => a.title), ['Oggi', 'Seguiti', 'Preferiti', 'Esplora']);
+  assert.deepEqual([...d.querySelectorAll('.t-nav a')].map(a => a.title), ['Novità']);
+  // tutte le categorie insieme, entro il limite di righe
+  const righe = () => [...d.querySelectorAll('#albero .ar')], cat = () => righe().filter(x => x.matches('.cat')).length;
+  assert.ok(cat() > 1 && righe().length <= w.eval('S.D.par.albero.righe'), 'categorie e righe');
+  assert.ok(d.querySelector('#albero .ar.ev .pt') && d.querySelector('#albero .al-t'), 'punti e titoli delle tappe');
+  // filtri: la testata non li ripete; Preferiti vuoto, poi di nuovo Seguiti
+  d.querySelector('[data-az="filtro-albero"][data-id="preferiti"]').click(); await aspetta(40);
+  assert.equal(righe().length, 0); assert.equal(w.location.hash, '#/preferiti');
+  d.querySelector('[data-az="filtro-albero"][data-id="seguiti"]').click(); await aspetta(40);
+  assert.ok(righe().length); assert.equal(w.location.hash, '#/oggi');
+  // un clic su un punto: a destra la storia, al centro la sua vicenda, nell'albero punto e riga
+  const punto = d.querySelector('#albero .ar.ev .pt[data-az="albero-storia"]'), [sid, nid] = [punto.dataset.id, punto.dataset.x];
+  punto.click(); await aspetta(40);
+  assert.equal(w.location.hash, `#/storia/${sid}/${nid}`);
+  assert.equal(d.querySelector('#albero .pt.scelto').dataset.id, sid);
+  assert.equal(d.querySelector('#albero .ar[aria-current]').dataset.id, nid);
+  assert.ok(d.querySelector(`#centro [data-az="segui"][data-id="${nid}"]`), 'al centro la vicenda della storia');
+  // le frecce passano al nodo vicino, nell'ordine dell'albero
+  const ordine = righe().filter(x => !x.matches('.cat')).map(x => x.dataset.id);
+  d.querySelector('[data-az="vicino"][data-id="1"]').click(); await aspetta(40);
+  assert.equal(w.location.hash, '#/nodo/' + ordine[(ordine.indexOf(nid) + 1) % ordine.length]);
+  d.querySelector('[data-az="vicino"][data-id="-1"]').click(); await aspetta(40);
+  assert.equal(w.location.hash, '#/nodo/' + nid);
   await va('#/nodo/' + porto);
-  assert.equal(d.querySelector('#albero .al-cat a[aria-current]').title, 'Giustizia', 'l\'albero segue la categoria del nodo');
-  assert.ok(d.querySelector('#albero .al-tr svg .c'), 'albero degli eventi');
   assert.equal(d.querySelector('#albero .ar.ev[aria-current]').dataset.id, porto, 'la vicenda aperta è evidenziata');
   assert.equal(d.querySelectorAll('.nd-perc').length, 1, 'percorso una volta sola');
   assert.match(d.querySelector('#centro .nd-perc').textContent, /Giustizia/);
-  assert.match(d.getElementById('storia').textContent, /Scegli una storia/);
+  assert.match(d.getElementById('storia').textContent, /Storia del/, 'a destra l\'ultima storia della vicenda');
   // maniglia da tastiera: si allarga, resta salvata, in fondo si chiude, la striscia riapre
   const r = d.getElementById('r-albero'), man = r.querySelector('.maniglia');
   assert.equal(man.getAttribute('aria-orientation'), 'horizontal');
@@ -219,4 +249,18 @@ test('aspetti: primo avvio, scelta salvata, segno e parola vicenda', async () =>
   assert.deepEqual(errori, []);
   const scuro = await apri('#/oggi', 390, true);
   assert.equal(scuro.d.documentElement.dataset.aspetto, 'notte');
+});
+
+test('dati: le vicende ferme arrivano dal loro file, che si riscarica solo quando cambia', async () => {
+  const vecchie = JSON.parse(fs.readFileSync(path.join(DATI, 'albero-vecchie.json'), 'utf8')).nodi;
+  const { w, chiesti, errori } = await apri();
+  assert.ok(vecchie.length && vecchie.every(n => w.eval(`S.D.nodi.has(${JSON.stringify(n.id)})`)));
+  assert.equal(w.eval('S.D.nodi.size'), albero.length);
+  // giro successivo: cambia solo albero.json
+  chiesti.length = 0;
+  await w.eval(`(async () => { const vero = window.fetch; window.fetch = async u => { const r = await vero(u); return /indice\\.json/.test(u) ? { ...r, json: async () => { const i = await r.json(); i.giro = '2026-11-27T13:00:00Z'; i.albero.sha = 'nuovo'; return i; } } : r; }; await aggiorna(true); })()`);
+  await aspetta(100);
+  assert.ok(chiesti.includes('albero.json') && !chiesti.includes('albero-vecchie.json'), chiesti.join(' '));
+  assert.equal(w.eval('S.D.nodi.size'), albero.length, 'nessuna vicenda sparisce');
+  assert.deepEqual(errori, []);
 });

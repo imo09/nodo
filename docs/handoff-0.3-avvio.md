@@ -111,7 +111,7 @@ Misure sullo stato vero del 22 dic, ricostruito in locale (30 giorni, circa 5.20
 47. **Test cambiati** [proposto]: nella copia del 27 nov un gruppo atteso deve avere almeno metà delle storie nella stessa vicenda (prima tutte, in al più due), e solo dopo la ricostruzione. Le coppie vietate restano tutte vietate, anche sui dati veri. Le prove con i figli e "Processo" seguono i figli sospesi.
 48. **Prove** [fatto]: 47 del raccoglitore (nuovo `test_03.py`) e 17 dell'app con i dati di prova rigenerati.
 49. **Primo giro vero** [fatto]: riuscito il 23 dic alle 02:54 UTC con i modelli veri, ricostruzione compresa in 198,70 secondi. Vicende 627, la più grande 37 storie, nessun nome ripetuto, categoria diversa 18,38%, storie in una vicenda 40,76%, coesione media 0,63: criteri confermati, tranne il peso di `albero.json` (punto 50).
-50. **Peso di `albero.json`** [aperto]: 413 kB al primo giro vero, sopra i 400 kB del criterio, e cresce: nascono circa 20 vicende al giorno e quelle senza storie recenti restano. Da decidere nel blocco 4 o 5 se spostare le vecchie in un file a parte.
+50. **Peso di `albero.json`** [fatto nel blocco 4, punto 65]: 413 kB al primo giro vero, sopra i 400 kB del criterio, e cresce: nascono circa 20 vicende al giorno e quelle senza storie recenti restano. Da decidere nel blocco 4 o 5 se spostare le vecchie in un file a parte.
 51. **Storie già mescolate** [aperto]: una storia dello stato unisce quattro notizie diverse (allerta meteo e sondaggio Youtrend) e trascina con sé la sua vicenda. È un difetto della 0.2 e scade con i 30 giorni.
 52. **Per il blocco 4**: i campi nuovi mancano se vuoti (sezione B di `docs/nodo-0.3-blocchi.md`); senza `tappe` si usano le storie della vicenda; Borsa, Petrolio e gli altri bollettini hanno `serie` e conviene tenerli fuori da Oggi [proposto].
 
@@ -130,3 +130,15 @@ Misure sullo stato vero del 22 dic, ricostruito in locale (30 giorni, circa 5.20
 60. **Misura corretta** [fatto]: il valore con i nomi in comune del modello di somiglianza attuale, in `docs/prove.md`, è 0,88 e non 0,89; la prima misura era senza le frequenze dei nomi. Ora lo script si ferma se non trova notizie.
 61. **Primo giro vero** [fatto]: riuscito il 23 dic alle 07:28 UTC, `modelli.errori` vuoto, nessun `>>ita<<` nelle traduzioni. `durata_s` 75,20 con 59 notizie nuove; era 44,40 con 50 nel giro del 22 dic alle 22:33, l'ultimo senza ricostruzione. Dei 30,80 secondi in più, circa 14 vengono prima della traduzione (tre fonti in più, modello di somiglianza riscaricato) e circa 17 da traduzione e motore del blocco 2 insieme, scaricamento del modello nuovo compreso.
 62. **Durata a regime** [da verificare]: con i modelli in cache, al prossimo giro programmato.
+
+## 15. Blocco 4 - Oggi, vicenda, albero (23 dic 2026)
+
+63. **Fatto** [fatto]: punto 25 di `docs/nodo-0.3-blocchi.md`; specifica ai punti 53, 58, 67, 69, 74, 77-79 e 84.
+64. **Albero** [deciso]: con i dati veri le vicende seguite vive in 30 giorni sono 529, quindi in apertura si vedono le più coperte fino a 60 righe; "5 di 44" accanto al filone le mostra tutte. Il disegno è in HTML e non in SVG: si adatta alla larghezza senza ricalcoli e si ridisegna in circa 0,10 secondi.
+65. **Peso** [fatto]: sui dati veri del 23 dic `albero.json` passa da 413,10 a 353,00 kB; `albero-vecchie.json` pesa 60,07 kB (149 vicende) e si riscarica solo quando cambia. `albero.json` torna a crescere se nascono più vicende di quante si fermano [da verificare].
+66. **Tolti**: le scale Adatta, Giorni, Mesi, Anni [deciso]; il trascinamento nel tempo e il pulsante Oggi dell'albero, senza più uso con finestre che finiscono sempre a oggi [proposto]. Le scelte salvate diventano la finestra più vicina.
+67. **Scelte** [proposto]: un ramo senza spazio per i titoli mostra solo il nome a sinistra; i bollettini hanno punti piccoli e niente titoli; una vicenda aperta fuori dalle 60 righe entra nell'albero finché resta aperta; sul computer aprire una vicenda mostra a destra la sua ultima storia e la segna come letta.
+68. **Dall'ultima visita** [proposto]: conta le tappe arrivate dopo la visita precedente, o le storie se di tappe nuove non ce ne sono; alla prima visita non compare.
+69. **Per il blocco 5**: il telefono ha già Oggi a sezioni, la vicenda a tre tempi e l'albero di categoria con il disegno nuovo; barra e Seguiti sono quelli di prima.
+70. **Guida, capitolo 2** [aperto]: dice che la domenica le vicende grandi si dividono, ma i figli sono sospesi (punto 46).
+71. **Prove** [fatto]: 47 del raccoglitore e 20 dell'app; Chromium con i dati veri a 390, 800, 1024 e 1440 px nei tre aspetti, contrasti almeno 4,50:1. Su dispositivi veri [da verificare].

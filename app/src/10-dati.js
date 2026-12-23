@@ -28,14 +28,19 @@ const Dati = (() => {
       elenco = indice.ore.map(o => ({ ...o, tipo: 'ore' }));
     }
     elenco = elenco.filter(p => scaricati[p.tipo + '/' + p.id] !== p.sha);
-    if (!scaricati.albero || scaricati.albero !== indice.albero.sha) {
-      const a = await json('albero.json');
-      const ids = new Set(a.nodi.map(n => n.id));
+    // le vicende ferme da giorni stanno in un file a parte (vec: true): si scarica solo il file cambiato
+    const shaVec = (indice.albero_vecchie || {}).sha;
+    if (scaricati.albero !== indice.albero.sha || scaricati.albero_vecchie !== shaVec) {
+      const qui = await arch.tutti('nodi');
+      const a = scaricati.albero !== indice.albero.sha ? await json('albero.json') : { nodi: qui.filter(n => !n.vec) };
+      const v = !shaVec ? [] : scaricati.albero_vecchie !== shaVec ? (await json('albero-vecchie.json')).nodi : qui.filter(n => n.vec);
+      const ids = new Set(a.nodi.map(n => n.id)), nodi = [...a.nodi, ...v.filter(n => !ids.has(n.id)).map(n => ({ ...n, vec: true }))];
+      nodi.forEach(n => ids.add(n.id));
       // i nodi spariti (fusi o ricostruiti) escono anche dal dispositivo: le fusioni restano negli alias
-      await arch.togli('nodi', (await arch.tutti('nodi')).map(n => n.id).filter(id => !ids.has(id)));
-      await arch.metti('nodi', a.nodi.map((n, i) => ({ ...n, o: i })));  // o: ordine dell'albero
+      await arch.togli('nodi', qui.map(n => n.id).filter(id => !ids.has(id)));
+      await arch.metti('nodi', nodi.map((n, i) => ({ ...n, o: i })));  // o: ordine dell'albero
       await arch.togli('storie', a.via || []);  // storie tolte o unite a un'altra dalla ricostruzione
-      scaricati.albero = indice.albero.sha;
+      scaricati.albero = indice.albero.sha; scaricati.albero_vecchie = shaVec;
       esito.albero = true;
     }
     if (scaricati.fonti !== indice.fonti.sha) {

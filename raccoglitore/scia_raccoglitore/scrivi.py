@@ -64,8 +64,12 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
             p.unlink()
 
     nodi = sorted((n for n in stato["nodi"].values()), key=lambda n: (n["tipo"] != "categoria", n["tipo"] != "filone", n["nato"], n["id"]))
-    t_albero = scrivi_json(d / "albero.json", {"nodi": [pubblica_nodo(n, stato["storie"], par) for n in nodi],
+    # le vicende ferme da giorni stanno in un file a parte, che cambia di rado: albero.json resta leggero
+    ferme = iso(ora - timedelta(days=cons["ferme_giorni"]))
+    vecchi = {n["id"] for n in nodi if n["tipo"] == "sotto" and (n.get("ultima") or n["nato"]) < ferme}
+    t_albero = scrivi_json(d / "albero.json", {"nodi": [pubblica_nodo(n, stato["storie"], par) for n in nodi if n["id"] not in vecchi],
                                                "via": stato.get("via", [])})
+    t_vecchie = scrivi_json(d / "albero-vecchie.json", {"nodi": [pubblica_nodo(n, stato["storie"], par) for n in nodi if n["id"] in vecchi]})
     t_fonti = scrivi_json(d / "fonti.json", {"fonti": [{k: f[k] for k in ("id", "nome", "lingue", "feed", "tipo", "valutazione", "predefinita", "nota") if k in f} for f in fonti]})
     t_stato = scrivi_json(d / "fonti-stato.json", {fid: {k: v for k, v in s.items() if k != "feed"} for fid, s in stato["fonti"].items()})
 
@@ -73,7 +77,8 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
         return [{"id": p.stem, "sha": _sha(p.read_text("utf-8"))} for p in sorted((d / cartella).glob("*.json"))]
 
     indice = {"v": 2, "giro": iso(ora), "ore": elenco("ore"), "giorni": elenco("giorni"),
-              "albero": {"sha": _sha(t_albero)}, "fonti": {"sha": _sha(t_fonti)}, "fonti_stato": {"sha": _sha(t_stato)}}
+              "albero": {"sha": _sha(t_albero)}, "albero_vecchie": {"sha": _sha(t_vecchie)},
+              "fonti": {"sha": _sha(t_fonti)}, "fonti_stato": {"sha": _sha(t_stato)}}
     scrivi_json(d / "indice.json", indice)
     scrivi_json(d / "giro.json", registro, compatto=False)
     return indice

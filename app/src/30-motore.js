@@ -16,7 +16,7 @@ const Motore = (() => {
     (fonti || []).forEach(x => { f[x.id] = !!x.predefinita; });
     return {
       intervallo: 30, aggiornaApertura: true, lingueOriginali: [...(par.lingue_originali || ['it', 'en', 'es'])], altreLingue: 'traduci',
-      tema: 'auto', fonti: f, splash: true, perVolta: 10, scala: 'adatta', disp: 'alto', misure: {}, v02: true
+      tema: 'auto', fonti: f, splash: true, perVolta: 10, scala: 'settimane', disp: 'alto', misure: {}, v02: true
     };
   }
   /** Una volta sola: chi aveva il predefinito della 0.1 (IT, EN, FR, ES) passa al nuovo, FR tradotto (punto 79). */
@@ -27,12 +27,12 @@ const Motore = (() => {
     return sc;
   }
   function migra(imp, par) {
+    imp.scala = { giorni: 'oggi', anni: 'mesi', oggi: 'oggi', mesi: 'mesi' }[imp.scala] || 'settimane';  // 0.3: tre finestre di tempo
     imp.tema = { chiaro: 'bosco', scuro: 'notte' }[imp.tema] || imp.tema;  // 0.3: i tre aspetti al posto di chiaro e scuro
     if (imp.v02) return imp;
     const vecchio = ['it', 'en', 'fr', 'es'];
     if ((imp.lingueOriginali || []).slice().sort().join() === vecchio.slice().sort().join()) imp.lingueOriginali = [...par.lingue_originali];
     delete imp.fermo;
-    if (['settimane', 'mesi', 'anni'].includes(imp.scala) === false) imp.scala = 'adatta';
     imp.v02 = true;
     return imp;
   }
@@ -61,7 +61,7 @@ const Motore = (() => {
   // ---------- indice ----------
   function indice(D) {
     const { scelte: sc, imp, par } = D;
-    const I = { D, figli: new Map(), alias: new Map(), membri: new Map(), di: new Map(), genDi: new Map() };
+    const I = { D, figli: new Map(), alias: new Map(), membri: new Map(), di: new Map(), genDi: new Map(), memo: new Map() };
     for (const n of D.nodi.values()) (n.alias || []).forEach(a => I.alias.set(a, n.id));
     // Separa (punto 62): il sotto-filone fuso torna per conto suo, solo su questo dispositivo
     const separate = new Map();
@@ -237,18 +237,116 @@ const Motore = (() => {
     if (r.toDateString() === a.toDateString()) return `Nessuna novità dalle ${hhmm(r)}.`;
     return `Nessuna novità dal ${r.getDate()} ${MESI_M[r.getMonth()]} alle ${hhmm(r)}.`;
   }
+  /** Vicende seguite mosse dall'ultima visita, per peso, in tre sezioni: nate da allora, riprese dopo una pausa, le altre.
+      I bollettini (serie) restano nell'albero. */
   function oggi(I, rif, adesso = I.D.adesso) {
     const carte = [];
     for (const id of I.genDi.keys()) {
       const n = I.D.nodi.get(id);
-      if (n.tipo !== 'sotto' || I.D.scelte.nascosti.includes(id) || !seguito(I, id)) continue;
+      if (n.tipo !== 'sotto' || n.serie || I.D.scelte.nascosti.includes(id) || !seguito(I, id)) continue;
       const da = t(I.D.scelte.visti[id]) || (rif ? t(rif) : adesso - 2 * G);  // Oggi guarda le aperture, non il primo avvio
-      const nuove = storieDi(I, id, false).filter(s => t(s.u) > da);
-      if (nuove.length) carte.push({ id, s: nuove[0], quante: nuove.length, nuovo: nuovo(I, id) });
+      const ss = storieDi(I, id, false), nuove = ss.filter(s => t(s.u) > da);
+      if (!nuove.length) continue;
+      const inizio = Math.min(...nuove.map(s => t(s.p))), tutte = [...tappe(I, id), ...ss.map(s => punto(I, s))].sort((a, b) => t(a.d) - t(b.d));
+      const prima = tutte.filter(x => t(x.d) < inizio && !nuove.some(s => s.id === x.id)).pop();
+      carte.push({
+        id, s: nuove[0], quante: nuove.length, peso: n.peso || 0, giorno: giorno(I, id, nuove[0].u),
+        prima: tappe(I, id).filter(x => x.id !== nuove[0].id && t(x.d) < t(nuove[0].p)).pop() || null,
+        sez: t(n.nato) > da ? 'nuove' : prima && inizio - t(prima.d) >= I.D.par.oggi.pausa_giorni * G ? 'riprese' : 'muove'
+      });
     }
     const conFigli = new Set(carte.flatMap(c => antenati(I, c.id)));
-    const tenute = carte.filter(c => !conFigli.has(c.id)).sort((a, b) => t(b.s.u) - t(a.s.u));
+    const tenute = carte.filter(c => !conFigli.has(c.id)).sort((a, b) => b.peso - a.peso || t(b.s.u) - t(a.s.u));
     return { carte: tenute, frase: frase(tenute.length, rif, adesso) };
+  }
+
+  // ---------- tappe, legami e finestre di tempo (0.3) ----------
+  /** Punto nel tempo: una storia sul dispositivo (s), oppure solo la sua tappa quando la storia non c'è più. */
+  const punto = (I, s) => ({ id: s.id, d: s.p, nf: fontiVisibili(I, s), s });
+  const ricorda = (I, k, fn) => { if (!I.memo.has(k)) I.memo.set(k, fn()); return I.memo.get(k); };
+  /** Tappe della vicenda, dalla prima all'ultima: quelle del raccoglitore, senza le storie spostate o tolte qui; altrimenti le storie. */
+  const tappe = (I, id) => ricorda(I, 'tappe|' + I.vero(id), () => {
+    const v = I.vero(id), qui = I.membri.get(v) || new Set(), unite = Object.keys(I.D.scelte.unioni).filter(x => I.vero(x) === v);
+    const tt = [v, ...unite].flatMap(x => (I.D.nodi.get(x) || {}).tappe || []).filter(x => qui.has(x.id) || !I.D.storie.has(x.id))
+      .map(x => { const s = I.D.storie.get(x.id); return s ? punto(I, s) : x; }).filter(x => !x.s || storiaVisibile(I, x.s));
+    return tt.length ? tt.sort((a, b) => t(a.d) - t(b.d)) : storieDi(I, v, false).map(s => punto(I, s)).sort((a, b) => t(a.d) - t(b.d));
+  });
+  /** Titolo di una tappa, con le stesse regole di lingua delle storie. */
+  function titoloTappa(I, x) {
+    if (x.s) return titolo(I, x.s);
+    return !x.it || I.D.imp.lingueOriginali.includes(x.tl) || I.D.imp.altreLingue !== 'traduci' ? { t: x.t, l: x.tl } : { t: x.it, l: 'it', tradotto: x.tl, originale: x.t };
+  }
+  const inizioFinestra = (I, f) => (f === 'mesi' ? 0 : t(I.D.adesso) - I.D.par.finestre[f] * G);
+  /** Punti della vicenda nella finestra: solo le tappe in Mesi e anni, tutte le storie nelle altre. */
+  const punti = (I, id, f) => ricorda(I, f + '|' + I.vero(id), () => {
+    const tt = tappe(I, id), da = inizioFinestra(I, f);
+    if (f === 'mesi') return tt;
+    const ss = storieDi(I, id, false).map(s => punto(I, s)), ids = new Set(ss.map(x => x.id));
+    return [...ss, ...tt.filter(x => !ids.has(x.id))].filter(x => t(x.s ? x.s.u : x.d) >= da).sort((a, b) => t(a.d) - t(b.d));
+  });
+  /** Quanto è coperta una vicenda nella finestra: le sue storie per numero di fonti. */
+  const copertura = (I, id, f) => ricorda(I, 'cop|' + f + '|' + I.vero(id), () => {
+    const pp = f === 'mesi' ? [...new Map([...tappe(I, id), ...storieDi(I, id, false).map(s => punto(I, s))].map(x => [x.id, x])).values()] : punti(I, id, f);
+    return pp.reduce((a, x) => a + Math.min(x.nf, I.D.par.albero.fonti_piene), 0);
+  });
+  /** A che giorno è la vicenda (1 = il primo). */
+  function giorno(I, id, quando) {
+    const p = tappe(I, id)[0], g = x => new Date(x).setHours(0, 0, 0, 0);
+    return p ? Math.round((g(quando) - g(p.d)) / G) + 1 : 1;
+  }
+  /** Vicende legate, dalla più recente: tipo da (questa viene da quella), a (quella è nata da questa), con (collegate). */
+  const legami = (I, id, tipo) => (nodo(I, id).legami || []).map(l => ({ ...l, id: I.vero(l.id) }))
+    .filter(l => l.tipo === tipo && l.id !== I.vero(id) && I.genDi.has(l.id) && !I.D.scelte.nascosti.includes(l.id)).sort((a, b) => t(b.d) - t(a.d));
+
+  /** Righe dell'albero: le vicende vive nella finestra che passano il filtro, le più coperte fino a par.albero.righe, con i loro
+      genitori. aperti: filoni o categorie mostrati per intero; chiusi: senza figli; scelto: sempre presente; cat: una sola categoria. */
+  function righe(I, { filtro = 'seguiti', finestra = 'settimane', aperti = new Set(), chiusi = new Set(), scelto = null, cat = null } = {}) {
+    const sc = I.D.scelte, stelle = new Set(sc.stelle), nascosti = new Set(sc.nascosti), pref = filtro === 'preferiti', dentro = new Set(), vive = [];
+    const conStella = new Set(sc.stelle.flatMap(x => (I.di.get(x) || []).map(a => a.id)));
+    const entra = v => [v.id, ...v.su].forEach(x => dentro.add(x));
+    for (const id of I.genDi.keys()) {
+      const su = antenati(I, id), tipo = I.D.nodi.get(id).tipo, on = id === scelto;
+      if (nascosti.has(id) || su.some(x => nascosti.has(x)) || (cat && ![id, su[0]].includes(cat))) continue;
+      const amata = stelle.has(id) || su.some(x => stelle.has(x)) || conStella.has(id);
+      if (tipo !== 'sotto') { if (on || (pref && stelle.has(id))) entra({ id, su }); continue; }
+      if (!on && !(filtro === 'tutti' || (pref ? amata : seguito(I, id)))) continue;
+      if (!on && !pref && !punti(I, id, finestra).length) continue;
+      vive.push({ id, su, amata, on, c: copertura(I, id, finestra), u: ultima(I, id) || '' });
+    }
+    vive.sort((a, b) => b.on - a.on || b.amata - a.amata || b.c - a.c || b.u.localeCompare(a.u));
+    for (const v of vive) if (v.on || v.amata || dentro.size + [v.id, ...v.su].filter(x => !dentro.has(x)).length <= I.D.par.albero.righe) entra(v);
+    for (const v of vive) {
+      if (aperti.has(v.su[1])) entra(v);
+      if (aperti.has(v.su[0])) v.su.slice(0, 2).forEach(x => dentro.add(x));
+    }
+    const out = [], da = inizioFinestra(I, finestra), inizio = id => Math.max(da, t((punti(I, id, finestra)[0] || {}).d));
+    const conta = (id, l) => { const x = [...new Set(vive.filter(v => v.su.includes(id)).map(v => (l ? v.id : v.su[1])))]; return { n: x.filter(k => dentro.has(k)).length, tot: x.length }; };
+    // la vicenda cominciata per ultima sta più vicina al suo filone: così i rami non si incrociano
+    const rami = (id, liv) => figli(I, id).filter(n => n.tipo === 'sotto' && dentro.has(n.id)).sort((a, b) => inizio(b.id) - inizio(a.id)).forEach(n => {
+      out.push({ tipo: 'ev', id: n.id, gen: id, liv, serie: !!n.serie, punti: punti(I, n.id, finestra) });
+      rami(n.id, liv + 1);
+    });
+    for (const c of figli(I, null)) {
+      if (!dentro.has(c.id)) continue;
+      out.push({ tipo: 'cat', id: c.id, aperto: !chiusi.has(c.id), ...conta(c.id, false) });
+      if (!chiusi.has(c.id)) for (const f of figli(I, c.id)) {
+        if (!dentro.has(f.id)) continue;
+        out.push({ tipo: 'fil', id: f.id, gen: c.id, aperto: !chiusi.has(f.id), ...conta(f.id, true) });
+        if (!chiusi.has(f.id)) rami(f.id, 0);
+      }
+    }
+    return out;
+  }
+  /** Titoli sopra la linea: dal più recente all'indietro, solo dove c'è posto. x in centesimi della larghezza.
+      Restituisce [{i, da, a, dx}]: indice, inizio e fine dello spazio, dx se il titolo sta a sinistra del suo punto (mai oltre l'inizio del ramo). */
+  function posti(xs, par) {
+    const out = [];
+    let fine = 100;
+    for (let i = xs.length - 1; i >= 0; i--) {
+      if (fine - xs[i] >= par.titolo_min) { out.push({ i, da: xs[i], a: fine }); fine = xs[i]; }
+      else if (i === xs.length - 1 && xs[i] - xs[0] >= par.titolo_min) { fine = Math.max(xs[0], xs[i] - par.titolo_max); out.push({ i, da: fine, a: xs[i], dx: true }); }
+    }
+    return out;
   }
 
   // ---------- frasi dei nodi ----------
@@ -339,15 +437,10 @@ const Motore = (() => {
     return { scelte, imp: D.imp, storie: c.storie || [], notizie: c.notizie || [] };
   }
 
-  /** Albero degli eventi (punto 55): intervallo [da, a] per la scala; Adatta va dalla prima storia a oggi. */
-  function intervallo(scala, prima, adesso, par) {
-    const fine = t(adesso);
-    if (scala === 'adatta' || !par.albero_scale[scala]) {
-      const span = Math.max(fine - (t(prima) || fine), 2 * G);
-      return [fine - span * 1.06, fine + span * 0.05];
-    }
-    const span = par.albero_scale[scala] * G;
-    return [fine - span * 0.96, fine + span * 0.04];
+  /** Intervallo [da, a] della finestra: Mesi e anni arriva alla prima tappa, e copre almeno par.finestre.mesi giorni. */
+  function intervallo(finestra, prima, adesso, par) {
+    const fine = t(adesso), span = Math.max(par.finestre[finestra] * G, finestra === 'mesi' && prima ? fine - t(prima) : 0);
+    return [fine - span, fine + span * 0.02];
   }
   /** Tacche dell'asse: ore, giorni, settimane o mesi secondo l'ampiezza; forte = inizio di giorno o mese. */
   function tacche(da, a) {
@@ -364,7 +457,7 @@ const Motore = (() => {
       for (; d <= a; d.setDate(d.getDate() + 1)) if (d >= da) out.push({ t: d.getTime(), et: d.getDay() === 1 ? `${d.getDate()} ${MESI_M[d.getMonth()]}` : '', forte: d.getDay() === 1 });
     } else {
       d.setDate(1); d.setHours(0, 0, 0, 0);
-      for (; d <= a; d.setMonth(d.getMonth() + 1)) if (d >= da) out.push({ t: d.getTime(), et: MESI_M[d.getMonth()], forte: true });
+      for (; d <= a; d.setMonth(d.getMonth() + 1)) if (d >= da) out.push({ t: d.getTime(), et: ore <= 24 * 550 ? MESI_M[d.getMonth()] : d.getMonth() ? '' : String(d.getFullYear()), forte: ore <= 24 * 550 || !d.getMonth() });
     }
     return out;
   }
@@ -372,7 +465,7 @@ const Motore = (() => {
   return {
     scelteVuote, impostazioniVuote, migra, migraScelte, indice, nodo, nome, figli, discendenti, antenati, categoria, haFigliSotto,
     storieDi, assegnazione, doveSta, ultima, visto, nuovo, nonViste, segnaLetti, puoCadere, seguito, statoSegui, segui, stella, cambiaStella,
-    oggi, frase, daQuando, titolo, notizieVisibili, fontiVisibili, fonteNome, conteggi, cerca, markdown,
+    oggi, frase, daQuando, tappe, titoloTappa, punti, copertura, giorno, legami, righe, posti, titolo, notizieVisibili, fontiVisibili, fonteNome, conteggi, cerca, markdown,
     daTenere, copia, unisciCopia, intervallo, tacche, vettore, coseno, storiaVisibile
   };
 })();
