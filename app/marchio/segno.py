@@ -4,7 +4,7 @@ Uso: python segno.py  (scrive gli SVG nella stessa cartella e segno-dati.txt per
 Nessun tratto si sovrappone a un altro: il tronco si ferma prima del cerchio, i rami partono fuori dal cerchio
 e finiscono prima dei pallini. La funzione distanze() lo controlla a ogni generazione.
 """
-import math, pathlib
+import json, math, pathlib
 
 NODO, R_NODO, S_NODO = (29.0, 40.0), 5.5, 4.0           # cerchio: centro, raggio, spessore
 TRONCO = ((6.0, 40.0), (17.0, 40.0)), 4.0                 # da, a, spessore
@@ -13,6 +13,7 @@ BASSO = ((38.0, 47.5), (41.0, 49.0), (43.0, 50.0), (46.0, 50.0)), 3.5  # ramo ch
 OGGI, R_OGGI = (54.0, 17.5), 5.5
 FINE, R_FINE = (53.5, 50.0), 3.4
 SPAZIO_MIN = 1.5
+SPAZIO_MIN_ASPETTI = 1.0  # con i tratti ingrossati dagli aspetti (docs/mock-0.3/temi.json, logo.w)
 
 
 def bez(p, t):
@@ -21,19 +22,19 @@ def bez(p, t):
     return a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3
 
 
-def distanze():
-    """Spazio minimo fra il bordo di ogni tratto e gli altri elementi: deve restare positivo."""
+def distanze(w=1.0):
+    """Spazio minimo fra il bordo di ogni tratto e gli altri elementi: deve restare positivo. w ingrossa i tratti."""
     anello = lambda p: abs(math.dist(p, NODO) - R_NODO)
     m = []
     (t0, t1), st = TRONCO
-    m.append(anello(t1) - S_NODO / 2 - st / 2)
+    m.append(anello(t1) - w * (S_NODO / 2 + st / 2))
     for curva, sp, (c, r) in ((ALTO[0], ALTO[1], (OGGI, R_OGGI)), (BASSO[0], BASSO[1], (FINE, R_FINE))):
         pts = [bez(curva, k / 40) for k in range(41)]
-        m.append(min(anello(p) for p in pts) - S_NODO / 2 - sp / 2)
-        m.append(min(math.dist(p, c) for p in pts) - r - sp / 2)
+        m.append(min(anello(p) for p in pts) - w * (S_NODO / 2 + sp / 2))
+        m.append(min(math.dist(p, c) for p in pts) - r - w * sp / 2)
     alto = [bez(ALTO[0], k / 40) for k in range(41)]
     basso = [bez(BASSO[0], k / 40) for k in range(41)]
-    m.append(min(math.dist(a, b) for a in alto for b in basso) - ALTO[1] / 2 - BASSO[1] / 2)
+    m.append(min(math.dist(a, b) for a in alto for b in basso) - w * (ALTO[1] / 2 + BASSO[1] / 2))
     return min(m)
 
 
@@ -79,6 +80,8 @@ def maschera():
 if __name__ == "__main__":
     assert distanze() >= SPAZIO_MIN, f"tratti troppo vicini: {distanze():.2f}"
     qui = pathlib.Path(__file__).parent
+    for nome, t in json.loads((qui / "../../docs/mock-0.3/temi.json").read_text()).items():
+        assert distanze(t["logo"]["w"]) >= SPAZIO_MIN_ASPETTI, f"{nome}: tratti troppo vicini"
     (qui / "nodo-segno-su-chiaro.svg").write_text(segno("chiaro"))
     (qui / "nodo-segno-su-scuro.svg").write_text(segno("scuro"))
     (qui / "nodo-icona.svg").write_text(icona("scuro"))

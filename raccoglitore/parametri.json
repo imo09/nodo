@@ -31,10 +31,13 @@
    "/spettacoli/",
    "/cinema/",
    "/people/",
-   "/gossip/"
+   "/gossip/",
+   "/dans-la-presse/",
+   "/une-semaine-dans-le-monde/"
   ],
-  "fuori_tema_min": 0.36,
-  "parole_min": 5
+  "fuori_tema_min": 0.25,
+  "parole_min": 5,
+  "esempi": 10
  },
  "storie": {
   "soglia": 0.75,
@@ -332,17 +335,45 @@
    30,
    50
   ],
-  "larghezze": {
-   "nav": [
-    220,
-    480,
-    290
-   ],
-   "det": [
-    280,
-    640,
-    360
-   ]
+  "riquadri": {
+   "alto": {
+    "albero": [
+     140,
+     700,
+     400
+    ],
+    "storia": [
+     280,
+     760,
+     420
+    ]
+   },
+   "destra": {
+    "albero": [
+     140,
+     700,
+     400
+    ],
+    "storia": [
+     280,
+     760,
+     460
+    ]
+   },
+   "sinistra": {
+    "albero": [
+     400,
+     1000,
+     680
+    ],
+    "storia": [
+     140,
+     600,
+     320
+    ]
+   },
+   "quota_max": 0.65,
+   "quota_chiusura": 0.5
   },
   "albero_scale": {
    "giorni": 4,

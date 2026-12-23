@@ -41,6 +41,7 @@ def esegui(dati, stato_dir, modello="vero", tabella=None, feed_cartella=None, or
     suffissi = {f["id"]: f.get("suffissi", []) for f in fonti}
     for n in voci:
         n["t"] = filtri.titolo(n["t"], suffissi.get(n["f"], ()))
+        n["e"] = filtri.estratto(n["e"])
     reg["notizie"]["lette"] = len(voci)
 
     # 3. scarta: già viste, future (solo in simulazione), vecchie, percorsi esclusi
@@ -67,7 +68,7 @@ def esegui(dati, stato_dir, modello="vero", tabella=None, feed_cartella=None, or
         if motivo:
             reg["notizie"]["scartate"][motivo] += 1
             es = reg["esempi_scarti"].setdefault(motivo, [])
-            if len(es) < 10:
+            if len(es) < sc["esempi"]:
                 es.append(n["t"])
             continue
         tenute.append(n)
@@ -92,12 +93,15 @@ def esegui(dati, stato_dir, modello="vero", tabella=None, feed_cartella=None, or
     m = vettori.codifica([f"{n['t']}. {n['e']}" for n in tenute])
     vett = {n["id"]: v for n, v in zip(tenute, m)}
     motore = Motore(stato, base, par, vettori, reg, ora, paesi_fonti={f["id"]: f.get("paese", "") for f in fonti})
-    buone = []
+    buone, fuori = [], []
     for n in tenute:
         if motore.proto.fuori_tema(vett[n["id"]], sc["fuori_tema_min"]):
-            reg["notizie"]["scartate"]["fuori_tema"] += 1
+            fuori.append(n["t"])
         else:
             buone.append(n)
+    reg["notizie"]["scartate"]["fuori_tema"] = len(fuori)
+    if fuori:  # esempi presi a intervalli regolari, così non vengono tutti dalla prima fonte
+        reg["esempi_scarti"]["fuori_tema"] = fuori[::-(-len(fuori) // sc["esempi"])]
 
     # 4. traduci in italiano le lingue diverse dall'italiano (l'originale resta)
     per_lingua = {}
