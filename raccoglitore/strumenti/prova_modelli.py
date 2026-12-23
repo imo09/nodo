@@ -17,7 +17,7 @@ import numpy as np
 QUI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(QUI.parent))
 from scia_raccoglitore.luoghi import Luoghi  # noqa: E402
-from scia_raccoglitore.modelli import MODELLI_TRADUZIONE, MODELLO_VETTORI, TraduttoreVero  # noqa: E402
+from scia_raccoglitore.modelli import MODELLO_VETTORI, TraduttoreVero  # noqa: E402
 from scia_raccoglitore.motore import Motore, Prototipi  # noqa: E402
 from scia_raccoglitore.util import configurazione, da_iso, leggi_json, senza_accenti  # noqa: E402
 
@@ -31,7 +31,6 @@ VETTORI = {
 }
 # stessi modelli misurati anche accorciati: (nome in VETTORI, dimensioni tenute)
 ACCORCIATI = {"harrier-270m a 384": ("harrier-270m", 384)}
-OPUS_GRANDE = "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc"
 HY_MT = "tencent/Hy-MT3-1.8B"
 LINGUE = ("en", "fr", "es", "de")
 SEME = 6
@@ -52,17 +51,12 @@ class Codificatore:
                                         show_progress_bar=False), dtype=np.float32)
 
 
-class OpusGrande(TraduttoreVero):
-    """Un solo modello per le quattro lingue: la lingua d'arrivo si indica nel testo."""
+class QuattroOpus(TraduttoreVero):
+    """I modelli usati fino al 23 dic 2026, uno per lingua: nelle prove del blocco 6 sono "attuale"."""
+    prima = ""
 
-    def _modello(self, lingua):
-        if not self.cache:
-            from transformers import MarianMTModel, MarianTokenizer
-            self.cache["m"] = (MarianTokenizer.from_pretrained(OPUS_GRANDE), MarianMTModel.from_pretrained(OPUS_GRANDE))
-        return self.cache["m"]
-
-    def traduci(self, testi, lingua):
-        return super().traduci([">>ita<< " + t for t in testi], lingua)
+    def _nome(self, lingua):
+        return "Helsinki-NLP/" + ("opus-tatoeba-fr-it" if lingua == "fr" else f"opus-mt-{lingua}-it")  # opus-mt-fr-it non esiste
 
 
 class HyMt:
@@ -84,7 +78,7 @@ class HyMt:
         return out
 
 
-TRADUTTORI = {"attuale": TraduttoreVero, "opus-grande": OpusGrande, "hy-mt3": HyMt}
+TRADUTTORI = {"attuale": QuattroOpus, "opus-grande": TraduttoreVero, "hy-mt3": HyMt}
 
 
 def testo(n):
@@ -95,6 +89,8 @@ def notizie(dati):
     out = {}
     for p in sorted((pathlib.Path(dati) / "giorni").glob("*.json")):
         out.update({n["id"]: n for n in leggi_json(p)["notizie"]})
+    if not out:
+        sys.exit(f"nessuna notizia in {dati}/giorni")
     return out
 
 
