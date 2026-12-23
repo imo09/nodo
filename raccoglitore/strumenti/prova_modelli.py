@@ -29,6 +29,8 @@ VETTORI = {
     "gte-base": ("Alibaba-NLP/gte-multilingual-base", ""),
     "harrier-270m": ("microsoft/harrier-oss-v1-270m", "Instruct: Retrieve semantically similar text\nQuery: "),
 }
+# stessi modelli misurati anche accorciati: (nome in VETTORI, dimensioni tenute)
+ACCORCIATI = {"harrier-270m a 384": ("harrier-270m", 384)}
 OPUS_GRANDE = "Helsinki-NLP/opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc"
 HY_MT = "tencent/Hy-MT3-1.8B"
 LINGUE = ("en", "fr", "es", "de")
@@ -40,8 +42,9 @@ class Codificatore:
 
     def __init__(self, nome):
         from sentence_transformers import SentenceTransformer
+        nome, dimensioni = ACCORCIATI.get(nome, (nome, None))
         modello, self.prima = VETTORI[nome]
-        self.m = SentenceTransformer(modello, device="cpu", model_kwargs={"dtype": "float32"})
+        self.m = SentenceTransformer(modello, device="cpu", model_kwargs={"dtype": "float32"}, truncate_dim=dimensioni)
         self.m.max_seq_length = min(self.m.max_seq_length or 256, 256)
 
     def codifica(self, testi):
@@ -197,8 +200,8 @@ def vettori(x):
     lingue = np.array([c["a"]["l"] != c["b"]["l"] for c in cp])
     nomi = [(mot._nomi_notizia(c["a"]), mot._nomi_notizia(c["b"])) for c in cp]
     buone = [n for n in fl if n["giusto"] != ["x"]]
-    out, giusti, comb_di, spread0 = {}, {}, {}, None
-    for nome in VETTORI:
+    out, giusti, cos_di, spread0 = {}, {}, {}, None
+    for nome in [*VETTORI, *ACCORCIATI]:
         cod = Codificatore(nome)
         va, vb = (cod.codifica([testo(c[k]) for c in cp]) for k in "ab")
         cos = (va * vb).sum(1)
@@ -220,9 +223,9 @@ def vettori(x):
                      "vicenda": misura(cos, et != "altro"), "vicenda_nomi": misura(comb, et != "altro"),
                      "vicenda_altra_lingua": misura(cos[lingue], (et != "altro")[lingue]),
                      "categoria": np.mean(cat), "filone": np.mean(fil)}
-        comb_di[nome] = comb
-        out[nome]["fatto_differenza"] = differenza(comb[entro], comb_di["attuale"][entro], (et == "fatto")[entro])
-        out[nome]["vicenda_differenza"] = differenza(comb, comb_di["attuale"], et != "altro")
+        cos_di[nome] = cos
+        out[nome]["fatto_differenza"] = differenza(cos[entro], cos_di["attuale"][entro], (et == "fatto")[entro])
+        out[nome]["vicenda_differenza"] = differenza(cos, cos_di["attuale"], et != "altro")
         # differenza dal modello attuale: quante giuste in più e in meno
         out[nome]["filone_piu_meno"] = [int((giusti[nome]["filone"] & ~giusti["attuale"]["filone"]).sum()),
                                         int((~giusti[nome]["filone"] & giusti["attuale"]["filone"]).sum())]
