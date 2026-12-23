@@ -2,9 +2,10 @@
 const S = {
   I: null, D: { nodi: new Map(), storie: new Map(), notizie: new Map(), fonti: [], fontiStato: {}, scelte: null, imp: null, par: PARAMETRI, adesso: new Date() },
   meta: {}, rotta: { nome: 'oggi' }, vista: null, tab: 'oggi', centro: 'oggi', fondo: 'oggi', rif: null, aggiornando: false, errore: null, ultimoOk: false,
-  filtroSeguiti: 'tutti', vistaPref: 'tutti', elencoVista: 'storie', elencoQuanti: 10, aperte: new Set(), q: '', paroleAperte: true,
+  vistaPref: 'tutti', elencoVista: 'storie', elencoQuanti: 10, aperte: new Set(), q: '', paroleAperte: true,
   sel: new Set(), selModo: false, notaAperta: null, alb: { filtro: 'seguiti', aperti: new Set(), chiusi: new Set(), righe: [], visto: null },
-  visite: new Map(), oggiTutte: new Set()
+  visite: new Map(), oggiTutte: new Set(),
+  foglio: 1, grafico: null  // telefono: altezza del foglio (indice di app.foglio.quote), grafico aperto o chiuso a mano (null: segue la rotazione)
 };
 const ls = { get: k => { try { return localStorage.getItem('scia.' + k); } catch (e) { return null; } },
              set: (k, v) => { try { localStorage.setItem('scia.' + k, v); } catch (e) { /* niente */ } } };
@@ -107,20 +108,24 @@ async function pulisci() {
 // ---------- rotte ----------
 function leggiRotta() {
   const p = location.hash.replace(/^#\/?/, '').split('/');
-  const nome = p[0] || 'oggi';
+  const nome = { esplora: 'cerca', seguiti: 'albero' }[p[0]] || p[0] || 'oggi';  // nomi della 0.2
   const r = { nome, id: p[1] ? decodeURIComponent(p[1]) : null, da: p[2] ? decodeURIComponent(p[2]) : null };
   if (r.nome === 'guida' && r.id) r.id = Number(r.id);
-  if (largo() && ['seguiti', 'preferiti'].includes(r.nome)) {  // sul computer sono filtri dell'albero
-    S.alb.filtro = r.nome;
-    if (r.nome === 'seguiti') r.nome = 'oggi';
-  }
+  if (p[0] === 'seguiti' || (largo() && r.nome === 'preferiti')) S.alb.filtro = p[0];  // sul computer Preferiti è un filtro dell'albero
+  if (largo() && r.nome === 'albero') r.nome = 'oggi';
   return r;
 }
+/** Rotta dall'indirizzo, senza muovere nulla: all'avvio e quando lo schermo cambia forma. */
+function prendiRotta() {
+  S.rotta = leggiRotta();
+  if (BASI[S.rotta.nome]) S.tab = S.rotta.nome;
+  segnaPosto(S.rotta);
+}
 function suRotta() {
-  const r = leggiRotta(), prima = S.rotta;
-  S.rotta = r;
-  if (['oggi', 'seguiti', 'preferiti', 'esplora'].includes(r.nome)) S.tab = r.nome;
-  segnaPosto(r);
+  const r = leggiRotta(), prima = S.rotta, sotto = base(prima), altro = prima.nome !== r.nome || prima.id !== r.id;
+  prendiRotta();
+  if (sotto !== base(r) && S.grafico) S.grafico = null;
+  if (altro && inFoglio(r) && !S.foglio) S.foglio = 1;  // abbassato per scorrere l'elenco: una scelta nuova lo rialza
   if (r.nome === 'storia' && ampio() && !misura('storia')) cambiaMisura('storia', S.D.par.riquadri[disp()].storia[2]);
   if (r.nome === 'elenco' && (prima.nome !== 'elenco' || prima.id !== r.id)) S.elencoQuanti = S.D.imp.perVolta;
   const n = r.nome === 'nodo' ? Motore.nodo(S.I, r.id) : r.nome === 'storia' && largo() ? contesto(r) : null;
@@ -130,7 +135,13 @@ function suRotta() {
   }
   chiudiNuvola(); chiudiFoglio();
   disegna();
-  if (prima.nome !== r.nome || prima.id !== r.id) { const c = document.getElementById(largo() && inPannello(r) ? 'pannello' : largo() && r.nome === 'storia' ? 'storia' : 'centro'); if (c && !(largo() && inPannello(prima) && !inPannello(r))) c.scrollTop = 0; window.scrollTo(0, 0); }
+  if (altro && !largo()) {
+    const d = document.getElementById('dettaglio'), c = document.getElementById('centro');
+    document.getElementById('dt-corpo').scrollTop = 0;
+    if (sotto !== base(r)) window.scrollTo(0, 0);
+    else if (inFoglio(r) || inFoglio(prima)) (inFoglio(r) ? d : c).focus({ preventScroll: true });
+    mostraRiga();
+  } else if (altro) { const c = document.getElementById(largo() && inPannello(r) ? 'pannello' : largo() && r.nome === 'storia' ? 'storia' : 'centro'); if (c && !(largo() && inPannello(prima) && !inPannello(r))) c.scrollTop = 0; window.scrollTo(0, 0); }
 }
 /** Segna la vicenda come letta e tiene la visita prima, per dire cosa è arrivato da allora. */
 function visita(id) {
@@ -150,14 +161,20 @@ function segnaPosto(r) {
   if (r.nome !== 'storia') S.centro = S.fondo;
 }
 const inPannello = r => ['impostazioni', 'fonti', 'guida', 'dati'].includes(r.nome);
-const largo = () => matchMedia('(min-width: 700px)').matches;
-const ampio = () => matchMedia('(min-width: 1024px)').matches;
+/** Computer e tablet; un telefono girato è largo ma basso e resta un telefono (stesse misure in style.css). */
+const largo = () => matchMedia('(min-width: 700px) and (min-height: 501px)').matches;
+const ampio = () => largo() && matchMedia('(min-width: 1024px)').matches;
+const girato = () => matchMedia('(min-width: 480px) and (max-height: 500px)').matches;
+/** Sul telefono nodo, elenco e storia si aprono in un foglio sopra la schermata da cui si viene. */
+const inFoglio = r => !largo() && ['nodo', 'elenco', 'storia'].includes(r.nome);
+const base = r => (inFoglio(r) ? S.tab : r.nome);
+const grafico = () => !largo() && !inPannello(S.rotta) && S.rotta.nome !== 'cerca' && (S.grafico ?? girato());
 
 function vistaPer(r) {
   switch (r.nome) {
-    case 'seguiti': return vistaSeguiti();
+    case 'albero': return vistaAlbero();
     case 'preferiti': return vistaPreferiti();
-    case 'esplora': return vistaEsplora();
+    case 'cerca': return vistaCerca();
     case 'nodo': return vistaNodo(r.id);
     case 'elenco': return vistaElenco(r.id);
     case 'storia': return vistaStoria(r.id, r.da);
@@ -179,29 +196,38 @@ function disegna() {
     const maniglia = (lato, t) => `<div class="maniglia" data-lato="${lato}" role="separator" tabindex="0" aria-label="${t}: trascina o usa le frecce per ridimensionare; in fondo si chiude, Invio chiude e riapre" title="Trascina per ridimensionare, fino in fondo per chiudere"><span></span></div>`;
     const striscia = (lato, i, t) => `<button type="button" class="striscia" data-az="riapri" data-id="${lato}" aria-label="Riapri: ${t}">${ico(i, 18)}${t}</button>`;
     app.innerHTML = '<header class="testata" id="testata"></header><div class="corpo" id="corpo">' +
-      `<section class="riq r-albero solo-pc" id="r-albero" aria-label="Albero degli eventi"><div class="riq-in" id="albero"></div>${striscia('albero', 'ramo', 'Albero')}${maniglia('albero', 'Misura dell\'albero')}</section>` +
+      `<section class="riq r-albero" id="r-albero" aria-label="Albero degli eventi"><div class="riq-in" id="albero"></div>${striscia('albero', 'ramo', 'Albero')}${maniglia('albero', 'Misura dell\'albero')}</section>` +
       '<main class="riq" id="centro" tabindex="-1"></main>' +
       `<aside class="riq r-storia" id="r-storia" aria-label="Storia scelta"><div class="riq-in" id="storia"></div>${striscia('storia', 'storia', 'Storia')}${maniglia('storia', 'Misura della storia')}</aside></div>` +
-      '<aside class="pannello" id="pannello" aria-label="Impostazioni e guida" hidden></aside><nav class="barra solo-tel" id="barra" aria-label="Sezioni"></nav><div id="nuvola" class="nuvola" role="dialog" hidden></div><div id="foglio" class="foglio" hidden></div><div id="avviso" class="avviso" role="status" aria-live="polite"></div>';
+      '<aside class="pannello" id="pannello" aria-label="Impostazioni e guida" hidden></aside><section class="dettaglio solo-tel" id="dettaglio" tabindex="-1" aria-label="Dettaglio" hidden><div class="dt-testa" id="dt-testa"></div><div class="dt-corpo" id="dt-corpo"></div></section><nav class="barra solo-tel" id="barra" aria-label="Sezioni"></nav><div id="nuvola" class="nuvola" role="dialog" hidden></div><div id="foglio" class="foglio" hidden></div><div id="avviso" class="avviso" role="status" aria-live="polite"></div>';
+    // senza questo Chrome prende il trascinamento del foglio per uno scorrimento lanciato e ignora il tocco subito dopo
+    document.getElementById('dt-testa').addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
     guscio = true;
   }
-  const r = S.rotta, pc = largo(), sopra = pc && inPannello(r), v = S.vista = sopra ? leggiDa(S.fondo) : r;
+  const r = S.rotta, pc = largo(), foglio = inFoglio(r), graf = grafico(), sopra = pc && inPannello(r), v = S.vista = sopra ? leggiDa(S.fondo) : r;
   document.body.dataset.rotta = r.nome;
   disegnaTestata();
   document.getElementById('barra').innerHTML = barra();
   const centro = document.getElementById('centro'), storia = document.getElementById('storia'), pan = document.getElementById('pannello');
   const fuoco = document.activeElement, attivo = fuoco && fuoco.id, riga = fuoco && fuoco.closest && fuoco.closest('#albero .ar'), inStoria = pc && v.nome === 'storia', destra = pc && storiaAperta();
-  centro.innerHTML = vistaPer(inStoria ? centroDi(v) : v);
+  centro.innerHTML = vistaPer(foglio ? { nome: S.tab } : inStoria ? centroDi(v) : v);
   storia.innerHTML = destra ? vistaStoria(destra, inStoria ? v.da : v.id, true) : '<p class="vuoto">Scegli una storia nell\'albero o nel dettaglio: qui compaiono la storia e le notizie delle fonti.</p>';
   pan.innerHTML = sopra ? pannello(r) : ''; pan.hidden = !sopra;
-  document.body.classList.toggle('con-storia', inStoria);
-  if (pc) {
-    const box = document.getElementById('albero'), c = box.querySelector('.al-corpo'), y = c ? c.scrollTop : 0;
-    box.innerHTML = albero();
-    riquadri(); mostraScelto(box.querySelector('.al-corpo'), y);
+  document.getElementById('dt-testa').innerHTML = foglio ? testaFoglio(r) : '';
+  document.getElementById('dt-corpo').innerHTML = foglio ? vistaPer(r) : '';
+  document.getElementById('dettaglio').hidden = !foglio;
+  document.body.style.setProperty('--q', S.D.par.foglio.quote[S.foglio]);
+  for (const [k, si] of [['con-storia', inStoria], ['con-foglio', foglio], ['con-grafico', graf]]) document.body.classList.toggle(k, si);
+  const box = document.getElementById('albero'), lato = box.querySelector('.al-tel-scorri'), da = lato && lato.scrollLeft;
+  if (!pc && !graf) box.innerHTML = '';
+  else {
+    const scorre = () => box.querySelector('.al-tel-scorri') || box.querySelector('.al-corpo'), y = (scorre() || {}).scrollTop || 0;
+    box.innerHTML = albero(graf, graf && !girato());
+    if (pc) riquadri();
+    mostraScelto(scorre(), y);
     if (riga) { const x = box.querySelector(`.ar[data-id="${riga.dataset.id}"]`); if (x) x.focus({ preventScroll: true }); }
   }
-  document.querySelectorAll('.al-tel-scorri').forEach(e => { e.scrollLeft = e.scrollWidth; });  // l'albero del telefono si apre su oggi
+  document.querySelectorAll('.al-tel-scorri').forEach(e => { e.scrollLeft = box.contains(e) && lato ? da : e.scrollWidth; });  // l'albero del telefono si apre su oggi
   if (attivo && /^cerca/.test(attivo)) { const el = document.getElementById(attivo); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
 }
 /** L'albero resta dov'era; se cambia ciò che è scelto, il filtro o la finestra, scorre fino alla riga scelta. */
@@ -211,6 +237,20 @@ function mostraScelto(corpo, y) {
   corpo.scrollTop = y;
   if (k !== S.alb.visto && i >= 0 && (i * RIGA < y || (i + 1) * RIGA > y + corpo.clientHeight)) corpo.scrollTop = i * RIGA - corpo.clientHeight / 3;
   S.alb.visto = k;
+}
+/** Sul telefono la riga scelta nell'elenco resta visibile sopra il foglio. */
+function mostraRiga() {
+  const el = inFoglio(S.rotta) && !grafico() && document.querySelector('#centro [aria-current="true"]');
+  if (!el) return;
+  const su = document.getElementById('testata').getBoundingClientRect().bottom, giu = document.getElementById('barra').getBoundingClientRect().top;
+  const b = el.getBoundingClientRect(), spazio = (giu - su) * (1 - S.D.par.foglio.quote[S.foglio]);
+  if (b.top < su || b.bottom > su + spazio) window.scrollBy(0, b.top - su - Math.max(0, spazio - b.height) / 2);
+}
+/** Altezza del foglio: i è l'indice della quota, sotto la prima si chiude. */
+function misuraFoglio(i) {
+  if (i < 0) { location.hash = '#/' + S.tab; return; }
+  S.foglio = Math.min(i, S.D.par.foglio.quote.length - 1);
+  document.body.style.setProperty('--q', S.D.par.foglio.quote[S.foglio]);
 }
 function leggiDa(h) {
   const p = (h || 'oggi').split('/');
@@ -377,12 +417,11 @@ function cambiaMisura(lato, v, salva = true) {
 const AZIONI = {
   info: (b) => apriNuvola(b, b.dataset.id),
   'apri-cat': (b) => { const id = b.dataset.id; S.aperte.has(id) ? S.aperte.delete(id) : S.aperte.add(id); disegna(); },
-  filtro: (b) => { S.filtroSeguiti = b.dataset.id; disegna(); },
   pref: (b) => { S.vistaPref = b.dataset.id; disegna(); },
   scala: async (b) => { S.D.imp.scala = b.dataset.id; await salvaImp(); disegna(); },
   'filtro-albero': (b) => {
     const f = S.alb.filtro = b.dataset.id, r = S.rotta.nome;
-    if (f === 'preferiti' && r === 'oggi') location.hash = '#/preferiti'; else if (f !== 'preferiti' && r === 'preferiti') location.hash = '#/oggi'; else disegna();
+    if (!largo()) disegna(); else if (f === 'preferiti' && r === 'oggi') location.hash = '#/preferiti'; else if (f !== 'preferiti' && r === 'preferiti') location.hash = '#/oggi'; else disegna();
   },
   'oggi-tutte': (b) => { S.oggiTutte.add(b.dataset.id); disegna(); },
   vicino: (b) => {
@@ -423,7 +462,6 @@ const AZIONI = {
   'sel-unisci': () => { const ids = [...S.sel], resta = ids.slice().sort((a, b) => Motore.storieDi(S.I, b).length - Motore.storieDi(S.I, a).length)[0]; S.sel.clear(); cambia(sc => { ids.filter(x => x !== resta).forEach(x => { sc.unioni[x] = resta; }); }, `Unite in ${Motore.nome(S.I, resta)}`); },
   'sel-segui': () => { const ids = [...S.sel]; S.sel.clear(); cambia(() => ids.forEach(id => Motore.segui(S.I, id, false)), plurale(ids.length, 'non più seguito', 'non più seguiti')); },
   letti: (b) => { chiudiFoglio(); cambia(() => Motore.segnaLetti(S.I, [b.dataset.id]), accordo(b.dataset.id, 'Segnat') + ' come ' + accordo(b.dataset.id, 'lett')); },
-  'letti-cat': (b) => cambia(() => Motore.segnaLetti(S.I, [b.dataset.id]), `Segnati come letti in ${Motore.nome(S.I, b.dataset.id)}`),
   'letti-tutto': () => cambia(() => Motore.segnaLetti(S.I, Motore.figli(S.I, null).map(c => c.id)), 'Tutto segnato come letto'),
   separa: (b) => cambia(sc => { sc.separati = [...(sc.separati || []), [b.dataset.id, b.dataset.x]]; }, 'Separata su questo dispositivo'),
   nota: (b) => { S.notaAperta = b.dataset.id; disegna(); const t = document.getElementById('nota'); if (t) t.focus(); },
@@ -431,6 +469,8 @@ const AZIONI = {
   'albero-chiudi': (b) => { const id = b.dataset.id; S.alb.chiusi.has(id) ? S.alb.chiusi.delete(id) : S.alb.chiusi.add(id); disegna(); },
   'albero-tutti': (b) => { const id = b.dataset.id; S.alb.aperti.has(id) ? S.alb.aperti.delete(id) : S.alb.aperti.add(id); S.alb.chiusi.delete(id); disegna(); },
   'albero-riduci': () => { if (S.alb.chiusi.size) S.alb.chiusi.clear(); else Motore.figli(S.I, null).forEach(c => S.alb.chiusi.add(c.id)); disegna(); },
+  grafico: () => { S.grafico = !grafico(); disegna(); },
+  'foglio-misura': () => misuraFoglio(S.foglio + 1 < S.D.par.foglio.quote.length ? S.foglio + 1 : 0),
   scegli: (b) => { const f = S.sceltaNodo; chiudiFoglio(); if (f) f(b.dataset.id); },
   'chiudi-foglio': () => chiudiFoglio(),
   originale: (b) => { const p = b.nextElementSibling; p.hidden = !p.hidden; b.setAttribute('aria-expanded', String(!p.hidden)); b.textContent = p.hidden ? 'Mostra il titolo originale' : 'Nascondi il titolo originale'; },
@@ -493,6 +533,7 @@ function eventi() {
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
+      if (document.getElementById('foglio').hidden && document.getElementById('nuvola').hidden) { if (inFoglio(S.rotta)) misuraFoglio(-1); else if (grafico()) AZIONI.grafico(); }
       if (largo() && inPannello(S.rotta) && document.getElementById('foglio').hidden && document.getElementById('nuvola').hidden) location.hash = '#/' + S.fondo;
       chiudiNuvola(); chiudiFoglio();
     }
@@ -504,6 +545,7 @@ function eventi() {
       const v = verso ? (w ? (w + verso < mi ? 0 : w + verso) : verso > 0 ? mi : 0) : { Home: mi, End: ma, Enter: w ? 0 : pr }[e.key];
       if (v !== undefined) { e.preventDefault(); cambiaMisura(lato, v); }
     }
+    if (e.target.matches && e.target.matches('.dt-presa') && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); misuraFoglio(S.foglio + (e.key === 'ArrowUp' ? 1 : -1)); }
     const ar = e.target.classList && e.target.classList.contains('ar') && { ArrowDown: e.target.nextElementSibling, ArrowUp: e.target.previousElementSibling }[e.key];
     if (ar && ar.classList.contains('ar')) { e.preventDefault(); ar.focus(); }
     const r = e.target.closest && e.target.closest('[data-az="nav"]');
@@ -520,13 +562,37 @@ function eventi() {
       d.addEventListener('pointerup', () => { d.removeEventListener('pointermove', mv); d.classList.remove('attivo'); salvaImp(); }, { once: true });
     }
   });
+  // foglio del telefono: segue il dito, poi si ferma alla quota più vicina; sotto la prima si chiude
+  document.addEventListener('pointerdown', e => {
+    const t = e.target.closest && e.target.closest('.dt-testa');
+    if (!t || girato()) return;
+    const f = document.getElementById('dettaglio'), p = S.D.par.foglio, q0 = p.quote[S.foglio], h0 = f.offsetHeight, y0 = e.clientY;
+    let q = q0, mosso = false;
+    const mv = ev => {
+      if (!mosso && Math.abs(ev.clientY - y0) < p.soglia_px) return;
+      if (!mosso) { mosso = true; t.setPointerCapture(ev.pointerId); f.classList.add('mosso'); }
+      q = Math.max(0, Math.min(p.quote[p.quote.length - 1], q0 * (h0 + y0 - ev.clientY) / h0));
+      document.body.style.setProperty('--q', q);
+    };
+    const fine = ev => {
+      t.removeEventListener('pointermove', mv); t.removeEventListener('pointerup', fine); t.removeEventListener('pointercancel', fine);
+      if (!mosso) return;
+      f.classList.remove('mosso'); S.trascinato = Date.now();
+      const d = ev.clientY - y0;
+      let i = p.quote.reduce((m, x, k) => (Math.abs(x - q) < Math.abs(p.quote[m] - q) ? k : m), 0);
+      if (i === S.foglio && ev.type === 'pointerup' && Math.abs(d) > p.scatto_px) i -= Math.sign(d);
+      misuraFoglio(q < p.quote[0] * S.D.par.riquadri.quota_chiusura ? -1 : i);
+    };
+    t.addEventListener('pointermove', mv); t.addEventListener('pointerup', fine); t.addEventListener('pointercancel', fine);
+  });
+  document.addEventListener('click', e => { if (S.trascinato && Date.now() - S.trascinato < 80 && e.target.closest('.dt-testa')) { e.preventDefault(); e.stopPropagation(); } }, true);
   let attesa = null;
   document.addEventListener('input', e => {
     if (e.target.id === 'cerca' || e.target.id === 'cerca-pc') {
       S.q = e.target.value;
       clearTimeout(attesa);
       attesa = setTimeout(() => {
-        if (e.target.id === 'cerca-pc' && S.rotta.nome !== 'esplora') { location.hash = '#/esplora'; return; }
+        if (e.target.id === 'cerca-pc' && S.rotta.nome !== 'cerca') { location.hash = '#/cerca'; return; }
         const r = document.getElementById('risultati');
         if (r && S.q.trim().length >= 2) r.innerHTML = risultati(); else disegna();
       }, 180);
@@ -552,6 +618,7 @@ function eventi() {
       return;
     }
     S.trascino = null;
+    if (e.target.closest && e.target.closest('.dt-testa')) return e.preventDefault();
     const a = e.target.closest && e.target.closest('[data-trascina]');
     if (!a) return;
     e.dataTransfer.setData('text/plain', JSON.stringify({ s: a.dataset.trascina, da: a.dataset.ctx }));
@@ -577,7 +644,15 @@ function eventi() {
     } catch (err) { /* trascinamento non valido */ }
   });
   addEventListener('hashchange', suRotta);
-  addEventListener('resize', () => { chiudiNuvola(); disegna(); });
+  // la barra dell'indirizzo e la tastiera del telefono cambiano solo l'altezza: non si ridisegna, così la nota che si scrive resta
+  const forma = () => [innerWidth, largo(), girato()].join();
+  let ultima = forma(), eraGirato = girato();
+  addEventListener('resize', () => {
+    if (forma() === ultima) return;
+    ultima = forma();
+    if (eraGirato !== girato()) { eraGirato = girato(); S.grafico = null; }
+    prendiRotta(); chiudiNuvola(); disegna();
+  });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applicaTema(S.D.imp.tema); disegna(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
@@ -595,11 +670,8 @@ async function avvia() {
   applicaTema(S.D.imp.tema);
   registraApertura();
   reindicizza();
-  S.rotta = leggiRotta();
-  if (['oggi', 'seguiti', 'preferiti', 'esplora'].includes(S.rotta.nome)) S.tab = S.rotta.nome;
-  segnaPosto(S.rotta);
+  prendiRotta();
   S.elencoQuanti = S.D.imp.perVolta;
-  ['politica', 'giustizia'].forEach(c => S.aperte.add(c));
   eventi();
   disegna();
   const vuoto = !S.D.storie.size;

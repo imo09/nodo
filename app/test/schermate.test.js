@@ -13,7 +13,7 @@ const PORTO = 'Porto di Levante';
 const ORA = Date.parse('2026-11-27T13:00:00Z');
 const aspetta = ms => new Promise(r => setTimeout(r, ms));
 
-async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
+async function apri(hash = '#/oggi', larghezza = 390, scuro = false, altezza = 844) {
   const errori = [], chiesti = [];
   const vc = new VirtualConsole();
   vc.on('error', e => errori.push(String(e))); vc.on('jsdomError', e => errori.push(String(e)));
@@ -26,8 +26,8 @@ async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
       class Finto extends Vero { constructor(...a) { super(...(a.length ? a : [ORA])); } static now() { return ORA; } }
       w.Date = Finto;
       w.localStorage.setItem('scia.splash', '0');
-      w.matchMedia = q => ({ matches: /min-width:\s*(\d+)/.test(q) ? larghezza >= Number(q.match(/min-width:\s*(\d+)/)[1]) : scuro && /dark/.test(q), addEventListener() {}, removeEventListener() {} });
-      w.innerWidth = larghezza;
+      w.matchMedia = q => ({ matches: /(width|height)/.test(q) ? [...q.matchAll(/(min|max)-(width|height):\s*(\d+)/g)].every(([, m, lato, n]) => { const v = lato === 'width' ? w.innerWidth : w.innerHeight; return m === 'min' ? v >= Number(n) : v <= Number(n); }) : scuro && /dark/.test(q), addEventListener() {}, removeEventListener() {} });
+      w.innerWidth = larghezza; w.innerHeight = altezza;
       w.fetch = async url => {
         const p = new URL(url, 'https://scia.nautargo.com/').pathname.replace(/^\/dati\//, '');
         const f = path.join(DATI, p);
@@ -47,23 +47,35 @@ async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
 }
 const aperte = [];
 test.afterEach(() => { while (aperte.length) aperte.pop().close(); });
-const testo = d => d.getElementById('centro').textContent.replace(/\s+/g, ' ');
+/** Testo della schermata: sul telefono il foglio del dettaglio, se è aperto. */
+const dove = d => (d.getElementById('dettaglio').hidden ? d.getElementById('centro') : d.getElementById('dt-corpo'));
+const testo = d => dove(d).textContent.replace(/\s+/g, ' ');
 
-test('Oggi, Seguiti, Esplora, Preferiti sul telefono, senza stati', async () => {
-  const { d, va, errori } = await apri();
+test('Oggi, Albero, Preferiti, Cerca sul telefono, senza stati', async () => {
+  const { d, w, va, errori } = await apri();
   assert.match(testo(d), /Oggi/);
   assert.ok(d.querySelectorAll('.oggi-carta .filo .pt').length >= 3, 'carte delle vicende mosse, con il filo');
   assert.ok([...d.querySelectorAll('#centro .sezione')].every(h => /^(Si muove|Nuove|Riprese dopo una pausa)\d+$/.test(h.textContent)));
   assert.ok(!d.querySelector('.evento [data-az="annulla"]') && !d.querySelector('.pillola'), 'niente eventi di chiusura né stati');
   assert.ok(!/In corso|Concluso|Fermo da/.test(d.body.textContent));
-  assert.equal(d.querySelector('.barra [aria-current]').textContent.trim(), 'Oggi');
+  assert.deepEqual([...d.querySelectorAll('.barra a')].map(a => a.textContent.trim()), ['Albero', 'Preferiti', 'Cerca']);
+  assert.ok(!d.querySelector('.barra [aria-current]'), 'Oggi apre l\'app, non sta nella barra');
   assert.ok(!/[—·]/.test(d.body.textContent), 'niente lineetta lunga ne punto mediano');
   d.querySelector('[data-az="letti-tutto"]').click(); await aspetta(60);
-  await va('#/seguiti');
-  assert.match(testo(d), /Politica/);
-  assert.deepEqual([...d.querySelectorAll('.filtro')].map(b => b.textContent.trim()), ['Tutti', 'Nuove', '']);
-  assert.ok(!d.querySelector('.sg-riga .etichetta.e-o'), 'dopo Tutto letto nessuna "nuova"');
+  await va('#/seguiti');  // indirizzo della 0.2
+  assert.equal(d.querySelector('.barra [aria-current]').textContent.trim(), 'Albero');
+  assert.deepEqual([...d.querySelectorAll('#centro [data-az="filtro-albero"]')].map(b => b.textContent.trim()), ['Seguiti', 'Tutti', 'Preferiti']);
+  assert.ok(d.querySelector('#centro .ea-oggi') && !d.querySelector('.ea-riga'), 'Oggi in cima, categorie chiuse');
+  d.querySelectorAll('.ea-apri').forEach(b => w.eval(`S.aperte.add('${b.dataset.id}')`)); w.eval('disegna()');
+  assert.ok(d.querySelector('.ea-fil') && d.querySelector('.ea-riga [data-az="stella"]'), 'filoni, vicende e stelle');
+  assert.ok(!d.querySelector('.ea-riga .etichetta.e-o, .ea-apri .etichetta'), 'dopo Tutto letto nessuna "nuova"');
+  // selezione anche dall'elenco
+  d.querySelector('#centro [data-az="sel-modo"]').click(); await aspetta(20);
+  d.querySelector('.ea-riga a').click(); await aspetta(20);
+  assert.match(d.querySelector('#centro .barra-sel').textContent, /1 selezionato/);
+  d.querySelector('#centro [data-az="sel-via"]').click(); await aspetta(20);
   await va('#/esplora');
+  assert.equal(d.querySelector('.barra [aria-current]').textContent.trim(), 'Cerca');
   assert.equal(d.querySelectorAll('.cat-riga').length, 9);
   assert.match(testo(d), /Mondo/); assert.ok(!/Esteri/.test(testo(d)));
   await va('#/preferiti');
@@ -80,10 +92,10 @@ test('categoria con albero, sotto-filone con figli, sotto-filone, storia, elenco
   assert.ok(d.querySelector('.linea-sotto .filo .pt'), 'linea del tempo del sotto-filone');
   assert.ok(d.querySelectorAll('.verticale .vt-giorno').length >= 2, 'storie raggruppate per giorno');
   // i tre tempi: in Mesi e anni restano le tappe; ogni storia ha la sua stella
-  d.querySelector('#centro [data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
+  dove(d).querySelector('[data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
   assert.match(testo(d), /Com'è iniziata/); assert.equal(d.querySelector('.sez-testa h2').textContent, 'Tappe');
   assert.ok(!/\bcausa\b/i.test(d.querySelector('.antefatti').textContent));
-  d.querySelector('#centro [data-az="scala"][data-id="settimane"]').click(); await aspetta(40);
+  dove(d).querySelector('[data-az="scala"][data-id="settimane"]').click(); await aspetta(40);
   const st = d.querySelector('.verticale [data-az="stella"]').dataset.id;
   d.querySelector(`.verticale [data-id="${st}"][data-az="stella"]`).click(); await aspetta(40);
   assert.equal(d.querySelector(`.verticale [data-id="${st}"][data-az="stella"]`).getAttribute('aria-pressed'), 'true');
@@ -112,12 +124,48 @@ test('categoria con albero, sotto-filone con figli, sotto-filone, storia, elenco
   assert.deepEqual(errori, []);
 });
 
+test('telefono: foglio del dettaglio e grafico, a mano e ruotando', async () => {
+  const { d, w, va, errori } = await apri('#/albero');
+  const f = d.getElementById('dettaglio'), quota = () => Number(d.body.style.getPropertyValue('--q')), quote = w.eval('S.D.par.foglio.quote');
+  const ruota = async (l, h) => { w.innerWidth = l; w.innerHeight = h; w.dispatchEvent(new w.Event('resize')); await aspetta(30); };
+  const presa = key => d.querySelector('.dt-presa').dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true }));
+  d.querySelector('.ea-apri').click(); await aspetta(20);
+  const id = d.querySelector('.ea-riga a').dataset.sel;
+  await va('#/nodo/' + id);
+  assert.ok(!f.hidden && d.querySelector('#centro .ea-cat'), 'il foglio sale e sotto resta l\'elenco');
+  assert.equal(d.querySelector('#centro [aria-current="true"]').dataset.sel, id, 'riga scelta evidenziata');
+  assert.equal(quota(), quote[1]);
+  // altezza: frecce, tocco sulla presa, una scelta nuova rialza il foglio abbassato
+  presa('ArrowUp'); assert.equal(quota(), quote[2]);
+  d.querySelector('.dt-presa').click(); assert.equal(quota(), quote[0]);
+  await va(d.querySelector('#dt-corpo .vt-voce a').getAttribute('href'));
+  assert.equal(quota(), quote[1]); assert.match(testo(d), /Storia del/);
+  await va(d.querySelector('#dt-testa .t-indietro').getAttribute('href'));
+  assert.equal(w.location.hash, '#/nodo/' + id);
+  presa('ArrowDown'); presa('ArrowDown'); await aspetta(40);
+  assert.ok(f.hidden && w.location.hash === '#/albero', 'sotto la prima quota si chiude');
+  // grafico con il pulsante: nomi sulle linee; ruotando: albero intero; raddrizzando torna l'elenco
+  d.querySelector('#centro [data-az="grafico"]').click(); await aspetta(20);
+  assert.ok(d.body.classList.contains('con-grafico') && d.querySelector('#albero .al-largo .al-nome'));
+  d.querySelector('#albero [data-az="grafico"]').click(); await aspetta(20);
+  assert.ok(!d.body.classList.contains('con-grafico') && !d.querySelector('#albero .ar'));
+  await ruota(844, 390);
+  assert.ok(d.body.classList.contains('con-grafico') && d.querySelector('#albero .ar.ev .ar-n') && !d.querySelector('#albero .al-largo'));
+  d.querySelector('#albero .ar.ev').click(); await aspetta(40);
+  assert.ok(!f.hidden && d.querySelector('#albero .ar[aria-current]'), 'girato, il dettaglio sta accanto');
+  await ruota(390, 844);
+  assert.ok(!d.body.classList.contains('con-grafico') && !f.hidden);
+  await va('#/impostazioni'); await ruota(844, 390);
+  assert.ok(!d.body.classList.contains('con-grafico'), 'le impostazioni non lasciano il posto al grafico');
+  assert.deepEqual(errori, []);
+});
+
 test('correzioni: giusto, nuvoletta, parole del filone, stella', async () => {
   const { d, va, errori } = await apri();
   await va('#/nodo/' + idDi('Processo'));
   const giusto = d.querySelector('[data-az="giusto"]');
   if (giusto) { giusto.click(); await aspetta(40); }
-  d.querySelector('#centro [data-az="info"]').click(); await aspetta(10);
+  dove(d).querySelector('[data-az="info"]').click(); await aspetta(10);
   assert.equal(d.getElementById('nuvola').hidden, false);
   assert.match(d.getElementById('nuvola').textContent, /Apri la Guida/);
   d.querySelector('[data-az="parole"]').click(); await aspetta(20);
@@ -126,7 +174,7 @@ test('correzioni: giusto, nuvoletta, parole del filone, stella', async () => {
   d.getElementById('pf-form').dispatchEvent(new d.defaultView.Event('submit', { cancelable: true })); await aspetta(10);
   d.getElementById('pf-salva').click(); await aspetta(60);
   assert.ok([...d.querySelectorAll('.parola')].some(p => p.textContent === 'Levante'));
-  d.querySelector('.testata [data-az="stella"]').click(); await aspetta(40);
+  d.querySelector('#dt-testa [data-az="stella"]').click(); await aspetta(40);
   await va('#/preferiti');
   assert.match(testo(d), /Processo/);
   assert.deepEqual(errori, []);
@@ -242,7 +290,7 @@ test('aspetti: primo avvio, scelta salvata, segno e parola vicenda', async () =>
   assert.equal(d.documentElement.dataset.aspetto, 'gomitolo');
   assert.equal(w.localStorage.getItem('scia.tema'), 'gomitolo');
   assert.equal(d.querySelector('meta[name="theme-color"]').content, '#FFF9F1');
-  for (const h of ['#/oggi', '#/seguiti', '#/preferiti', '#/esplora', '#/nodo/giustizia', '#/nodo/' + idDi(PORTO), '#/guida', '#/guida/2', '#/guida/3', '#/guida/6']) {
+  for (const h of ['#/oggi', '#/albero', '#/preferiti', '#/cerca', '#/nodo/giustizia', '#/nodo/' + idDi(PORTO), '#/guida', '#/guida/2', '#/guida/3', '#/guida/6']) {
     await va(h);
     assert.ok(!/sotto-filon|[—·]/i.test(d.getElementById('app').textContent), h);
   }

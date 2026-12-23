@@ -1,4 +1,4 @@
-/* 40-albero: albero di tutte le categorie sul computer (filtro, finestra, selezione, trascinamento), disegno dei rami, filo delle vicende. */
+/* 40-albero: albero di tutte le categorie (riquadro del computer e grafico del telefono), elenco del telefono, disegno dei rami, filo delle vicende. */
 
 /** Testo a destra nelle righe: la data dell'ultima storia (niente stati, punto 64). */
 function quandoNodo(id) {
@@ -32,23 +32,29 @@ const nuoveIn = cat => Motore.discendenti(S.I, cat).filter(d => Motore.nuovo(S.I
 
 const FILTRI = [['seguiti', 'Seguiti'], ['tutti', 'Tutti'], ['preferiti', 'Preferiti']], FINESTRE = [['oggi', 'Oggi'], ['settimane', 'Settimane'], ['mesi', 'Mesi e anni']];
 const segmenti = (az, voci, att, et) => `<div class="segmenti chiari piccolo" role="group" aria-label="${et}">${voci.map(([k, t]) => `<button type="button" data-az="${az}" data-id="${k}" aria-pressed="${att === k}">${t}</button>`).join('')}</div>`;
-/** Riquadro dell'albero: comandi, selezione, righe con i rami, asse del tempo. */
-function albero() {
+/** "5 di 44" accanto a un filone o a una categoria: mostra tutte le sue vicende, o di nuovo solo le più coperte. */
+function tuttiBtn(r) {
+  const tutto = S.alb.aperti.has(r.id), cat = r.tipo === 'cat';
+  return r.n < r.tot || tutto ? `<button type="button" class="al-tutti mono" data-az="albero-tutti" data-id="${r.id}" aria-pressed="${tutto}" aria-label="${esc(Motore.nome(S.I, r.id))}: ${r.n} di ${plurale(r.tot, cat ? 'filone' : 'vicenda', cat ? 'filoni' : 'vicende')}, ${tutto ? 'mostra solo le più coperte' : 'mostra tutto'}">${r.n} di ${r.tot}</button>` : `<span class="n mono">${r.tot || ''}</span>`;
+}
+const vuotoAlbero = () => `<p class="vuoto al-vuoto">${S.alb.filtro === 'preferiti' ? 'Tocca la stella su una vicenda, un filone o una storia per tenerli qui.' : S.D.storie.size ? 'Nessuna vicenda in questa finestra di tempo.' : 'Le vicende arrivano con il primo aggiornamento.'}</p>`;
+/** Riquadro dell'albero: comandi, selezione, righe con i rami, asse del tempo. tel: grafico del telefono; dritto: telefono
+    in verticale, dove i nomi stanno sulle linee e il disegno scorre di lato. */
+function albero(tel = false, dritto = false) {
   const I = S.I, n = nodoAperto(), chiusi = S.alb.chiusi.size, icona = (az, i, t, extra = '') => `<button type="button" class="btn-t" data-az="${az}" aria-label="${t}" title="${t}"${extra}>${ico(i, 16)}<span class="par">${t}</span></button>`;
   const righe = S.alb.righe = Motore.righe(I, { filtro: S.alb.filtro, finestra: S.D.imp.scala, aperti: S.alb.aperti, chiusi: S.alb.chiusi, scelto: n && n.id });
   return `<div class="al-testa"><h2>Albero</h2>${infoBtn('linea', 'Come leggere l\'albero degli eventi')}${segmenti('filtro-albero', FILTRI, S.alb.filtro, 'Filtro')}<span class="spinta"></span>${segmenti('scala', FINESTRE, S.D.imp.scala, 'Finestra di tempo')}` +
-    icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`) + icona('albero-riduci', chiusi ? 'espandi' : 'riduci', chiusi ? 'Espandi' : 'Riduci') + '</div>' +
+    (dritto ? '' : icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`)) + icona('albero-riduci', chiusi ? 'espandi' : 'riduci', chiusi ? 'Espandi' : 'Riduci') + (tel ? icona('grafico', 'chiudi', 'Chiudi il grafico') : '') + '</div>' +
     (S.sel.size ? barraSelezione() : '') +
-    (righe.length ? disegnoAlbero(righe, { sel: n && n.id, storia: storiaAperta() })
-      : `<p class="vuoto al-vuoto">${S.alb.filtro === 'preferiti' ? 'Tocca la stella su una vicenda, un filone o una storia per tenerli qui.' : S.D.storie.size ? 'Nessuna vicenda in questa finestra di tempo.' : 'Le vicende arrivano con il primo aggiornamento.'}</p>`);
+    (righe.length ? scorri(disegnoAlbero(righe, { sel: n && n.id, storia: storiaAperta(), nomi: dritto }), dritto) : vuotoAlbero());
 }
 /** Nome e comandi di una riga: apre, si seleziona e si trascina; stella e menu senza aprire. */
 function nomeRiga(r) {
-  const I = S.I, id = r.id, nome = esc(Motore.nome(I, id)), ev = r.tipo === 'ev', st = Motore.stella(I, id), nuova = ev && Motore.nuovo(I, id), nuove = ev ? Motore.nonViste(I, id) : 0, tutto = S.alb.aperti.has(id);
+  const I = S.I, id = r.id, nome = esc(Motore.nome(I, id)), ev = r.tipo === 'ev', st = Motore.stella(I, id), nuova = ev && Motore.nuovo(I, id), nuove = ev ? Motore.nonViste(I, id) : 0;
   return (ev ? '' : `<button type="button" class="btn-riga" data-az="albero-chiudi" data-id="${id}" aria-label="${r.aperto ? 'Riduci' : 'Espandi'} ${nome}">${ico(r.aperto ? 'giu' : 'avanti', 14)}</button>`) + (r.tipo === 'cat' ? quadratino(id, 22) : casella(id)) +
     `<span class="ell" title="${nome}">${nome}</span>` +
     (ev ? (nuova ? '<span class="etichetta e-o">nuova</span>' : nuove ? `<span class="conta c-v" title="Storie non lette">${nuove}</span>` : '')
-      : r.n < r.tot || tutto ? `<button type="button" class="al-tutti mono" data-az="albero-tutti" data-id="${id}" aria-pressed="${tutto}" aria-label="${nome}: ${r.n} di ${plurale(r.tot, r.tipo === 'cat' ? 'filone' : 'vicenda', r.tipo === 'cat' ? 'filoni' : 'vicende')}, ${tutto ? 'mostra solo le più coperte' : 'mostra tutto'}">${r.n} di ${r.tot}</button>` : `<span class="n mono">${r.tot || ''}</span>`) +
+      : tuttiBtn(r)) +
     '<span class="spinta"></span>' + (r.tipo === 'cat' ? '' : `<button type="button" class="btn-riga${st ? ' tx-o' : ''}" data-az="stella" data-id="${id}" aria-pressed="${st}" aria-label="${st ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}: ${nome}">${ico('stella', 15, st ? 'pieno' : '')}</button>`) +
     `<button type="button" class="btn-riga" data-az="menu" data-id="${id}" aria-label="Altre azioni: ${nome}">${ico('altro', 15)}</button>`;
 }
@@ -61,35 +67,27 @@ function barraSelezione(tel = false) {
     `<button type="button" class="x" data-az="sel-via" aria-label="Annulla la selezione">${ico('chiudi', 16)}</button></div>`;
 }
 
-/** Albero dei Seguiti con filtri Tutti, Nuovi, stella (punto 64). */
-function alberoSeguiti(filtro) {
-  const I = S.I;
-  const passa = id => filtro === 'stella' ? (Motore.stella(I, id) || Motore.discendenti(I, id).some(d => Motore.stella(I, d)))
-    : filtro === 'nuovi' ? (Motore.nuovo(I, id) || Motore.nonViste(I, id) > 0 || Motore.discendenti(I, id).some(d => Motore.nuovo(I, d) || Motore.nonViste(I, d) > 0)) : true;
-  const rigaSotto = (id, liv) => {
-    const figli = Motore.figli(I, id).filter(f => f.tipo === 'sotto' && Motore.seguito(I, f.id));
-    const forte = (liv === 0 && figli.length) || Motore.nuovo(I, id);
-    let html = `<a class="sg-riga${forte ? ' forte' : ''}${S.sel.has(id) ? ' scelta' : ''}" style="padding-left:${(liv ? 30 : 0) + 4}px" href="#/nodo/${id}" data-sel="${id}">${casella(id)}<span class="ell">${esc(Motore.nome(I, id))}</span><span class="spinta"></span>${destraNodo(id)}</a>`;
-    if (figli.length) html += figli.filter(f => filtro === 'tutti' || passa(f.id)).map(f => rigaSotto(f.id, liv + 1)).join('');
-    return html;
+/** Albero sul telefono: Oggi, poi un pulsante per categoria che si apre su filoni e vicende. Stesse righe del grafico. */
+function vistaAlbero() {
+  const I = S.I, n = nodoAperto(), righe = Motore.righe(I, { filtro: S.alb.filtro, finestra: S.D.imp.scala, aperti: S.alb.aperti, scelto: n && n.id });
+  const icona = (az, i, t, extra = '') => `<button type="button" class="btn-icona" data-az="${az}" aria-label="${t}" title="${t}"${extra}>${ico(i, 20)}</button>`;
+  const riga = r => {
+    const id = r.id, nome = esc(Motore.nome(I, id)), k = Motore.nonViste(I, id), u = Motore.ultima(I, id);
+    if (r.tipo === 'fil') return `<div class="ea-fil"><a class="ell" href="#/nodo/${id}"${n && n.id === id ? ' aria-current="true"' : ''}>${nome}</a>${tuttiBtn(r)}</div>`;
+    return `<div class="ea-riga${S.sel.has(id) ? ' scelta' : ''}"${r.liv ? ` style="padding-left:${r.liv * 14}px"` : ''}><a href="#/nodo/${id}" data-sel="${id}"${n && n.id === id ? ' aria-current="true"' : ''}>${casella(id)}<span class="ea-t"><span class="ea-nome">${nome}</span><span class="mono mu">${plurale(Motore.conteggi(I, id).storie, 'storia', 'storie')}${u ? `, ultima ${dataBreve(u)}` : ''}</span></span>` +
+      `${Motore.nuovo(I, id) ? '<span class="etichetta e-o">nuova</span>' : k ? `<span class="conta c-v" title="Storie non lette">${k}</span>` : ''}</a>${stellaBtn(id)}</div>`;
   };
-  let out = '';
-  for (const cat of Motore.figli(I, null)) {
-    if (Motore.statoSegui(I, cat.id) === 'no') continue;
-    const filoni = Motore.figli(I, cat.id).map(f => ({ f, sotto: Motore.figli(I, f.id).filter(x => x.tipo === 'sotto' && Motore.seguito(I, x.id) && (filtro === 'tutti' || passa(x.id))) }))
-      .filter(x => x.sotto.length);
-    if (filtro !== 'tutti' && !filoni.length) continue;
-    const nuovi = nuoveIn(cat.id);
-    const aperta = S.aperte.has(cat.id);
-    out += `<section class="carta sg-cat"><div class="sg-testa-r"><button type="button" class="sg-testa" data-az="apri-cat" data-id="${cat.id}" aria-expanded="${aperta}">${quadratino(cat.id, 34)}<strong>${esc(cat.nome)}</strong>${nuovi ? `<span class="etichetta e-o">${nuovi} ${nuovi === 1 ? 'nuova' : 'nuove'}</span>` : ''}<span class="spinta"></span>${aperta ? ico('giu', 18) : `<span class="mu">${plurale(filoni.length, 'filone', 'filoni')}</span>${ico('avanti', 18)}`}</button>${aperta ? `<button type="button" class="btn-t" data-az="letti-cat" data-id="${cat.id}">${ico('letti', 15)}Tutto letto</button>` : ''}</div>`;
-    if (aperta) {
-      out += '<div class="sg-corpo">';
-      for (const { f, sotto } of filoni) out += `<a class="sg-filone" href="#/nodo/${f.id}">${ico('ramo', 17)}<span class="ell">${esc(Motore.nome(I, f.id))}</span></a>` + sotto.map(x => rigaSotto(x.id, 0)).join('');
-      out += '</div>';
-    }
-    out += '</section>';
+  const quante = Motore.oggi(I, S.rif).carte.length;
+  let html = titoloSchermata('Albero', infoBtn('linea', 'Come leggere l\'albero degli eventi') + '<span class="spinta"></span>' + icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`) + icona('grafico', 'ruota', 'Grafico: si apre anche ruotando il telefono')) +
+    `<div class="ea-filtri">${segmenti('filtro-albero', FILTRI, S.alb.filtro, 'Filtro')}${segmenti('scala', FINESTRE, S.D.imp.scala, 'Finestra di tempo')}</div>` +
+    `<a class="btn-scuro ea-oggi" href="#/oggi">${ico('oggi', 20)}<span class="spinta">Oggi</span>${quante ? `<span class="mono">${quante}</span>` : ''}${ico('avanti', 18)}</a>`;
+  for (const c of righe.filter(r => r.tipo === 'cat')) {
+    const aperta = S.aperte.has(c.id), nuove = nuoveIn(c.id), fil = righe.filter(r => r.tipo === 'fil' && r.gen === c.id);
+    html += `<section class="carta ea-cat"><div class="ea-testa"><button type="button" class="ea-apri" data-az="apri-cat" data-id="${c.id}" aria-expanded="${aperta}">${quadratino(c.id, 34)}<strong class="ell">${esc(Motore.nome(I, c.id))}</strong>${nuove ? `<span class="etichetta e-o">${plurale(nuove, 'nuova', 'nuove')}</span>` : ''}<span class="spinta"></span>${aperta ? '' : `<span class="mono mu">${plurale(c.tot, 'filone', 'filoni')}</span>`}${ico(aperta ? 'giu' : 'avanti', 18)}</button>` +
+      `<button type="button" class="btn-icona" data-az="menu" data-id="${c.id}" aria-label="Altre azioni: ${esc(Motore.nome(I, c.id))}">${ico('altro', 20)}</button></div>` +
+      (aperta ? `<div class="ea-corpo">${fil.map(f => { const i = righe.indexOf(f), j = righe.findIndex((r, q) => q > i && r.tipo !== 'ev'); return righe.slice(i, j < 0 ? undefined : j).map(riga).join(''); }).join('')}${c.n < c.tot || S.alb.aperti.has(c.id) ? `<div class="ea-fil"><span>Filoni</span>${tuttiBtn(c)}</div>` : ''}</div>` : '') + '</section>';
   }
-  return out || `<p class="vuoto">${filtro === 'tutti' ? 'Non segui ancora nessun ramo. Apri Esplora e tocca Segui.' : 'Nessun ramo con questo filtro.'}</p>`;
+  return html + (righe.length ? '' : vuotoAlbero()) + (S.alb.filtro === 'seguiti' ? `<a class="btn-bordo" href="#/cerca">${ico('piu', 18)}Segui altro</a>` : '') + (S.selModo && S.sel.size ? barraSelezione(true) : '');
 }
 
 // ---------- disegno dell'albero: linee, gomiti e punti in HTML, posizioni in centesimi della larghezza ----------
@@ -126,10 +124,10 @@ function disegnoAlbero(righe, { sel = null, storia = null, nomi = false } = {}) 
         const ids = new Set(Motore.tappe(I, r.id).map(t => t.id)), tp = r.punti.filter(p => ids.has(p.id));
         if (!nomi && !r.serie) pista += Motore.posti(tp.map(p => x(p.d)), S.D.par.albero).map(o => `<span class="al-t${o.dx ? ' dx' : ''}" style="--x:${o.da}%;right:${100 - o.a}%" title="${esc(Motore.titoloTappa(I, tp[o.i]).t)}">${esc(Motore.titoloTappa(I, tp[o.i]).t)}</span>`).join('');
         pista += pp.map((p, j) => puntoHtml(p, xs[j], r.id, (r.serie ? ' serie' : '') + (on && p.id === storia ? ' scelto' : ''))).join('');
-        if (nomi) pista += x0 > 50 ? `<span class="al-t dx" style="--x:0%;right:${100 - x0}%">${nome}</span>` : `<span class="al-t" style="--x:${x0}%;right:0">${nome}</span>`;
+        if (nomi) pista += x0 > 50 ? `<span class="al-t dx" style="--x:0%;right:${100 - x0}%">${nome}</span>` : `<span class="al-t" style="--x:${x0}%;right:0"><span>${nome}</span></span>`;
       }
     }
-    if (nomi && r.tipo !== 'ev') pista += `<span class="al-t al-nome" style="--x:0%;right:0">${nome}</span>`;
+    if (nomi && r.tipo !== 'ev') pista += `<span class="al-t al-nome" style="--x:0%;right:0"><span>${nome}</span></span>`;
     const nuova = r.tipo === 'ev' && Motore.nuovo(I, r.id);
     return `<div class="ar ${r.tipo}${nuova ? ' non-letto' : ''}" ${nomi ? '' : `role="treeitem" aria-level="${{ cat: 1, fil: 2 }[r.tipo] || 3 + r.liv}" tabindex="0"${r.tipo === 'cat' ? '' : ' draggable="true"'} data-cade="${r.id}" aria-selected="${S.sel.has(r.id)}"${r.tipo === 'ev' ? '' : ` aria-expanded="${r.aperto}"`}${on ? ' aria-current="true"' : ''}`} data-az="nav" data-id="${r.id}">` +
       (nomi ? '' : `<div class="ar-n"${r.liv ? ` style="padding-left:${46 + r.liv * 14}px"` : ''}>${nomeRiga(r)}</div>`) + `<div class="ar-t">${pista}</div></div>`;
@@ -149,8 +147,10 @@ function filo(id, finestra, asse = false) {
   return `<span class="filo" aria-hidden="true"><i class="l-o l-ev" style="--x:${Math.min(...xs)}%;--x1:${Math.max(...xs)}%"></i>${pp.map((p, i) => `<i class="pt" style="--x:${xs[i]}%;--nf:${Math.min(p.nf, S.D.par.albero.fonti_piene)}"></i>`).join('')}</span>` +
     (asse ? `<span class="ls-asse" aria-hidden="true">${tacche(Motore.tacche(da, a), x)}<span class="oggi" style="left:${x(S.D.adesso)}%">oggi</span></span>` : '');
 }
+/** Sul telefono in verticale il disegno è più largo dello schermo e scorre di lato. */
+const scorri = (html, si = true) => (si ? `<div class="al-tel-scorri"><div class="al-largo">${html}</div></div>` : html);
 /** Albero della categoria sul telefono: scorre di lato, nomi sopra le linee. */
 function alberoTelefono(cat) {
   const righe = Motore.righe(S.I, { filtro: 'tutti', finestra: S.D.imp.scala, cat });
-  return righe.length < 2 ? '' : `<section class="carta al-tel solo-tel" aria-label="Albero degli eventi"><div class="ls-testa"><strong>${ico('ramo', 15)}Albero degli eventi</strong><span class="spinta"></span><span class="mono mu">scorri</span></div><div class="al-tel-scorri"><div class="al-largo">${disegnoAlbero(righe, { nomi: true })}</div></div></section>`;
+  return righe.length < 2 ? '' : `<section class="carta al-tel solo-tel" aria-label="Albero degli eventi"><div class="ls-testa"><strong>${ico('ramo', 15)}Albero degli eventi</strong><span class="spinta"></span><span class="mono mu">scorri</span></div>${scorri(disegnoAlbero(righe, { nomi: true }))}</section>`;
 }

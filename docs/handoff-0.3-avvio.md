@@ -1,5 +1,7 @@
 # nodo - avvio della versione 0.3
 
+**La 0.3 è chiusa**: stato finale in `docs/handoff-0.3.md`, lavoro rimasto in `docs/nodo-0.4-blocchi.md`. Questo file resta come storia dei blocchi 1-4 e 6.
+
 Stato al 22 dic 2026, sera. **Cambio di rotta** [deciso]: la 0.3 non è più una sola sessione sull'interfaccia. L'analisi dello stato vero (`docs/nodo-0.3-analisi.md`) mostra che il limite è nei raggruppamenti: si lavora a blocchi, prima il motore e poi lo schermo, come in `docs/nodo-0.3-blocchi.md`, che vince su questo file e sulle istruzioni 0.3 dove divergono (sezioni 5 e 8 qui sotto sono superate).
 
 Serve a chi apre la prossima sessione per scrivere la 0.3. Prima di tutto: `docs/scia-istruzioni.md` (v0.7, riferimento generale), `docs/nodo-0.3-istruzioni.md` (cosa fare nella 0.3) e questo file. Gli handoff precedenti (`handoff-0.2.md`, sezioni 7 e 8) raccontano come ci si è arrivati.

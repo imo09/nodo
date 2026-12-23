@@ -457,6 +457,15 @@
    "quota_max": 0.65,
    "quota_chiusura": 0.5
   },
+  "foglio": {
+   "quote": [
+    0.24,
+    0.62,
+    1
+   ],
+   "scatto_px": 60,
+   "soglia_px": 6
+  },
   "finestre": {
    "oggi": 3,
    "settimane": 30,

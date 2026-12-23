@@ -31,6 +31,7 @@ const ICONE = {
   libro: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
   scarica: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   carica: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
+  ruota: '<path d="M5 8h14v9H5zM9 4.5a8 8 0 0 1 8 1.2M17 3v3h-3"/>',
   elenco: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
   chiudi: '<path d="M6 6l12 12M18 6L6 18"/>',
   esterno: '<path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',

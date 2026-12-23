@@ -70,7 +70,7 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 ### Blocco 5 - Telefono e chiusura della 0.3 (app, dopo il 4)
 
 29. **Cosa**: sezione E delle istruzioni 0.3 (elenco a pulsanti, foglio dal basso, barra Albero, Preferiti, Cerca, grafico ruotando) con Oggi come apertura; specifica `docs/scia-istruzioni.md` alla v0.8 con tutto ciò che i blocchi hanno deciso; handoff della 0.3.
-30. **Stato**: da fare.
+30. **Stato**: [fatto] il 23 dic 2026; scelte, prove e limiti in `docs/handoff-0.3.md`. La specifica è alla v0.11, perché i blocchi 2-4 l'avevano già portata alla v0.10.
 
 ### Blocco 6 - Prove: modello e traduzione (nessuna modifica al motore)
 
@@ -86,6 +86,8 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 34 quater. **Stato**: [fatto] il 23 dic 2026; primo giro vero senza errori, 75,20 secondi. Misure e durata a regime nella sezione 14 di `docs/handoff-0.3-avvio.md`.
 
 ### Blocco 7 - Dopo
+
+Superato da `docs/nodo-0.4-blocchi.md`, che riprende questi punti insieme al resto del lavoro rimasto.
 
 35. **Riavvolgi** [proposto]: cursore del tempo sull'albero.
 36. **Antefatti prima del 27 nov** [aperto]: da dove prendere il passato delle vicende nate prima di nodo.
