@@ -52,7 +52,7 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 21. **Cosa**: punti (a), (b) e (f) dell'ordine nell'handoff di avvio: tre aspetti da `docs/mock-0.3/temi.json`, segno per aspetto, primo avvio dal tema del sistema; testata e griglia dei tre riquadri con maniglie, chiusura e disposizioni salvate; via la colonna di sinistra (i suoi comandi passano provvisoriamente nell'albero attuale); regole dei tasti; parola "vicenda" in interfaccia e Guida.
 22. **File**: `app/src/style.css`, `50-icone.js`, `60-ui.js`, `70-guida.js`, `80-app.js`, `app/marchio`, `parametri.json` solo sezione `app`, test. Non tocca `30-motore.js` né `40-albero.js` oltre il necessario.
 23. **Fatto quando**: prove in jsdom verdi e Chromium a 390 e 1440 px nei tre aspetti senza contrasti sotto 4,5:1; nessuna funzione della 0.2 persa.
-24. **Stato**: da fare.
+24. **Stato**: [fatto] il 23 dic 2026; scelte e limiti nella sezione 10 di `docs/handoff-0.3-avvio.md`.
 
 ### Blocco 4 - Schermo: Oggi, vicenda, albero (app, dopo 2 e 3)
 

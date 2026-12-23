@@ -120,7 +120,7 @@ test('Oggi: carte dal piu recente, niente doppioni padre-figlio, frase', () => {
   const I = Motore.indice(dati());
   const o = Motore.oggi(I, giorni(1.5));
   assert.deepEqual(o.carte.map(c => c.id), ['legge', 'processo']);
-  assert.equal(o.frase, '2 filoni si sono mossi da ' + Motore.daQuando(giorni(1.5), ADESSO).slice(3) + '.');
+  assert.equal(o.frase, '2 vicende si sono mosse da ' + Motore.daQuando(giorni(1.5), ADESSO).slice(3) + '.');
   Motore.segnaLetti(I, ['legge'], ADESSO);
   assert.deepEqual(Motore.oggi(I, giorni(1.5)).carte.map(c => c.id), ['processo']);
   const vuoto = Motore.oggi(Motore.indice(dati()), giorni(0.01));
@@ -170,5 +170,6 @@ test('albero degli eventi: intervallo e tacche; francese tradotto per chi aveva 
   assert.deepEqual(imp.lingueOriginali, ['it', 'en', 'es']); assert.ok(imp.v02 && !('fermo' in imp));
   assert.deepEqual(Motore.migra({ lingueOriginali: ['it', 'fr'] }, PAR).lingueOriginali, ['it', 'fr']);   // scelta propria: resta
   assert.deepEqual(Motore.impostazioniVuote([], PAR).lingueOriginali, ['it', 'en', 'es']);
+  assert.deepEqual(['auto', 'chiaro', 'scuro', 'gomitolo'].map(tema => Motore.migra({ tema, v02: true }, PAR).tema), ['auto', 'bosco', 'notte', 'gomitolo']);  // 0.3
   assert.deepEqual(Motore.migraScelte({ seguiti: ['politica', 'esteri'], attese: {} }).seguiti, ['politica', 'mondo']);
 });
