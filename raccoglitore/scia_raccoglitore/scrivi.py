@@ -5,11 +5,21 @@ from datetime import timedelta
 from .util import chiave_ora, da_iso, giorno, iso, leggi_json, scrivi_json
 
 CAMPI_STORIA = ("id", "t", "tl", "n", "nf", "p", "u", "v", "s", "cf", "dove")
-CAMPI_NODO = ("id", "tipo", "nome", "gen", "nato", "alias", "parole", "ns", "ultima", "stato", "fuso_da", "prime")
+CAMPI_NODO = ("id", "tipo", "nome", "gen", "nato", "alias", "parole", "ns", "ultima", "stato", "fuso_da", "prime",
+              "firma", "serie", "tappe", "legami", "peso")
 
 
 def pubblica_storia(st):
     return {k: st[k] for k in CAMPI_STORIA if k in st}
+
+
+def pubblica_nodo(n, storie, par):
+    """Senza i campi vuoti. Le tappe si pubblicano da poche storie in su, oppure quando una storia non è più nello
+    stato: prima bastano le storie nei file, e albero.json resta leggero."""
+    out = {k: n[k] for k in CAMPI_NODO if k in n and n[k] not in (None, [], False)} | {"id": n["id"], "nome": n["nome"], "tipo": n["tipo"]}
+    if len(out.get("tappe", [])) < par["tappe"]["da_storie"] and all(t["id"] in storie for t in out.get("tappe", [])):
+        out.pop("tappe", None)
+    return out
 
 
 def pubblica_notizia(n):
@@ -54,7 +64,7 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
             p.unlink()
 
     nodi = sorted((n for n in stato["nodi"].values()), key=lambda n: (n["tipo"] != "categoria", n["tipo"] != "filone", n["nato"], n["id"]))
-    t_albero = scrivi_json(d / "albero.json", {"nodi": [{k: n[k] for k in CAMPI_NODO if k in n and n[k] not in (None, [])} | {"id": n["id"], "nome": n["nome"], "tipo": n["tipo"]} for n in nodi],
+    t_albero = scrivi_json(d / "albero.json", {"nodi": [pubblica_nodo(n, stato["storie"], par) for n in nodi],
                                                "via": stato.get("via", [])})
     t_fonti = scrivi_json(d / "fonti.json", {"fonti": [{k: f[k] for k in ("id", "nome", "lingue", "feed", "tipo", "valutazione", "predefinita", "nota") if k in f} for f in fonti]})
     t_stato = scrivi_json(d / "fonti-stato.json", {fid: {k: v for k, v in s.items() if k != "feed"} for fid, s in stato["fonti"].items()})

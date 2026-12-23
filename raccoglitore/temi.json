@@ -1,5 +1,5 @@
 {
- "_nota": "Temi per i nomi dei sotto-filoni (istruzioni 0.2, punto 37). nome: forma italiana usata nel nome; parole: come compare nei titoli, in originale o tradotto. Le parole valgono come inizio di parola.",
+ "_nota": "Temi per i nomi dei sotto-filoni (istruzioni 0.2, punto 37). nome: forma italiana usata nel nome; parole: come compare nei titoli, in originale o tradotto. Le parole valgono come inizio di parola. serie: true per i temi dei bollettini che tornano ogni giorno (borsa, petrolio, cambi).",
  "temi": [
   {
    "nome": "Legge elettorale",
@@ -291,11 +291,14 @@
    "nome": "Borsa",
    "parole": [
     "borsa",
-    "borse",
-    "spread",
-    "stock",
+    "borse europee",
+    "borse asiatiche",
+    "wall street",
+    "piazza affari",
+    "stock market",
     "Bourse"
-   ]
+   ],
+   "serie": true
   },
   {
    "nome": "Inflazione",
@@ -372,6 +375,57 @@
     "satellit",
     "satellite"
    ]
+  },
+  {
+   "nome": "Spread",
+   "parole": [
+    "spread"
+   ],
+   "serie": true
+  },
+  {
+   "nome": "Petrolio",
+   "parole": [
+    "petrolio",
+    "brent",
+    "wti",
+    "oil price"
+   ],
+   "serie": true
+  },
+  {
+   "nome": "Prezzi di gas e carburanti",
+   "parole": [
+    "prezzo del gas",
+    "prezzi carburanti",
+    "prezzo della benzina",
+    "prezzo medio self",
+    "future sul gas"
+   ],
+   "serie": true
+  },
+  {
+   "nome": "Cambio dell'euro",
+   "parole": [
+    "euro poco mosso",
+    "euro in rialzo",
+    "euro in ribasso",
+    "euro e in",
+    "euro in calo",
+    "euro apre",
+    "euro stabile"
+   ],
+   "serie": true
+  },
+  {
+   "nome": "Previsioni del tempo",
+   "parole": [
+    "perturbazion",
+    "tempo stabile",
+    "alta pressione",
+    "previsioni meteo"
+   ],
+   "serie": true
   }
  ]
 }

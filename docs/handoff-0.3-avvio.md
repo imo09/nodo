@@ -88,3 +88,29 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 41. **Per il blocco 2**: `fuori_tema_min` a 0,25 fa entrare più storie con punteggio di filone basso (`cf`); le rassegne già salvate spariscono quando il blocco 2 alza `ricostruzione.versione`.
 42. **Fuori tema** [aperto]: titoli inglesi corti senza estratto (AP, Reuters) restano sotto soglia anche se seri. Con soglia 0 entrerebbe quasi tutto (3 persi su 101), ma sotto 0,25 la categoria è quasi a caso. Un modello migliore (blocco 6) può cambiare il quadro.
 43. **Prove** [fatto]: 34 del raccoglitore e 17 dell'app; un giro vero in locale con i modelli veri sullo stato del 22 dic, senza ANSA, BBC, France 24, DW ed Euronews (siti non raggiungibili dalla sessione).
+
+## 12. Blocco 2 - motore delle vicende, tappe e legami (23 dic 2026)
+
+Misure sullo stato vero del 22 dic, ricostruito in locale (30 giorni, circa 5.200 storie):
+
+| Misura | Prima | Dopo | Criterio |
+|---|---|---|---|
+| Vicende | 338 | 600 | - |
+| Vicenda più grande, storie | 124 | 26 | sotto 40 |
+| Vicende da due storie | 94 | 316 | - |
+| Nomi ripetuti | 32 | 0 | sotto 5 |
+| Nomi di una parola | 38,80% | 0,50% | sotto 15% |
+| Categoria diversa | 45,50% | 18,08% | sotto 20% |
+| Storie in una vicenda | 42,50% | 40,41% | almeno 40% |
+| Coesione media | 0,60 | 0,64 | - |
+| `albero.json` | - | 380 kB | sotto 400 kB |
+
+44. **Letture a campione** [fatto]: 9 grandi, nessuno misto ma tre larghi (Nato e Russia, G20, politica spagnola dopo il voto); 10 vicende, le tappe raccontano la progressione, con una tappa fuori posto in due; 20 legami, circa 16 sensati; 30 a caso, fra 3 e 5 miste secondo il campione.
+45. **Criterio non raggiunto** [aperto]: le miste sono quasi tutte coppie unite da un nome o da un tema generico. Alzare le soglie le toglie, ma porta le storie in una vicenda sotto il 40%. Un modello migliore (blocco 6) può sciogliere il conflitto.
+46. **Scelte** [proposto]: una storia dubbia resta nel vivaio (ora 21 giorni) invece di allargare un gruppo; un nome comune (capi di governo, istituzioni, città) non unisce; i figli della domenica sono sospesi (`figli.attivi`); l'unione delle notizie in storie tiene il vecchio bonus dei nomi (`storie.bonus_nomi`), ma i malus più alti valgono anche lì.
+47. **Test cambiati** [proposto]: nella copia del 27 nov un gruppo atteso deve avere almeno metà delle storie nella stessa vicenda (prima tutte, in al più due), e solo dopo la ricostruzione. Le coppie vietate restano tutte vietate, anche sui dati veri. Le prove con i figli e "Processo" seguono i figli sospesi.
+48. **Prove** [fatto]: 47 del raccoglitore (nuovo `test_03.py`) e 17 dell'app con i dati di prova rigenerati.
+49. **Primo giro vero** [da verificare]: la ricostruzione in locale dura fra 1 e 2 minuti, ma categoria e filone usavano i valori già salvati, perché il modello vero non era raggiungibile. Le misure vere sono in `misure` di `giro.json`.
+50. **Peso di `albero.json`** [da verificare]: nascono circa 20 vicende al giorno e le fonti nuove del blocco 1 ne aggiungono; le vicende senza storie recenti restano, quindi il file supererà i 400 kB. Da decidere nel blocco 4 o 5 se spostare le vecchie in un file a parte.
+51. **Storie già mescolate** [aperto]: una storia dello stato unisce quattro notizie diverse (allerta meteo e sondaggio Youtrend) e trascina con sé la sua vicenda. È un difetto della 0.2 e scade con i 30 giorni.
+52. **Per il blocco 4**: i campi nuovi mancano se vuoti (sezione B di `docs/nodo-0.3-blocchi.md`); senza `tappe` si usano le storie della vicenda; Borsa, Petrolio e gli altri bollettini hanno `serie` e conviene tenerli fuori da Oggi [proposto].
