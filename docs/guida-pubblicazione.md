@@ -1,5 +1,7 @@
 # scia - guida alla pubblicazione (0.1)
 
+Scritta per la 0.1. Per il passaggio al repository `nodo` vale `docs/trasferimento.md`; qui restano utili le sezioni B, C e D.
+
 Per Simo, a passi. Tempo: circa 30 minuti, più l'attesa del primo giro.
 
 ## A. Caricare il repository
@@ -19,15 +21,15 @@ Per Simo, a passi. Tempo: circa 30 minuti, più l'attesa del primo giro.
 
 ## C. Dominio su Aruba
 
-7. **Record DNS**: nel pannello Aruba del dominio nautargo.com > Gestione DNS > aggiungi un record CNAME con nome `scia` e valore `imo09.github.io` [da verificare i nomi delle voci di Aruba].
-8. **Dominio su GitHub**: Settings > Pages > Custom domain: `scia.nautargo.com` > Save. Quando il controllo diventa verde, spunta Enforce HTTPS (può servire fino a un'ora).
+7. **Record DNS**: nel pannello Aruba del dominio nautargo.com > Gestione DNS > aggiungi un record CNAME con nome `nodo` e valore `imo09.github.io` [da verificare i nomi delle voci di Aruba].
+8. **Dominio su GitHub**: Settings > Pages > Custom domain: `nodo.nautargo.com` > Save. Quando il controllo diventa verde, spunta Enforce HTTPS (può servire fino a un'ora).
 
 ## D. Primo giro
 
 9. **Avvio a mano**: Actions > giro > Run workflow > Run workflow. Il primo giro dura di più (scarica i modelli, circa 10 minuti); i successivi partono da soli ogni 15 minuti.
 10. **Se diventa rosso**: apri il giro, poi il passaggio con la croce, e mandami il testo dell'errore. Una fonte che non risponde non fa diventare rosso il giro: compare in Fonti.
-11. **Dove leggere il registro**: https://scia.nautargo.com/dati/giro.json (prima del dominio: https://imo09.github.io/scia/dati/giro.json). Guarda `fonti` (riuscite e fallite), `notizie` (lette, nuove, scartate), `storie`, `sotto` (nati, conclusi, riaperti) e `durata_s`.
-12. **Apri l'app**: https://scia.nautargo.com sul telefono; dal menu del browser scegli Aggiungi alla schermata Home per installarla.
+11. **Dove leggere il registro**: https://nodo.nautargo.com/dati/giro.json (prima del dominio: https://imo09.github.io/nodo/dati/giro.json). Guarda `fonti` (riuscite e fallite), `notizie` (lette, nuove, scartate), `storie`, `sotto` (nati, conclusi, riaperti) e `durata_s`.
+12. **Apri l'app**: https://nodo.nautargo.com sul telefono; dal menu del browser scegli Aggiungi alla schermata Home per installarla.
 
 ## E. Prove dopo 3 giorni
 

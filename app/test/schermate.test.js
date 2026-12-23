@@ -19,7 +19,7 @@ async function apri(hash = '#/oggi', larghezza = 390, scuro = false, altezza = 8
   vc.on('error', e => errori.push(String(e))); vc.on('jsdomError', e => errori.push(String(e)));
   vc.on('warn', e => errori.push(String(e)));
   const dom = new JSDOM(HTML, {
-    url: 'https://scia.nautargo.com/' + hash, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
+    url: 'https://nodo.nautargo.com/' + hash, runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc,
     beforeParse(w) {
       // i dati di prova finiscono il 27 nov 2026: l'orologio dell'app si ferma lì
       const Vero = w.Date;
@@ -29,7 +29,7 @@ async function apri(hash = '#/oggi', larghezza = 390, scuro = false, altezza = 8
       w.matchMedia = q => ({ matches: /(width|height)/.test(q) ? [...q.matchAll(/(min|max)-(width|height):\s*(\d+)/g)].every(([, m, lato, n]) => { const v = lato === 'width' ? w.innerWidth : w.innerHeight; return m === 'min' ? v >= Number(n) : v <= Number(n); }) : scuro && /dark/.test(q), addEventListener() {}, removeEventListener() {} });
       w.innerWidth = larghezza; w.innerHeight = altezza;
       w.fetch = async url => {
-        const p = new URL(url, 'https://scia.nautargo.com/').pathname.replace(/^\/dati\//, '');
+        const p = new URL(url, 'https://nodo.nautargo.com/').pathname.replace(/^\/dati\//, '');
         const f = path.join(DATI, p);
         chiesti.push(p);
         if (!fs.existsSync(f)) return { ok: false, status: 404, json: async () => ({}) };
@@ -310,5 +310,42 @@ test('dati: le vicende ferme arrivano dal loro file, che si riscarica solo quand
   await aspetta(100);
   assert.ok(chiesti.includes('albero.json') && !chiesti.includes('albero-vecchie.json'), chiesti.join(' '));
   assert.equal(w.eval('S.D.nodi.size'), albero.length, 'nessuna vicenda sparisce');
+  assert.deepEqual(errori, []);
+});
+
+test('i vettori si scaricano solo dopo una correzione, i giorni anche dopo una ricostruzione', async () => {
+  const { w, chiesti, errori } = await apri();
+  const vettori = () => chiesti.filter(p => p.startsWith('vettori/')).length, giorni = () => chiesti.filter(p => p.startsWith('giorni/')).length;
+  assert.equal(vettori(), 0);
+  await w.eval(`(() => { const s = S.D.storie.values().next().value; return cambia(sc => { sc.tolte.push(s.id + '|' + s.s[0].id); }); })()`); await aspetta(80);
+  assert.ok(vettori() > 0 && w.eval('Object.keys(S.D.vettori).length') > 0);
+  const v = vettori(), g = giorni();
+  await w.eval('aggiorna()');
+  assert.equal(vettori(), v, 'già scaricati'); assert.equal(giorni(), g);
+  w.eval('S.meta.ricostruito = 0; S.meta.scaricati = Object.fromEntries(Object.entries(S.meta.scaricati).filter(([k]) => !k.startsWith("giorni/")))');
+  await w.eval('aggiorna()');
+  assert.equal(giorni(), 2 * g); assert.equal(vettori(), 2 * v);
+  assert.deepEqual(errori, []);
+});
+
+test('riavvolgi: l\'albero com\'era in un altro giorno, poi di nuovo oggi', async () => {
+  const { d, w, errori } = await apri('#/oggi', 1440, false, 900);
+  const righe = () => d.querySelectorAll('#albero .ar.ev').length, punti = () => d.querySelectorAll('#albero .pt').length, ora = [righe(), punti()];
+  d.querySelector('[data-az="riavvolgi"]').click(); await aspetta(20);
+  const c = d.getElementById('al-cursore');
+  assert.ok(Number(c.min) < -30);
+  assert.deepEqual([righe(), punti()], ora, 'aperto parte da oggi');
+  c.value = -40; c.dispatchEvent(new w.Event('input', { bubbles: true }));
+  assert.equal(d.getElementById('al-cursore'), c, 'il cursore non si ridisegna mentre si trascina');
+  assert.match(d.querySelector('.al-tempo output').textContent, /^18 ott 2026$/);
+  assert.match(d.querySelector('.al-tk .oggi').textContent, /^18 ott$/);
+  assert.ok(punti() > 0 && punti() !== ora[1]);
+  const dopo = w.eval('S.alb.righe.flatMap(r => r.punti || []).filter(p => new Date(p.d) > alMomento()).length');
+  assert.equal(dopo, 0, 'niente dal futuro');
+  d.querySelector('[data-az="riproduci"]').click(); await aspetta(20);
+  assert.ok(d.querySelector('[data-az="riproduci"][aria-label="Ferma"]'));
+  d.querySelector('[data-az="riproduci"]').click(); await aspetta(20);
+  d.querySelector('[data-az="riavvolgi"]').click(); await aspetta(20);
+  assert.ok(!d.getElementById('al-cursore')); assert.deepEqual([righe(), punti()], ora);
   assert.deepEqual(errori, []);
 });

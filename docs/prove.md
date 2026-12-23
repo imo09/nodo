@@ -25,9 +25,9 @@ Parametri tarati (`raccoglitore/parametri.json`):
 | assegna.sotto_incerta | 0,62 | |
 | assegna.piu_filoni_min | 0,66 | |
 | vivaio.coppia | 0,62 | |
-| figli.soglia | 0,55 | |
+| figli.soglia | 0,55 | tolta (0.4) |
 | fusioni.soglia | 0,82 | |
-| scarti.fuori_tema_min | 0,30 | |
+| scarti.fuori_tema_min | 0,30 | 0,15 (0.4) |
 
 ## P3, Pubblicazione
 - **Funziona**: 
@@ -104,3 +104,38 @@ Voto da 1 (senso sbagliato) a 3 (buono), dato senza sapere quale modello avesse 
 - **Coppie scelte dai modelli**: 168 su 200 sono i vicini proposti dai quattro modelli in parti uguali, il resto nomi rari in comune e coppie a caso; le aree servono al confronto, non dicono quanto sbaglia il motore.
 - **Harrier accorciato**: aggiunto dopo aver visto i primi risultati, per non far crescere i file. Il suo vantaggio sull'intero (75,42% contro 73,74%) può essere un caso.
 - **Non provato** [da verificare]: l'effetto sulle vicende intere, cioè grandezza, gruppi misti e tappe. Si vede solo ricostruendo lo stato con le soglie ritarate.
+
+## Blocco 10 della 0.4, modello nuovo sulle vicende intere (23 dic 2026)
+
+Stato vero del 23 dic (8.267 notizie, 30 giorni) ricostruito da capo, con il modello attuale e con `harrier-oss-v1-270m` accorciato a 384 numeri.
+
+### Esito
+
+- **Il modello non si cambia** [deciso dal criterio del blocco]: le vicende miste non scendono, 9 su 60 con harrier contro 8 su 60 con l'attuale.
+- **Come si è deciso**: 19 combinazioni di soglie provate sulle misure automatiche; due lette a mano, 30 vicende a caso per volta, mescolate con quelle del modello attuale e giudicate senza sapere da quale venissero. La prima variante aveva 4 miste su 30 (non passa). La seconda 3 su 30, giusto al limite: per non fidarsi di un campione solo si è fissato prima il tetto di 6 su 60 e se ne sono lette altre 30, con 6 miste.
+- **Dove è migliore**: filone giusto dal 64,00% al 65,20%, categoria dal 79,80% all'82,00%, coppie della stessa vicenda ritrovate 35 invece di 32 su 53 (ma 5 unioni sbagliate invece di 4). Differenze piccole, che non ripagano la ricodifica di tutto l'archivio.
+
+| Misura | Attuale | Harrier, variante migliore | Obiettivo |
+|---|---|---|---|
+| Vicende | 653 | 598 | - |
+| Vicenda più grande, storie | 28 | 31 | sotto 40 |
+| Storie in una vicenda | 40,81% | 41,53% | almeno 40% |
+| Categoria diversa dalla vicenda | 18,14% | 19,23% | sotto 20% |
+| Storie con più fonti | 5,93% | 6,21% | 20% |
+| Vicende miste, lettura cieca | 8 su 60 | 9 su 60 | 3 su 30 |
+
+- **Per riprovarci**: i coseni di harrier, 4 volte più stretti, tornano su una scala simile a quella attuale togliendo la media dei prototipi e rinormalizzando; così quasi tutte le soglie restano valide.
+
+### Fuori tema
+
+671 notizie lette dal vivo dai feed raggiungibili (AGI, Adnkronos, RSI, RTVE e le fonti via Google News). La soglia 0,25 ne scartava 122 (18,18%), quasi tutte serie e in inglese o spagnolo: attacchi, voti di parlamenti, mercati, controlli sui chip. I prototipi esclusi ne fermano altre 52. Fra 0,15 e 0,25 circa 9 su 10 sono serie e per lo più nella categoria giusta; sotto 0,15 la categoria diventa casuale. Soglia nuova: **0,15**.
+
+### Figli della domenica
+
+Riaccesi sul modello attuale: vicenda più grande da 28 a 45, storie in una vicenda uguali (40,81%), categoria diversa dal 18,14% al 19,34%. Tolti dal codice.
+
+### Limiti
+
+- **Una sola lettura**: miste e fuori tema giudicati da una sola lettura; "mista" è un giudizio, non una misura.
+- **Il modello attuale non rispetta il 3 su 30**: 17 su 90 contando anche la prima lettura. Il rimedio va cercato nel motore, non nel modello [proposto].
+- **Feed non raggiunti dalla prova**: ANSA, askanews, BBC, France 24, DW, Euronews.

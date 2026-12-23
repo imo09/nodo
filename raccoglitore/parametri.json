@@ -2,7 +2,7 @@
  "_nota": "Unico posto delle soglie. Valori di partenza, da tarare con la prova P2.",
  "rete": {
   "timeout_s": 20,
-  "user_agent": "scia/1.0 (+https://scia.nautargo.com)"
+  "user_agent": "nodo/1.0 (+https://nodo.nautargo.com)"
  },
  "normalizza": {
   "estratto_max": 280,
@@ -35,7 +35,7 @@
    "/dans-la-presse/",
    "/une-semaine-dans-le-monde/"
   ],
-  "fuori_tema_min": 0.25,
+  "fuori_tema_min": 0.15,
   "parole_min": 5,
   "esempi": 10
  },
@@ -65,14 +65,6 @@
   "gruppo": 0.5,
   "fonti": 3,
   "coppia": 0.53
- },
- "figli": {
-  "attivi": false,
-  "min_storie": 10,
-  "soglia": 0.55,
-  "min_gruppo": 4,
-  "min_gruppi": 2,
-  "giorno_settimana": 6
  },
  "fusioni": {
   "giorni": 14,
@@ -475,10 +467,12 @@
    "righe": 60,
    "fonti_piene": 4,
    "titolo_min": 13,
-   "titolo_max": 36
+   "titolo_max": 36,
+   "passo_ms": 700
   },
   "oggi": {
    "pausa_giorni": 7,
+   "primo_avvio_ore": 24,
    "per_sezione": 10
   },
   "parole_max": 8,

@@ -41,19 +41,36 @@ const vuotoAlbero = () => `<p class="vuoto al-vuoto">${S.alb.filtro === 'preferi
 /** Riquadro dell'albero: comandi, selezione, righe con i rami, asse del tempo. tel: grafico del telefono; dritto: telefono
     in verticale, dove i nomi stanno sulle linee e il disegno scorre di lato. */
 function albero(tel = false, dritto = false) {
-  const I = S.I, n = nodoAperto(), chiusi = S.alb.chiusi.size, icona = (az, i, t, extra = '') => `<button type="button" class="btn-t" data-az="${az}" aria-label="${t}" title="${t}"${extra}>${ico(i, 16)}<span class="par">${t}</span></button>`;
-  const righe = S.alb.righe = Motore.righe(I, { filtro: S.alb.filtro, finestra: S.D.imp.scala, aperti: S.alb.aperti, chiusi: S.alb.chiusi, scelto: n && n.id });
+  const chiusi = S.alb.chiusi.size, icona = (az, i, t, extra = '') => `<button type="button" class="btn-t" data-az="${az}" aria-label="${t}" title="${t}"${extra}>${ico(i, 16)}<span class="par">${t}</span></button>`;
   return `<div class="al-testa"><h2>Albero</h2>${infoBtn('linea', 'Come leggere l\'albero degli eventi')}${segmenti('filtro-albero', FILTRI, S.alb.filtro, 'Filtro')}<span class="spinta"></span>${segmenti('scala', FINESTRE, S.D.imp.scala, 'Finestra di tempo')}` +
-    (dritto ? '' : icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`)) + icona('albero-riduci', chiusi ? 'espandi' : 'riduci', chiusi ? 'Espandi' : 'Riduci') + (tel ? icona('grafico', 'chiudi', 'Chiudi il grafico') : '') + '</div>' +
-    (S.sel.size ? barraSelezione() : '') +
-    (righe.length ? scorri(disegnoAlbero(righe, { sel: n && n.id, storia: storiaAperta(), nomi: dritto }), dritto) : vuotoAlbero());
+    (dritto ? '' : icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`)) + icona('riavvolgi', 'riaperto', 'Riavvolgi', ` aria-pressed="${S.alb.indietro !== null}"`) + icona('albero-riduci', chiusi ? 'espandi' : 'riduci', chiusi ? 'Espandi' : 'Riduci') + (tel ? icona('grafico', 'chiudi', 'Chiudi il grafico') : '') + '</div>' +
+    (S.sel.size ? barraSelezione() : '') + (S.alb.indietro === null ? '' : barraTempo()) + `<div class="al-disegno" data-dritto="${dritto ? 1 : ''}">${disegnoAttuale(dritto)}</div>`;
+}
+/** Righe e disegno di adesso, o del giorno a cui l'albero è riavvolto. */
+function disegnoAttuale(dritto) {
+  const n = nodoAperto(), righe = S.alb.righe = Motore.righe(S.I, { filtro: S.alb.filtro, finestra: S.D.imp.scala, aperti: S.alb.aperti, chiusi: S.alb.chiusi, scelto: n && n.id, al: alMomento() });
+  return righe.length ? scorri(disegnoAlbero(righe, { sel: n && n.id, storia: storiaAperta(), nomi: dritto }), dritto) : vuotoAlbero();
+}
+/** Riavvolgi: fine di quel giorno, 0 se l'albero è a oggi. */
+function alMomento() {
+  if (!S.alb.indietro) return 0;
+  const d = new Date(S.D.adesso);
+  d.setDate(d.getDate() - S.alb.indietro);
+  return d.setHours(23, 59, 59, 999);
+}
+const testoTempo = () => (S.alb.indietro ? data(alMomento()) : 'oggi');
+/** Cursore del tempo: l'albero com'era nel giorno scelto; con Riproduci va avanti da solo fino a oggi. */
+function barraTempo() {
+  const max = Motore.giorniIndietro(S.I);
+  return `<div class="al-tempo"><button type="button" class="btn-t" data-az="riproduci" aria-label="${S.alb.corre ? 'Ferma' : 'Riproduci fino a oggi'}">${ico(S.alb.corre ? 'pausa' : 'riproduci', 16)}</button>` +
+    `<input type="range" id="al-cursore" min="${-max}" max="0" step="1" value="${-S.alb.indietro}" aria-label="Giorno mostrato dall'albero" aria-valuetext="${testoTempo()}"><output class="mono" for="al-cursore">${testoTempo()}</output></div>`;
 }
 /** Nome e comandi di una riga: apre, si seleziona e si trascina; stella e menu senza aprire. */
 function nomeRiga(r) {
   const I = S.I, id = r.id, nome = esc(Motore.nome(I, id)), ev = r.tipo === 'ev', st = Motore.stella(I, id), nuova = ev && Motore.nuovo(I, id), nuove = ev ? Motore.nonViste(I, id) : 0;
   return (ev ? '' : `<button type="button" class="btn-riga" data-az="albero-chiudi" data-id="${id}" aria-label="${r.aperto ? 'Riduci' : 'Espandi'} ${nome}">${ico(r.aperto ? 'giu' : 'avanti', 14)}</button>`) + (r.tipo === 'cat' ? quadratino(id, 22) : casella(id)) +
     `<span class="ell" title="${nome}">${nome}</span>` +
-    (ev ? (nuova ? '<span class="etichetta e-o">nuova</span>' : nuove ? `<span class="conta c-v" title="Storie non lette">${nuove}</span>` : '')
+    (ev ? (S.alb.indietro ? '' : nuova ? '<span class="etichetta e-o">nuova</span>' : nuove ? `<span class="conta c-v" title="Storie non lette">${nuove}</span>` : '')
       : tuttiBtn(r)) +
     '<span class="spinta"></span>' + (r.tipo === 'cat' ? '' : `<button type="button" class="btn-riga${st ? ' tx-o' : ''}" data-az="stella" data-id="${id}" aria-pressed="${st}" aria-label="${st ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'}: ${nome}">${ico('stella', 15, st ? 'pieno' : '')}</button>`) +
     `<button type="button" class="btn-riga" data-az="menu" data-id="${id}" aria-label="Altre azioni: ${nome}">${ico('altro', 15)}</button>`;
@@ -95,7 +112,7 @@ const RIGA = 36, LINEA = 25;  // altezza di una riga e della sua linea, in pixel
 const colore = id => 'k' + (CATEGORIE[Motore.categoria(S.I, id)] || CATEGORIE.societa).k;
 /** Scala del tempo di un disegno: x(data) fra 0 e 100. */
 function scala(da, a) { return d => Math.round(Math.max(0, Math.min(100, (dt(d) - da) / (a - da) * 100)) * 100) / 100; }
-const inTempo = pp => Motore.intervallo(S.D.imp.scala, pp.map(p => p.d).sort()[0], S.D.adesso, S.D.par);
+const inTempo = pp => Motore.intervallo(S.D.imp.scala, pp.map(p => p.d).sort()[0], alMomento() || S.D.adesso, S.D.par);
 /** Punto di una storia: più è grande, più fonti la raccontano. Senza storia sul dispositivo apre la vicenda. */
 function puntoHtml(p, x, nodo, cls = '') {
   const et = esc(`${data(p.d)}: ${Motore.titoloTappa(S.I, p).t} (${plurale(p.nf, 'fonte', 'fonti')})`);
@@ -104,7 +121,7 @@ function puntoHtml(p, x, nodo, cls = '') {
 /** Righe, rami e asse. nomi: i nomi stanno sulle linee al posto dei titoli delle tappe (telefono). */
 function disegnoAlbero(righe, { sel = null, storia = null, nomi = false } = {}) {
   const I = S.I, [da, a] = inTempo(righe.flatMap(r => r.punti || [])), x = scala(da, a), y = i => i * RIGA + LINEA, dove = {}, linee = [];
-  const tk = Motore.tacche(da, a), xo = x(S.D.adesso);
+  const tk = Motore.tacche(da, a), xo = x(alMomento() || S.D.adesso);
   let ultimoFil = null;
   const html = righe.map((r, i) => {
     dove[r.id] = i;
@@ -117,7 +134,7 @@ function disegnoAlbero(righe, { sel = null, storia = null, nomi = false } = {}) 
     } else if (r.tipo === 'fil') {
       linee.push(`<i class="l-g l-fil${on ? ' on' : ''}" style="top:${y(i) - 10}px;height:10px"></i><i class="l-o l-fil${on ? ' on' : ''}" style="top:${y(i)}px"></i>`);
     } else {
-      const pp = storia && on && !r.punti.some(p => p.id === storia) && S.D.storie.has(storia) ? [...r.punti, { id: storia, d: S.D.storie.get(storia).p, nf: S.D.storie.get(storia).nf, s: S.D.storie.get(storia) }] : r.punti;
+      const pp = storia && on && !r.punti.some(p => p.id === storia) && S.D.storie.has(storia) && !alMomento() ? [...r.punti, { id: storia, d: S.D.storie.get(storia).p, nf: S.D.storie.get(storia).nf, s: S.D.storie.get(storia) }] : r.punti;
       if (pp.length) {
         const xs = pp.map(p => x(p.d)), x0 = Math.min(...xs), x1 = Math.max(...xs), py = y(dove[r.gen] ?? i);
         linee.push(`<i class="l-g l-ev${on ? ' on' : ''}" style="--x:${x0}%;top:${py}px;height:${y(i) - py}px"></i><i class="l-o l-ev${on ? ' on' : ''}" style="--x:${x0}%;--x1:${x1}%;top:${y(i)}px"></i>`);
@@ -134,7 +151,7 @@ function disegnoAlbero(righe, { sel = null, storia = null, nomi = false } = {}) 
   }).join('');
   const y1 = new Date(da).getFullYear(), y2 = new Date(a).getFullYear();
   return `<div class="al-corpo"><div class="al-gr" ${nomi ? '' : 'role="tree" aria-label="Categorie, filoni e vicende" aria-multiselectable="true"'}><div class="al-linee" aria-hidden="true">${tk.map(t => `<i class="l-tk${t.forte ? ' forte' : ''}" style="left:${x(t.t)}%"></i>`).join('')}<i class="l-oggi" style="left:${xo}%"></i>${linee.join('')}</div>${html}</div></div>` +
-    `<div class="al-asse"><span class="al-anno">${y1 === y2 ? y2 : `${y1}-${y2}`}</span><div class="al-tk">${tacche(tk, x)}<span class="oggi" style="left:${xo}%">oggi</span></div></div>`;
+    `<div class="al-asse"><span class="al-anno">${y1 === y2 ? y2 : `${y1}-${y2}`}</span><div class="al-tk">${tacche(tk, x)}<span class="oggi" style="left:${xo}%">${alMomento() ? dataBreve(alMomento()) : 'oggi'}</span></div></div>`;
 }
 /** Etichette dell'asse, senza quelle troppo vicine a oggi. */
 const tacche = (tk, x) => tk.filter(t => t.et && x(t.t) < 100 - S.D.par.albero.titolo_min).map(t => `<span style="left:${x(t.t)}%">${t.et}</span>`).join('');

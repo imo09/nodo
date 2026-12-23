@@ -1,0 +1,33 @@
+# nodo - stato della versione 0.4
+
+Stato al 23 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.12), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
+
+Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
+
+## 1. Cosa è cambiato
+
+1. **Primo avvio** [fatto]: da 19,74 a 6,78 MB. Vettori in `dati/vettori/`, scaricati solo se ci sono correzioni da cui imparare; ogni storia in un solo riassunto giornaliero; Oggi parte dalle ultime 24 ore.
+2. **Dati già pubblicati** [fatto]: il primo giro con questo codice riscrive i pezzi vecchi e crea `vettori/`, senza rifare le vicende: `ricostruzione.versione` resta 2 e gli identificativi non cambiano. L'app riscarica i riassunti una volta.
+3. **Riavvolgi** [fatto]: cursore del tempo sull'albero, con riproduzione.
+4. **Modello di somiglianza** [deciso]: resta l'attuale; harrier non riduce le vicende miste (`docs/prove.md`, blocco 10).
+5. **Fuori tema** [fatto]: soglia da 0,25 a 0,15. Scartava 122 notizie su 671, quasi tutte serie. Nel giro di prova: 121 notizie nuove, 18 fuori tema.
+6. **Figli della domenica** [fatto]: tolti dal codice.
+7. **Indirizzo e feed** [fatto]: nodo.nautargo.com nel codice e nei documenti; "Aggiungi un feed" porta al repository da cui l'app è pubblicata.
+
+## 2. Prove
+
+8. **Automatiche** [fatto]: 23 dell'app e 49 del raccoglitore. Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
+9. **Browser con i dati veri** [fatto]: Chromium a 390, 800, 1024 e 1440 px; Firefox 153 e WebKitGTK 2.52 a 500 e 1440 px. Nessun errore, nessuno sbordo.
+10. **Non provato** [da verificare]: telefoni veri e Safari.
+
+## 3. Decisioni di Simo del 23 dic
+
+11. **Oggi nella barra del telefono** [deciso]: resta com'è, senza quarta voce.
+12. **Marchi e diritti** [deciso]: nessuna verifica.
+13. **Trasferimento in `nodo`** [deciso]: alla fine dei lavori, `docs/trasferimento.md`. In `test` la storia resta, i file spariscono.
+
+## 4. Da tenere d'occhio
+
+14. **Effetto del fuori tema a 0,15** [da verificare]: vicenda più grande (limite 40), categoria diversa (limite 20%), `albero.json` (limite 400 kB), durata del giro. Se una misura esce, la prima cosa da provare è 0,20.
+15. **Vicende miste** [aperto]: 17 su 90 nelle letture del 23 dic, oltre il criterio di 3 su 30. Il cambio di modello non le riduce: serve lavorare sul motore.
+16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.

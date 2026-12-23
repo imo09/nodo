@@ -25,14 +25,14 @@ function dati(extra = {}) {
     { id: 'legge', tipo: 'sotto', nome: 'Legge elettorale', gen: 'politica.italia', stato: 'in corso', nato: giorni(40), chiuso_il: giorni(10), riaperto_il: giorni(0.2) }
   ];
   const storie = [
-    { id: 's1', t: 'Perquisizioni nel porto', tl: 'it', n: ['n1'], nf: 2, p: giorni(70), u: giorni(70), v: vec(1), s: [{ id: 'indagini', c: 0.8, m: 'sicura' }, { id: 'porto', c: 0.8, m: 'sicura' }] },
-    { id: 's2', t: 'Chiuse le indagini', tl: 'it', n: ['n2'], nf: 2, p: giorni(20), u: giorni(20), v: vec(2), s: [{ id: 'indagini', c: 0.9, m: 'sicura' }] },
-    { id: 's3', t: 'Prima udienza del processo', tl: 'it', n: ['n3'], nf: 3, p: giorni(30), u: giorni(30), v: vec(3), s: [{ id: 'processo', c: 0.8, m: 'sicura' }] },
-    { id: 's4', t: 'Rinviata la terza udienza', tl: 'it', n: ['n4', 'n5'], nf: 2, p: giorni(1), u: giorni(0.5), v: vec(4), s: [{ id: 'processo', c: 0.66, m: 'incerta' }, { id: 'vecchio', c: 0.7, m: 'sicura' }] },
-    { id: 's5', t: 'Il Comune chiede i danni', tl: 'it', n: ['n6'], nf: 1, p: giorni(80), u: giorni(80), v: vec(5), s: [{ id: 'risarcimenti', c: 0.8, m: 'sicura' }] },
-    { id: 's6', t: 'Danni, seconda richiesta', tl: 'it', n: ['n7'], nf: 1, p: giorni(70), u: giorni(70), v: vec(6), s: [{ id: 'risarcimenti', c: 0.8, m: 'sicura' }] },
-    { id: 's7', t: 'Danni, terza richiesta', tl: 'it', n: ['n8'], nf: 1, p: giorni(60), u: giorni(60), v: vec(7), s: [{ id: 'risarcimenti', c: 0.8, m: 'sicura' }] },
-    { id: 's8', t: 'Firme per il referendum', tl: 'it', n: ['n9'], nf: 2, p: giorni(0.2), u: giorni(0.2), v: vec(8), s: [{ id: 'legge', c: 0.75, m: 'sicura' }] }
+    { id: 's1', t: 'Perquisizioni nel porto', tl: 'it', n: ['n1'], nf: 2, p: giorni(70), u: giorni(70), s: [{ id: 'indagini', c: 0.8, m: 'sicura' }, { id: 'porto', c: 0.8, m: 'sicura' }] },
+    { id: 's2', t: 'Chiuse le indagini', tl: 'it', n: ['n2'], nf: 2, p: giorni(20), u: giorni(20), s: [{ id: 'indagini', c: 0.9, m: 'sicura' }] },
+    { id: 's3', t: 'Prima udienza del processo', tl: 'it', n: ['n3'], nf: 3, p: giorni(30), u: giorni(30), s: [{ id: 'processo', c: 0.8, m: 'sicura' }] },
+    { id: 's4', t: 'Rinviata la terza udienza', tl: 'it', n: ['n4', 'n5'], nf: 2, p: giorni(1), u: giorni(0.5), s: [{ id: 'processo', c: 0.66, m: 'incerta' }, { id: 'vecchio', c: 0.7, m: 'sicura' }] },
+    { id: 's5', t: 'Il Comune chiede i danni', tl: 'it', n: ['n6'], nf: 1, p: giorni(80), u: giorni(80), s: [{ id: 'risarcimenti', c: 0.8, m: 'sicura' }] },
+    { id: 's6', t: 'Danni, seconda richiesta', tl: 'it', n: ['n7'], nf: 1, p: giorni(70), u: giorni(70), s: [{ id: 'risarcimenti', c: 0.8, m: 'sicura' }] },
+    { id: 's7', t: 'Danni, terza richiesta', tl: 'it', n: ['n8'], nf: 1, p: giorni(60), u: giorni(60), s: [{ id: 'risarcimenti', c: 0.8, m: 'sicura' }] },
+    { id: 's8', t: 'Firme per il referendum', tl: 'it', n: ['n9'], nf: 2, p: giorni(0.2), u: giorni(0.2), s: [{ id: 'legge', c: 0.75, m: 'sicura' }] }
   ];
   const notizie = [
     { id: 'n1', f: 'ansa', l: 'it', t: 'Perquisizioni nel porto', u: 'https://x/1', d: giorni(70) },
@@ -98,7 +98,9 @@ test('alias, giusto, sposta, togli e impara dalle correzioni', () => {
   assert.ok(!Motore.storieDi(I, 'risarcimenti').some(s => s.id === 's5'));
   // impara: s6 identica a s5 spostata da risarcimenti a processo
   const D = dati({ scelte: { sposta: { s5: { da: 'risarcimenti', a: 'processo' } } } });
-  D.storie.get('s6').v = D.storie.get('s5').v;
+  I = Motore.indice(D);
+  assert.ok(Motore.storieDi(I, 'risarcimenti', false).some(s => s.id === 's6'));  // senza vettori non impara
+  D.vettori = { s5: vec(5), s6: vec(5) };
   I = Motore.indice(D);
   assert.ok(Motore.storieDi(I, 'processo', false).some(s => s.id === 's6'));
   assert.ok(!Motore.storieDi(I, 'risarcimenti', false).some(s => s.id === 's6'));

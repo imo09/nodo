@@ -4,6 +4,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const QUI = __dirname, SRC = path.join(QUI, 'src'), DIST = path.join(QUI, 'dist');
 const leggi = f => fs.readFileSync(f, 'utf8');
 const par = JSON.parse(leggi(path.join(QUI, '..', 'raccoglitore', 'parametri.json'))).app;
+par.repository = process.env.GITHUB_REPOSITORY || 'imo09/nodo';  // per il collegamento a fonti.json
 
 const js = `const PARAMETRI = ${JSON.stringify(par)};\n` +
   fs.readdirSync(SRC).filter(f => /^\d\d-.*\.js$/.test(f)).sort().map(f => `/* ${f} */\n` + leggi(path.join(SRC, f))).join('\n');

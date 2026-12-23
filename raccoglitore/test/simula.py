@@ -22,10 +22,6 @@ def orari(fino=FINE):
             # primo giro utile dopo la pubblicazione (minuti 7, 22, 37, 52)
             m = next(x for x in (7, 22, 37, 52, 67) if x > d.minute)
             tempi.add(d.replace(minute=0, second=0) + timedelta(minutes=m))
-    d = datetime(2026, 6, 7, 5, 7, tzinfo=timezone.utc)
-    while d < fino:  # le domeniche, per i sotto-filoni figli
-        tempi.add(d)
-        d += timedelta(days=7)
     d = fino - timedelta(days=9)
     while d < fino:  # un giro al giorno negli ultimi giorni, per vivaio e sciolte
         tempi.add(d.replace(hour=4, minute=7, second=0, microsecond=0))

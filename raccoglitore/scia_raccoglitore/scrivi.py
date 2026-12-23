@@ -4,8 +4,8 @@ from datetime import timedelta
 
 from .util import chiave_ora, da_iso, giorno, iso, leggi_json, scrivi_json
 
-CAMPI_STORIA = ("id", "t", "tl", "n", "nf", "p", "u", "v", "s", "cf", "dove")
-CAMPI_NODO = ("id", "tipo", "nome", "gen", "nato", "alias", "parole", "ns", "ultima", "stato", "fuso_da", "prime",
+CAMPI_STORIA = ("id", "t", "tl", "n", "nf", "p", "u", "s", "cf", "dove")  # il vettore sta in vettori/, non qui
+CAMPI_NODO = ("id", "tipo", "nome", "gen", "nato", "alias", "parole", "ns", "ultima", "stato", "fuso_da",
               "firma", "serie", "tappe", "legami", "peso")
 
 
@@ -49,9 +49,11 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
     if storie or notizie:
         p = d / "ore" / f"{chiave_ora(ora)}.json"
         scrivi_json(p, _unisci(leggi_json(p), notizie, storie))
-        # riassunto del giorno = unione dei pezzi orari del giorno
+        # riassunto del giorno = unione dei pezzi orari del giorno; ogni storia sta solo nell'ultimo in cui è cambiata
         g = d / "giorni" / f"{giorno(ora)}.json"
         scrivi_json(g, _unisci(leggi_json(g), notizie, storie))
+        _solo_ultimo(d)
+        scrivi_vettori(d, (stato["storie"][s["id"]] for s in storie))
 
     # potatura dei file pubblici
     limite_ore = chiave_ora(ora - timedelta(days=cons["ore_giorni"]))
@@ -59,7 +61,7 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
     for p in (d / "ore").glob("*.json"):
         if p.stem < limite_ore:
             p.unlink()
-    for p in (d / "giorni").glob("*.json"):
+    for p in [*(d / "giorni").glob("*.json"), *(d / "vettori").glob("*.json")]:
         if p.stem < limite_giorni:
             p.unlink()
 
@@ -73,10 +75,7 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
     t_fonti = scrivi_json(d / "fonti.json", {"fonti": [{k: f[k] for k in ("id", "nome", "lingue", "feed", "tipo", "valutazione", "predefinita", "nota") if k in f} for f in fonti]})
     t_stato = scrivi_json(d / "fonti-stato.json", {fid: {k: v for k, v in s.items() if k != "feed"} for fid, s in stato["fonti"].items()})
 
-    def elenco(cartella):
-        return [{"id": p.stem, "sha": _sha(p.read_text("utf-8"))} for p in sorted((d / cartella).glob("*.json"))]
-
-    indice = {"v": 2, "giro": iso(ora), "ore": elenco("ore"), "giorni": elenco("giorni"),
+    indice = {"v": 2, "giro": iso(ora), "ricostruito": stato.get("ricostruito"), **_elenchi(d),
               "albero": {"sha": _sha(t_albero)}, "albero_vecchie": {"sha": _sha(t_vecchie)},
               "fonti": {"sha": _sha(t_fonti)}, "fonti_stato": {"sha": _sha(t_stato)}}
     scrivi_json(d / "indice.json", indice)
@@ -84,18 +83,44 @@ def scrivi(cartella, stato, cambiate, nuove_notizie, fonti, ora, par, registro):
     return indice
 
 
-def riscrivi(cartella, stato, par):
-    """Dopo una ricostruzione: in tutti i pezzi pubblicati le storie prendono la versione nuova e quelle tolte
-    o unite spariscono, così un dispositivo che riscarica un giorno vecchio non torna indietro. Poi l'indice."""
-    d, via = pathlib.Path(cartella), set(stato.get("via", []))
-    for p in sorted((d / "ore").glob("*.json")) + sorted((d / "giorni").glob("*.json")):
+def _elenchi(d):
+    return {k: [{"id": p.stem, "sha": _sha(p.read_text("utf-8"))} for p in sorted((d / k).glob("*.json"))] for k in ("ore", "giorni", "vettori")}
+
+
+def _solo_ultimo(d):
+    """Toglie dai riassunti dei giorni le storie che stanno anche in uno più recente: il primo avvio non le scarica due volte."""
+    viste = set()
+    for p in sorted((d / "giorni").glob("*.json"), reverse=True):
         pezzo = leggi_json(p)
-        storie = [pubblica_storia(stato["storie"][s["id"]]) if s["id"] in stato["storie"] else s for s in pezzo["storie"] if s["id"] not in via]
+        storie = [s for s in pezzo["storie"] if s["id"] not in viste]
+        viste.update(s["id"] for s in storie)
+        if len(storie) < len(pezzo["storie"]):
+            scrivi_json(p, {**pezzo, "storie": storie})
+
+
+def scrivi_vettori(d, storie):
+    """vettori/AAAA-MM-GG.json, {id: vettore} per giorno della prima notizia: l'app li scarica solo per imparare dalle correzioni."""
+    per_giorno = {}
+    for st in storie:
+        per_giorno.setdefault(st["p"][:10], {})[st["id"]] = st["v"]
+    for g, v in per_giorno.items():
+        p = d / "vettori" / f"{g}.json"
+        scrivi_json(p, {**leggi_json(p, {}), **v})
+
+
+def riscrivi(cartella, stato):
+    """Dopo una ricostruzione: in tutti i pezzi pubblicati le storie prendono la versione nuova e quelle tolte
+    o unite spariscono; i vettori si rifanno tutti. L'app vede "ricostruito" cambiare nell'indice e riscarica i giorni."""
+    d, via = pathlib.Path(cartella), set(stato.get("via", []))
+    for p in [*(d / "ore").glob("*.json"), *(d / "giorni").glob("*.json")]:
+        pezzo = leggi_json(p)
+        storie = [pubblica_storia(stato["storie"].get(s["id"], s)) for s in pezzo["storie"] if s["id"] not in via]
         scrivi_json(p, {**pezzo, "storie": storie})
-    indice = leggi_json(d / "indice.json")
-    for k in ("ore", "giorni"):
-        indice[k] = [{"id": p.stem, "sha": _sha(p.read_text("utf-8"))} for p in sorted((d / k).glob("*.json"))]
-    scrivi_json(d / "indice.json", indice)
+    _solo_ultimo(d)
+    for p in (d / "vettori").glob("*.json"):  # quelli di un altro modello non si confrontano
+        p.unlink()
+    scrivi_vettori(d, stato["storie"].values())
+    scrivi_json(d / "indice.json", {**leggi_json(d / "indice.json"), **_elenchi(d)})
 
 
 def pota_stato(stato, ora, par):

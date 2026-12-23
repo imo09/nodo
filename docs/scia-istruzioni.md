@@ -1,10 +1,10 @@
-# nodo (già scia) - istruzioni di realizzazione (v0.11, 23/12/2026)
+# nodo (già scia) - istruzioni di realizzazione (v0.12, 23/12/2026)
 
 App **nautargo** che mette in ordine da sola le notizie serie: politica, esteri, economia, giustizia, cronaca e pochi altri ambiti. Le raccoglie dai feed aperti delle testate, le raggruppa in storie e le appende a un albero di categorie, filoni e sotto-filoni, lungo una linea del tempo.
 
 Lettori: chi realizza (tutto il documento) e Simo (sezioni A e T, più i passi a lui indirizzati).
 
-Novità della v0.11 (blocco 5, chiusura della 0.3): sul telefono barra con Albero, Preferiti e Cerca, albero a elenco, dettaglio in un foglio dal basso, grafico ruotando il telefono (punti 62, 67, 73-79, 84, 86, 125). Novità della v0.10 (blocco 4 della 0.3): albero di tutte le categorie con filtri e tre finestre di tempo, Oggi a sezioni, tappe e legami nella pagina della vicenda, vicende ferme in un file a parte (punti 53, 58, 67, 69, 74, 77-79, 84). Novità della v0.9 (blocco 2 della 0.3): vicende più strette, firma, bollettini, tappe, legami e peso (punti 39, 41-46 bis, 51, 58). Novità della v0.8 (blocco 3 della 0.3): tre aspetti con il loro segno (punti 90, 100-103), guscio del computer a tre riquadri senza colonna di sinistra (punto 84), comandi sulle righe dell'albero (punto 67), "vicenda" al posto di "sotto-filone" nell'interfaccia (punto 26). Novità della v0.7: raggruppamenti rivisti sui dati veri e pregresso ricostruito (punti 39, 41, 45, 45 bis); ora dell'ultimo giro spiegata (punto 73). Novità della v0.6 (0.2 realizzata): nome e marchio nodo, categoria Mondo e filoni per paese, niente stati, albero degli eventi, letti e selezione, pannelli ridimensionabili. Dettagli e motivi in `docs/scia-0.2-istruzioni.md` e `docs/scia-0.2-analisi-copia.md`; dove questo file e quelli divergono, vale questo file.
+Novità della v0.12 (0.4): vettori in file a parte e ogni storia in un solo riassunto (punti 53-57 bis, 60), primo avvio a 24 ore (punto 60), Riavvolgi (punto 78), fuori tema a 0,15 (punto 36), niente figli della domenica (punto 44), indirizzo nodo.nautargo.com. Novità della v0.11 (blocco 5, chiusura della 0.3): sul telefono barra con Albero, Preferiti e Cerca, albero a elenco, dettaglio in un foglio dal basso, grafico ruotando il telefono (punti 62, 67, 73-79, 84, 86, 125). Novità della v0.10 (blocco 4 della 0.3): albero di tutte le categorie con filtri e tre finestre di tempo, Oggi a sezioni, tappe e legami nella pagina della vicenda, vicende ferme in un file a parte (punti 53, 58, 67, 69, 74, 77-79, 84). Novità della v0.9 (blocco 2 della 0.3): vicende più strette, firma, bollettini, tappe, legami e peso (punti 39, 41-46 bis, 51, 58). Novità della v0.8 (blocco 3 della 0.3): tre aspetti con il loro segno (punti 90, 100-103), guscio del computer a tre riquadri senza colonna di sinistra (punto 84), comandi sulle righe dell'albero (punto 67), "vicenda" al posto di "sotto-filone" nell'interfaccia (punto 26). Novità della v0.7: raggruppamenti rivisti sui dati veri e pregresso ricostruito (punti 39, 41, 45, 45 bis); ora dell'ultimo giro spiegata (punto 73). Novità della v0.6 (0.2 realizzata): nome e marchio nodo, categoria Mondo e filoni per paese, niente stati, albero degli eventi, letti e selezione, pannelli ridimensionabili. Dettagli e motivi in `docs/scia-0.2-istruzioni.md` e `docs/scia-0.2-analisi-copia.md`; dove questo file e quelli divergono, vale questo file.
 
 Legenda: **[deciso]** scelto da Simo. **[proposto]** scelta di questo documento: chi esegue la realizza così finché Simo non la cambia. **[da verificare]** da controllare sulla fonte ufficiale o con una prova prima di fissarla nel codice.
 
@@ -56,9 +56,9 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 
 ## D. Architettura
 
-27. **Percorso dei dati**: feed delle testate → raccoglitore (GitHub Actions) → file statici su GitHub Pages (`scia.nautargo.com/dati/`) → app sullo stesso sito → IndexedDB del dispositivo.
+27. **Percorso dei dati**: feed delle testate → raccoglitore (GitHub Actions) → file statici su GitHub Pages (`nodo.nautargo.com/dati/`) → app sullo stesso sito → IndexedDB del dispositivo.
 28. **Perché così**: il browser non può leggere i feed di altri siti (CORS). È come il portiere di un palazzo che non apre a chi arriva da un altro palazzo. Il raccoglitore va a prenderli e li porta "in casa" dell'app.
-29. **Repository** [proposto]: `scia`, pubblico, sull'account `imo09`. I minuti di Actions sono gratuiti per i repository pubblici [da verificare]; con uno privato un giro ogni 15 minuti supererebbe la quota gratuita.
+29. **Repository** [deciso]: `nodo`, pubblico (fino al trasferimento, `docs/trasferimento.md`, è `test`), sull'account `imo09`. I minuti di Actions sono gratuiti per i repository pubblici [da verificare]; con uno privato un giro ogni 15 minuti supererebbe la quota gratuita.
 
     ```
     scia/
@@ -86,11 +86,11 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 
 ## E. Raccoglitore: il giro
 
-34. **1. Leggi**: per ogni feed di `fonti.json`, richiesta condizionale (ETag, Last-Modified), timeout 20 secondi, User-Agent `scia/1.0 (+https://scia.nautargo.com)`. Una fonte che fallisce si riprova al giro dopo; lo stato (ultima lettura riuscita, errore) finisce in `dati/fonti-stato.json`.
+34. **1. Leggi**: per ogni feed di `fonti.json`, richiesta condizionale (ETag, Last-Modified), timeout 20 secondi, User-Agent `nodo/1.0 (+https://nodo.nautargo.com)`. Una fonte che fallisce si riprova al giro dopo; lo stato (ultima lettura riuscita, errore) finisce in `dati/fonti-stato.json`.
 35. **2. Normalizza**: id = sha1 dell'indirizzo senza parametri di tracciamento (`utm_*`, `fbclid`, `gclid`). Titolo ed estratto senza HTML e senza la testatina dell'agenzia ("Roma, 22 dic. (askanews) - "), che nomina un luogo estraneo alla notizia; estratto al massimo di 280 caratteri, tagliato a fine parola. Data in UTC. Lingua presa dal feed (campo `lingua` di `fonti.json`).
-36. **3. Scarta**: notizie già viste; notizie più vecchie di 72 ore al primo passaggio; percorsi di opinione e dirette (`/opinion/`, `/opinione/`, `/commento/`, `/commenti/`, `/editoriale/`, `/analysis/`, `/blog/`, `/live/`) e di ambiti esclusi (`/sport/`, `/spettacoli/`, `/cinema/`, `/people/`, `/gossip/`) e di rassegne (`/dans-la-presse/`, `/une-semaine-dans-le-monde/`); rassegne e notiziari dal titolo ("la settimana in immagini", "Europe Tonight", "Latest news bulletin", "News kompakt", "RG delle"; elenco `programmi` di `esclusioni.json`), perché mescolano temi e incollano gruppi diversi; notizie fuori tema, con somiglianza sotto 0,25 (era 0,36: su 173 scarti letti 101 erano notizie serie) rispetto a tutte le categorie o più vicine ai prototipi esclusi (sport, gossip, spettacolo) che a qualsiasi categoria.
+36. **3. Scarta**: notizie già viste; notizie più vecchie di 72 ore al primo passaggio; percorsi di opinione e dirette (`/opinion/`, `/opinione/`, `/commento/`, `/commenti/`, `/editoriale/`, `/analysis/`, `/blog/`, `/live/`) e di ambiti esclusi (`/sport/`, `/spettacoli/`, `/cinema/`, `/people/`, `/gossip/`) e di rassegne (`/dans-la-presse/`, `/une-semaine-dans-le-monde/`); rassegne e notiziari dal titolo ("la settimana in immagini", "Europe Tonight", "Latest news bulletin", "News kompakt", "RG delle"; elenco `programmi` di `esclusioni.json`), perché mescolano temi e incollano gruppi diversi; notizie fuori tema, con somiglianza sotto 0,15 (era 0,36, poi 0,25: il 23 dic scartava ancora 122 notizie su 671, quasi tutte serie e in inglese) rispetto a tutte le categorie o più vicine ai prototipi esclusi (sport, gossip, spettacolo) che a qualsiasi categoria.
 37. **4. Traduci**: titoli ed estratti non italiani vengono tradotti in italiano con un solo modello OPUS-MT per le quattro lingue, `opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc` [deciso]; misure in `docs/prove.md`, P4 e blocco 6. L'originale resta sempre; la traduzione va nel campo `it`.
-38. **5. Vettori**: `paraphrase-multilingual-MiniLM-L12-v2` su "titolo. estratto" in lingua originale, normalizzati e salvati in int8 (384 byte). Analogia: ogni notizia diventa un punto su una mappa dei significati, e notizie con lo stesso senso, anche in lingue diverse, finiscono vicine. Alternativa provata nel blocco 6 [proposto]: `harrier-oss-v1-270m` accorciato a 384 numeri, stesso peso, filoni più giusti, soglie da ritarare (`docs/prove.md`).
+38. **5. Vettori**: `paraphrase-multilingual-MiniLM-L12-v2` su "titolo. estratto" in lingua originale, normalizzati e salvati in int8 (384 byte). Analogia: ogni notizia diventa un punto su una mappa dei significati, e notizie con lo stesso senso, anche in lingue diverse, finiscono vicine. Alternativa provata e scartata [deciso]: `harrier-oss-v1-270m`, filoni più giusti ma vicende miste come prima (`docs/prove.md`, blocco 10 della 0.4).
 39. **6. Storie**: una notizia entra nella storia più vicina se l'ultima notizia ha meno di 36 ore e il coseno è almeno 0,75, oppure il punteggio combinato (coseno più 0,12 per nome raro in comune, pesato per rarità, meno 0,18 se una delle due ha nomi rari e non ne condividono nessuno, meno 0,12 se in comune hanno solo luoghi o nomi comuni e nomi rari diversi, meno 0,24 se una delle due non ha nomi rari, perché allora c'è solo il coseno) è almeno 0,85. Raro: in al più 6 storie degli ultimi 7 giorni, comune da 30 (in numero, non in quota del totale); i nomi comuni (Efe, governo, capi di governo, città capoluogo: elenco in `nomi.comuni`) non contano; dalla 0.3 un nome pesa anche per quanto si somigliano fra loro le storie che lo citano ("Garlasco" tiene insieme una vicenda, un nome che compare in fatti di ogni tipo no). Per i sotto-filoni il nome raro vale 0,20 invece di 0,12. Nomi: parole maiuscole, il soggetto in testa al titolo, numeri con unità e luoghi ricondotti al codice del paese (`luoghi.json`); un nome di più parole vale una chiave sola, l'ultima parola ("Jensen Huang" e "Huang": huang); i nomi vengono dal titolo italiano (tradotto se serve), i luoghi anche dall'originale. Prima: esclusioni sul titolo (`esclusioni.json`: sport, programmi, titoli sotto 5 parole, prefissi e suffissi).
 40. **7. Luogo, categoria e filone**: `dove` = paese più citato (o quello della fonte); punteggio = 0,70 prototipi + 0,30 sezione, più elenchi e luoghi dei filoni di Mondo. In Politica, Cronaca, Giustizia e Mondo una storia di un paese estero va nel filone del paese (in Mondo resta nel tema se la somiglianza è almeno 0,45); con `dove` Ue va in Politica › Unione europea. Ogni storia salva il punteggio del filone (`cf`).
 41. **8. Sotto-filone**: punteggio combinato fra la somiglianza media con le ultime 30 storie del sotto-filone (non con il centro, che in un gruppo largo somiglia a tutto) e i nomi del sotto-filone, quelli di almeno il 15% delle sue storie. Si toglie 0,12 a chi non porta la firma (punto 46 bis), 0,12 a ogni raddoppio oltre 12 storie, 0,04 se la categoria è diversa, 0,20 se la somiglianza dei testi è sotto 0,45. Da 0,65 sicura, fra 0,50 e 0,65 incerta, sotto vivaio. La fiducia salvata si calcola senza la storia stessa.
@@ -99,7 +99,7 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
     - (c) sotto 0,62: la storia va nel vivaio.
 42. **Più filoni** [deciso]: la storia entra anche in ogni altro sotto-filone con punteggio di almeno 0,66, al massimo 3 in tutto, anche di categorie diverse. Esempi: un referendum sulla giustizia in Giustizia e in Politica; la legge di bilancio in Economia e in Politica; un fatto di cronaca in Cronaca e in Giustizia › Inchieste.
 43. **Vivaio**: storie senza casa, per 21 giorni. A ogni giro provano i sotto-filoni esistenti, poi si raggruppano insieme (collegamento medio sul punteggio combinato, soglia 0,50): ogni gruppo le cui due storie più vicine arrivano a 0,53, o una storia con almeno 3 fonti, fa nascere un sotto-filone nel filone più frequente; le rimaste riprovano subito i nuovi. Dopo 21 giorni restano storie sciolte.
-44. **Sotto-filoni figli** [sospesi nella 0.3, `figli.attivi`]: ogni domenica, un sotto-filone con almeno 12 storie viene ricontrollato con un raggruppamento gerarchico (collegamento medio, soglia 0,55). Se escono almeno 2 gruppi da 4 storie o più, nascono i figli; le storie restano anche nel genitore.
+44. **Sotto-filoni figli** [tolti nella 0.4]: riprovati sui dati veri portavano la vicenda più grande da 28 a 45 storie senza coprirne di più.
 45. **Fusioni**: due sotto-filoni attivi negli ultimi 14 giorni si fondono, anche fra filoni e categorie diverse, dalla coppia più vicina. Il freno guarda il gruppo che ne risulta e la più alta delle due coesioni, non la media: la coesione risultante deve essere almeno 0,55 e la somiglianza fra i due almeno 0,90 volte la coesione più alta; con un nome della firma in comune bastano 0,50 e 0,85. Oltre 12 storie in tutto serve la firma in comune. Si confrontano le storie, non i centri. Resta quello con più storie; l'altro diventa alias e finisce in `fuso_da` (con le sue storie, per Separa).
 45 bis. **Ricostruzione** [deciso]: quando cambia `ricostruzione.versione` in `parametri.json`, il giro dopo rifà il pregresso (le storie dello stato, 30 giorni) con le regole correnti: toglie le storie le cui notizie oggi verrebbero scartate (sport, programmi, meteo, titoli corti); unisce le storie dello stesso fatto con le soglie del passo 6, applicate fra storie; ricalcola luogo, categoria e filone; rifà da zero i sotto-filoni a giri simulati di 4 ore. Le storie tolte o unite vanno in `via` di `albero.json`: l'app le cancella dal dispositivo, e tutti i pezzi pubblicati si riscrivono con le versioni nuove. Le tappe più vecchie dei 30 giorni passano al sotto-filone nuovo con più storie in comune, e i sotto-filoni senza storie recenti restano. Gli identificativi degli altri cambiano: rinomine, spostamenti e unioni fatte sui sotto-filoni vecchi non valgono più. L'app toglie dal dispositivo i nodi che non sono più nell'albero. Ogni giro scrive in `giro.json` le misure della prova P2 bis (`misure`: sotto-filoni, il più grande, quelli da 2, quelli poco coesi, coesione media, quota di storie con più fonti).
 46. **Nomi**: a regole (`temi.json`, `luoghi.json`), nell'ordine: bollettino ("Borsa"), tema e firma ("Processo Duterte"), tema e luogo ("Elezioni in Ecuador"), firma di più parole ("Emanuela Orlandi"), altrimenti il titolo della storia più coperta che contiene la firma, fino a 60 caratteri. Mai il solo nome di un paese, mai un nome già usato da un altro sotto-filone. Il tema deve stare in almeno il 60% delle storie. Si fissa dopo 3 storie, si ricalcola dopo una fusione; la rinomina dell'utente vince. Categoria e filone sono quelli della maggioranza delle storie, a ogni giro.
@@ -118,14 +118,15 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 
 ## F. Formati dei file (JSON UTF-8)
 
-53. **`dati/indice.json`**: `{v, giro, ore:[{id, sha}], giorni:[{id, sha}], albero:{sha}, albero_vecchie:{sha}, fonti:{sha}}`. Pochi kB: è l'unico file che l'app scarica a ogni controllo.
+53. **`dati/indice.json`**: `{v, giro, ricostruito, ore:[{id, sha}], giorni:[{id, sha}], vettori:[{id, sha}], albero:{sha}, albero_vecchie:{sha}, fonti:{sha}}`. Pochi kB: è l'unico file che l'app scarica a ogni controllo. Se `ricostruito` cambia, l'app riscarica i giorni e butta i vettori che ha.
 54. **`dati/ore/AAAA-MM-GGTHH.json`**: `{notizie:[...], storie:[...]}` nuove o cambiate in quell'ora. Immutabile dopo l'ora chiusa.
-55. **`dati/giorni/AAAA-MM-GG.json`**: lo stesso per un giorno intero, per chi torna dopo più di 2 giorni.
+55. **`dati/giorni/AAAA-MM-GG.json`**: lo stesso per un giorno intero, per il primo avvio e per chi torna dopo più di 2 giorni. Ogni storia sta solo nel giorno più recente in cui è cambiata.
 56. **Notizia**: `{id, f, l, u, t, e, it:{t, e}, d}` con fonte, lingua, indirizzo, titolo, estratto, traduzione, data.
-57. **Storia**: `{id, t, tl, n:[id notizie], nf, p, u, v, s:[{id, c, m}], cf, dove}` con punteggio del filone e paese.
-58. **`dati/albero.json`**: `{nodi:[{id, tipo, nome, gen, nato, alias:[], parole:[], ns, ultima, stato, fuso_da, prime, firma, serie, tappe, legami, peso}]}` (forma dei campi nuovi nella sezione B di `docs/nodo-0.3-blocchi.md`); `stato` vale solo attivo o archiviato. `indice.json` ha `v: 2`. I sotto-filoni senza storie da `conserva.ferme_giorni` (14) stanno in **`dati/albero-vecchie.json`**, `{nodi:[...]}` con la stessa forma: l'app lo riscarica solo quando cambia e li mostra come gli altri.
+57. **Storia**: `{id, t, tl, n:[id notizie], nf, p, u, s:[{id, c, m}], cf, dove}` con punteggio del filone e paese.
+57 bis. **`dati/vettori/AAAA-MM-GG.json`**: `{id storia: vettore}` per giorno della prima notizia. L'app li scarica solo quando ci sono correzioni da cui imparare: gli ultimi giorni e quelli delle storie corrette.
+58. **`dati/albero.json`**: `{nodi:[{id, tipo, nome, gen, nato, alias:[], parole:[], ns, ultima, stato, fuso_da, firma, serie, tappe, legami, peso}]}` (forma dei campi nuovi nella sezione B di `docs/nodo-0.3-blocchi.md`); `stato` vale solo attivo o archiviato. `indice.json` ha `v: 2`. I sotto-filoni senza storie da `conserva.ferme_giorni` (14) stanno in **`dati/albero-vecchie.json`**, `{nodi:[...]}` con la stessa forma: l'app lo riscarica solo quando cambia e li mostra come gli altri.
 59. **`dati/fonti.json`**: `{id, nome, lingue, feed:[{url, lingua, sezione}], tipo, valutazione:{ente, giudizio, link}, predefinita}`.
-60. **Peso stimato**: 300-500 storie al giorno, circa 0,80 kB l'una con vettore, quindi circa 0,40 MB al giorno [da verificare nella prova P3].
+60. **Peso**: il 23 dic il primo avvio scarica 6,78 MB per 30 giorni (erano 19,74 di soli riassunti); i vettori, a parte, sono 2,98 MB. Al primo avvio Oggi guarda le ultime 24 ore (`app.oggi.primo_avvio_ore`).
 
 ## G. App
 
@@ -162,7 +163,8 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
     - (b) Finestre [deciso], le stesse della vicenda: Oggi 72 ore, Settimane 30 giorni, Mesi e anni solo le tappe.
     - (c) Righe [deciso]: le vicende più coperte (storie per numero di fonti, fino a `albero.fonti_piene` per storia) finché l'albero sta in `albero.righe` (60). Accanto al nome "5 di 44": un clic le mostra tutte. Preferiti e vicenda aperta ci sono sempre.
     - (d) Un clic su un ramo o su un punto resta fissato: riga colorata, punto cerchiato, al centro la vicenda, a destra la storia. Frecce su e giù fra le righe.
-    - (e) Sul telefono valgono elenco e grafico del punto 75; la pagina di una categoria ha il suo albero che scorre di lato e sotto i sotto-filoni con l'ultimo titolo.
+    - (e) **Riavvolgi** [deciso]: un cursore mostra l'albero com'era alla fine di un giorno passato, fino alla prima tappa conosciuta; il triangolo lo fa avanzare da solo fino a oggi (`app.albero.passo_ms`). Le finestre finiscono in quel giorno. Vale solo per l'albero, anche nel grafico del telefono: Oggi e la vicenda aperta restano a oggi.
+    - (f) Sul telefono valgono elenco e grafico del punto 75; la pagina di una categoria ha il suo albero che scorre di lato e sotto i sotto-filoni con l'ultimo titolo.
 79. **Sotto-filone**: nome, numeri veri (storie, fonti, prima e ultima storia), "Dall'ultima visita N tappe nuove", Com'è iniziata, Da dove viene, Cosa ne è nato, Collegate (mai "causa"), le tre finestre di tempo del punto 78 (in Mesi e anni le tappe), storie raggruppate per giorno con ora, fonti, traduzione e stella, sul telefono la sua linea del tempo, la nota a richiesta, "Unito in automatico da" con Separa, sul computer le frecce per il nodo precedente e successivo dell'albero, parole della vicenda (finestra con etichette, Aggiungi, suggerimenti, al massimo 8).
     - **Elenco completo** [deciso]: Storie o Notizie, dalla più recente, a gruppi di 10, 30 o 50 (predefinito 10, la scelta resta salvata); raggruppate per mese con l'anno; in fondo "10 di 16" e "Mostra le altre N". Sul computer si apre al centro, al posto della linea del tempo.
 80. **Storia**: data completa, titolo, filoni a cui appartiene e Sposta, estratto con la fonte, notizie con lingua, ora, link e traduzione segnalata, Togli da qui, stella.
@@ -271,7 +273,7 @@ Altre icone: filone ramo, storia strati, notizia giornale, fonte segnale RSS, da
 
 ## N. Diritti e privacy
 
-108. **Estratti e link**: l'art. 43-bis LdA esclude collegamenti, singole parole, estratti molto brevi e usi privati non commerciali di singoli utenti. Prima della versione pubblica: estratto ridotto a 1-2 righe, nessuna immagine, verifica con un professionista.
+108. **Estratti e link**: l'art. 43-bis LdA esclude collegamenti, singole parole, estratti molto brevi e usi privati non commerciali di singoli utenti. Prima della versione pubblica: estratto ridotto a 1-2 righe, nessuna immagine.
 109. **Privacy**: scelte, note e stelle non lasciano mai il dispositivo. Il raccoglitore non sa chi usa l'app.
 
 ## O. Prove tecniche (fase successiva) [deciso]
@@ -291,7 +293,7 @@ Altre icone: filone ramo, storia strati, notizia giornale, fonte segnale RSS, da
 119. **Riserva**: se la prima chat non basta, si consegna prima un pacchetto con raccoglitore e workflow, poi l'app.
 120. **Ordine interno della 0.1**: verifica versioni e rete, raccoglitore, workflow, guscio dell'app, schermate telefono, computer, verifica finale.
 121. **Fonte di verità**: questa specifica; l'handoff dice solo cosa fare in quella chat e in che ordine.
-122. **Pubblicazione 1.0** su scia.nautargo.com quando valgono i criteri del punto 123.
+122. **Pubblicazione 1.0** su nodo.nautargo.com quando valgono i criteri del punto 123.
 123. **Fatto quando (1.0)**:
     - (a) la storia d'uso del punto 4 riesce per 5 mattine di fila;
     - (b) 7 giorni di giri senza buchi oltre i ritardi di GitHub;
@@ -302,7 +304,7 @@ Altre icone: filone ramo, storia strati, notizia giornale, fonte segnale RSS, da
 
 ## Q. Test
 
-124. **Raccoglitore**: test con dati finti per normalizzazione, scarti, storie, assegnazione, vivaio, figli, fusioni, nomi e chiusura.
+124. **Raccoglitore**: test con dati finti per normalizzazione, scarti, storie, assegnazione, vivaio, fusioni, nomi e chiusura.
 125. **App**: test del motore (fermo, stati dei genitori, correzioni), test delle schermate in jsdom, verifica in Chromium a 360, 390, 800, 1024 e 1440 px e con il telefono girato, nei tre aspetti. Nessuna regressione fra una versione e l'altra.
 
 ## R. Contenuto di CLAUDE.md
@@ -324,11 +326,11 @@ Il prompt della prima versione è nella sezione 10 di `scia-handoff-avvio.md`.
 
 ## T. Cosa fa Simo
 
-127. **Repository**: crea su GitHub il repository pubblico `scia` con README e collegalo allo strumento che esegue.
+127. **Repository**: crea su GitHub il repository pubblico `nodo` con README e collegalo allo strumento che esegue.
 128. **Documenti**: carica questo file in `docs/scia-istruzioni.md`.
 129. **Pages**: Settings > Pages > Source: GitHub Actions.
-130. **Dominio**: su Aruba aggiungi un record CNAME `scia` che punta a `imo09.github.io`; su GitHub, Settings > Pages > Custom domain: `scia.nautargo.com`, poi spunta Enforce HTTPS [da verificare i nomi delle voci].
-131. **Primo giro**: Actions > giro > Run workflow; controlla `scia.nautargo.com/dati/giro.json`.
+130. **Dominio**: su Aruba aggiungi un record CNAME `nodo` che punta a `imo09.github.io`; su GitHub, Settings > Pages > Custom domain: `nodo.nautargo.com`, poi spunta Enforce HTTPS [da verificare i nomi delle voci].
+131. **Primo giro**: Actions > giro > Run workflow; controlla `nodo.nautargo.com/dati/giro.json`.
 132. **Prova P2**: compila il foglio di controllo che riceverai (giusto, sbagliato, dubbio).
 
 ## U. Rischi
@@ -339,7 +341,7 @@ Il prompt della prima versione è nella sezione 10 di `scia-handoff-avvio.md`.
 136. **Feed che cambiano o spariscono**: rimedio stato delle fonti visibile, P1 ripetibile.
 137. **Limiti e ritardi di GitHub**: rimedio orari fuori dai minuti di punta, giro di mantenimento, nessuna promessa di tempo reale.
 138. **Peso dei modelli e durata del giro**: rimedio cache e modelli quantizzati se serve.
-139. **Diritti**: rimedio estratti brevi, nessuna immagine, verifica prima del pubblico.
+139. **Diritti**: estratti brevi, nessuna immagine, link alla fonte. Nessuna verifica in programma [deciso].
 140. **iPhone che svuota l'archivio**: rimedio promemoria di backup.
 
 ## V. Punti aperti

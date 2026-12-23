@@ -38,11 +38,11 @@ const Motore = (() => {
   }
 
   // ---------- vettori ----------
-  function vettore(s) {
-    if (s._v || !s.v) return s._v;
-    let b;
-    if (typeof atob === 'function') b = Uint8Array.from(atob(s.v), c => c.charCodeAt(0));
-    else b = Uint8Array.from(Buffer.from(s.v, 'base64'));
+  /** Vettore di una storia, dai file a parte (D.vettori, scaricati solo se ci sono correzioni); senza, la storia non insegna e non impara. */
+  function vettore(D, s) {
+    const testo = (D.vettori || {})[s.id];
+    if (s._v || !testo) return s._v;
+    const b = Uint8Array.from(atob(testo), c => c.charCodeAt(0));
     const v = new Float32Array(b.length);
     let n = 0;
     for (let i = 0; i < b.length; i++) { const x = b[i] > 127 ? b[i] - 256 : b[i]; v[i] = x; n += x * x; }
@@ -109,15 +109,15 @@ const Motore = (() => {
       const metti = id => { if (!lista.some(a => a.id === id)) lista.push({ id, c: 1, m: 'sicura', locale: true }); };
       if (mossa) { togli(I.vero(mossa.da)); metti(I.vero(mossa.a)); }
       lista = lista.filter(a => !tolte.has(`${s.id}|${a.id}`));
-      if (!mossa && (spostate.length || tolteSt.length) && s.v) {
-        const v = vettore(s);
+      if (!mossa && (spostate.length || tolteSt.length)) {
+        const v = vettore(D, s);
         for (const x of spostate) {
-          if (x.s.id !== s.id && coseno(v, vettore(x.s)) >= soglia && lista.some(a => a.id === I.vero(x.da))) {
+          if (x.s.id !== s.id && coseno(v, vettore(D, x.s)) >= soglia && lista.some(a => a.id === I.vero(x.da))) {
             togli(I.vero(x.da)); metti(I.vero(x.a));
           }
         }
         for (const x of tolteSt) {
-          if (x.s.id !== s.id && coseno(v, vettore(x.s)) >= soglia) togli(I.vero(x.nid));
+          if (x.s.id !== s.id && coseno(v, vettore(D, x.s)) >= soglia) togli(I.vero(x.nid));
         }
       }
       for (const a of lista) {
@@ -244,7 +244,7 @@ const Motore = (() => {
     for (const id of I.genDi.keys()) {
       const n = I.D.nodi.get(id);
       if (n.tipo !== 'sotto' || n.serie || I.D.scelte.nascosti.includes(id) || !seguito(I, id)) continue;
-      const da = t(I.D.scelte.visti[id]) || (rif ? t(rif) : adesso - 2 * G);  // Oggi guarda le aperture, non il primo avvio
+      const da = t(I.D.scelte.visti[id]) || (rif ? t(rif) : adesso - I.D.par.oggi.primo_avvio_ore * 3600000);  // Oggi guarda le aperture, non il primo avvio
       const ss = storieDi(I, id, false), nuove = ss.filter(s => t(s.u) > da);
       if (!nuove.length) continue;
       const inizio = Math.min(...nuove.map(s => t(s.p))), tutte = [...tappe(I, id), ...ss.map(s => punto(I, s))].sort((a, b) => t(a.d) - t(b.d));
@@ -276,17 +276,18 @@ const Motore = (() => {
     if (x.s) return titolo(I, x.s);
     return !x.it || I.D.imp.lingueOriginali.includes(x.tl) || I.D.imp.altreLingue !== 'traduci' ? { t: x.t, l: x.tl } : { t: x.it, l: 'it', tradotto: x.tl, originale: x.t };
   }
-  const inizioFinestra = (I, f) => (f === 'mesi' ? 0 : t(I.D.adesso) - I.D.par.finestre[f] * G);
-  /** Punti della vicenda nella finestra: solo le tappe in Mesi e anni, tutte le storie nelle altre. */
-  const punti = (I, id, f) => ricorda(I, f + '|' + I.vero(id), () => {
-    const tt = tappe(I, id), da = inizioFinestra(I, f);
+  const inizioFinestra = (I, f, al) => (f === 'mesi' ? 0 : (al || t(I.D.adesso)) - I.D.par.finestre[f] * G);
+  /** Punti della vicenda nella finestra: solo le tappe in Mesi e anni, tutte le storie nelle altre. al: fine della finestra
+      quando l'albero è riavvolto (0 = adesso). */
+  const punti = (I, id, f, al = 0) => ricorda(I, [f, al, I.vero(id)].join('|'), () => {
+    const entro = x => !al || t(x.d) <= al, tt = tappe(I, id).filter(entro), da = inizioFinestra(I, f, al);
     if (f === 'mesi') return tt;
-    const ss = storieDi(I, id, false).map(s => punto(I, s)), ids = new Set(ss.map(x => x.id));
+    const ss = storieDi(I, id, false).map(s => punto(I, s)).filter(entro), ids = new Set(ss.map(x => x.id));
     return [...ss, ...tt.filter(x => !ids.has(x.id))].filter(x => t(x.s ? x.s.u : x.d) >= da).sort((a, b) => t(a.d) - t(b.d));
   });
   /** Quanto è coperta una vicenda nella finestra: le sue storie per numero di fonti. */
-  const copertura = (I, id, f) => ricorda(I, 'cop|' + f + '|' + I.vero(id), () => {
-    const pp = f === 'mesi' ? [...new Map([...tappe(I, id), ...storieDi(I, id, false).map(s => punto(I, s))].map(x => [x.id, x])).values()] : punti(I, id, f);
+  const copertura = (I, id, f, al = 0) => ricorda(I, ['cop', f, al, I.vero(id)].join('|'), () => {
+    const pp = f === 'mesi' ? [...new Map([...tappe(I, id), ...storieDi(I, id, false).map(s => punto(I, s))].map(x => [x.id, x])).values()].filter(x => !al || t(x.d) <= al) : punti(I, id, f, al);
     return pp.reduce((a, x) => a + Math.min(x.nf, I.D.par.albero.fonti_piene), 0);
   });
   /** A che giorno è la vicenda (1 = il primo). */
@@ -299,8 +300,8 @@ const Motore = (() => {
     .filter(l => l.tipo === tipo && l.id !== I.vero(id) && I.genDi.has(l.id) && !I.D.scelte.nascosti.includes(l.id)).sort((a, b) => t(b.d) - t(a.d));
 
   /** Righe dell'albero: le vicende vive nella finestra che passano il filtro, le più coperte fino a par.albero.righe, con i loro
-      genitori. aperti: filoni o categorie mostrati per intero; chiusi: senza figli; scelto: sempre presente; cat: una sola categoria. */
-  function righe(I, { filtro = 'seguiti', finestra = 'settimane', aperti = new Set(), chiusi = new Set(), scelto = null, cat = null } = {}) {
+      genitori. aperti: filoni o categorie mostrati per intero; chiusi: senza figli; scelto: sempre presente; cat: una sola categoria; al: l'albero com'era in quel momento. */
+  function righe(I, { filtro = 'seguiti', finestra = 'settimane', aperti = new Set(), chiusi = new Set(), scelto = null, cat = null, al = 0 } = {}) {
     const sc = I.D.scelte, stelle = new Set(sc.stelle), nascosti = new Set(sc.nascosti), pref = filtro === 'preferiti', dentro = new Set(), vive = [];
     const conStella = new Set(sc.stelle.flatMap(x => (I.di.get(x) || []).map(a => a.id)));
     const entra = v => [v.id, ...v.su].forEach(x => dentro.add(x));
@@ -310,8 +311,8 @@ const Motore = (() => {
       const amata = stelle.has(id) || su.some(x => stelle.has(x)) || conStella.has(id);
       if (tipo !== 'sotto') { if (on || (pref && stelle.has(id))) entra({ id, su }); continue; }
       if (!on && !(filtro === 'tutti' || (pref ? amata : seguito(I, id)))) continue;
-      if (!on && !pref && !punti(I, id, finestra).length) continue;
-      vive.push({ id, su, amata, on, c: copertura(I, id, finestra), u: ultima(I, id) || '' });
+      if (!on && (!pref || al) && !punti(I, id, finestra, al).length) continue;
+      vive.push({ id, su, amata, on, c: copertura(I, id, finestra, al), u: ultima(I, id) || '' });
     }
     vive.sort((a, b) => b.on - a.on || b.amata - a.amata || b.c - a.c || b.u.localeCompare(a.u));
     for (const v of vive) if (v.on || v.amata || dentro.size + [v.id, ...v.su].filter(x => !dentro.has(x)).length <= I.D.par.albero.righe) entra(v);
@@ -319,11 +320,11 @@ const Motore = (() => {
       if (aperti.has(v.su[1])) entra(v);
       if (aperti.has(v.su[0])) v.su.slice(0, 2).forEach(x => dentro.add(x));
     }
-    const out = [], da = inizioFinestra(I, finestra), inizio = id => Math.max(da, t((punti(I, id, finestra)[0] || {}).d));
+    const out = [], da = inizioFinestra(I, finestra, al), inizio = id => Math.max(da, t((punti(I, id, finestra, al)[0] || {}).d));
     const conta = (id, l) => { const x = [...new Set(vive.filter(v => v.su.includes(id)).map(v => (l ? v.id : v.su[1])))]; return { n: x.filter(k => dentro.has(k)).length, tot: x.length }; };
     // la vicenda cominciata per ultima sta più vicina al suo filone: così i rami non si incrociano
     const rami = (id, liv) => figli(I, id).filter(n => n.tipo === 'sotto' && dentro.has(n.id)).sort((a, b) => inizio(b.id) - inizio(a.id)).forEach(n => {
-      out.push({ tipo: 'ev', id: n.id, gen: id, liv, serie: !!n.serie, punti: punti(I, n.id, finestra) });
+      out.push({ tipo: 'ev', id: n.id, gen: id, liv, serie: !!n.serie, punti: punti(I, n.id, finestra, al) });
       rami(n.id, liv + 1);
     });
     for (const c of figli(I, null)) {
@@ -337,6 +338,9 @@ const Motore = (() => {
     }
     return out;
   }
+  /** Giorni di cui si può riavvolgere l'albero: fino alla prima tappa conosciuta. */
+  const giorniIndietro = I => ricorda(I, 'indietro', () => Math.floor((t(I.D.adesso) - Math.min(t(I.D.adesso), ...[...I.genDi.keys()].filter(id => I.D.nodi.get(id).tipo === 'sotto').map(id => t((tappe(I, id)[0] || {}).d) || Infinity))) / G));
+
   /** Titoli sopra la linea: dal più recente all'indietro, solo dove c'è posto. x in centesimi della larghezza.
       Restituisce [{i, da, a, dx}]: indice, inizio e fine dello spazio, dx se il titolo sta a sinistra del suo punto (mai oltre l'inizio del ramo). */
   function posti(xs, par) {
@@ -416,7 +420,7 @@ const Motore = (() => {
     return adesso - t(s.u) < I.D.par.giorni_storie_non_seguite * G;
   }
   function copia(I, adesso = I.D.adesso) {
-    const storie = [...I.D.storie.values()].filter(s => daTenere(I, s, adesso)).map(({ _v, ...s }) => s);
+    const storie = [...I.D.storie.values()].filter(s => daTenere(I, s, adesso)).map(({ _v, v, ...s }) => s);
     const ids = new Set(storie.flatMap(s => s.n || []));
     return { app: 'scia', v: 2, creato: new Date(adesso).toISOString(), scelte: I.D.scelte, impostazioni: I.D.imp,
              storie, notizie: [...I.D.notizie.values()].filter(n => ids.has(n.id)) };
@@ -465,7 +469,7 @@ const Motore = (() => {
   return {
     scelteVuote, impostazioniVuote, migra, migraScelte, indice, nodo, nome, figli, discendenti, antenati, categoria, haFigliSotto,
     storieDi, assegnazione, doveSta, ultima, visto, nuovo, nonViste, segnaLetti, puoCadere, seguito, statoSegui, segui, stella, cambiaStella,
-    oggi, frase, daQuando, tappe, titoloTappa, punti, copertura, giorno, legami, righe, posti, titolo, notizieVisibili, fontiVisibili, fonteNome, conteggi, cerca, markdown,
+    oggi, frase, daQuando, tappe, titoloTappa, punti, copertura, giorno, legami, righe, giorniIndietro, posti, titolo, notizieVisibili, fontiVisibili, fonteNome, conteggi, cerca, markdown,
     daTenere, copia, unisciCopia, intervallo, tacche, vettore, coseno, storiaVisibile
   };
 })();

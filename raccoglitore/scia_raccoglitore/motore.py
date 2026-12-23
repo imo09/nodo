@@ -1,5 +1,5 @@
 """Passi 6-8 e manutenzione dell'albero: storie, luoghi, categoria e filone, sotto-filoni,
-vivaio, figli, fusioni, nomi. Nessuna rete, nessun dato dell'utente."""
+vivaio, fusioni, nomi. Nessuna rete, nessun dato dell'utente."""
 import math, re
 from collections import Counter
 from datetime import timedelta
@@ -570,59 +570,22 @@ class Motore:
                 self._entra(st, n0, True, st["s"][0]["m"])
                 self.cambiate.add(st["id"])
 
-    def _nasce(self, gruppo, gen=None, figli=False):
-        gen = gen or gruppo[0]["_fil"]
-        nid = "n" + sha1(gruppo[0]["id"] + (gen if figli else ""), 10)
+    def _nasce(self, gruppo, gen):
+        nid = "n" + sha1(gruppo[0]["id"], 10)
         nodo = self._nodo(nid, "sotto", "", gen)
         nodo["nato"] = iso(self.ora)
         self.s["nodi"][nid] = nodo
         vs = [da_b64(x["v"]) for x in gruppo]
         for k, st in enumerate(gruppo):
-            if not figli:
-                st.pop("_viv", None)
-                st["s"] = []
+            st.pop("_viv", None)
             altri = [v for i, v in enumerate(vs) if i != k]  # fiducia senza la storia stessa (punto 33)
             p = round(float(np.dot(norm(np.mean(altri, axis=0)), vs[k])), 3) if altri else 1.0
-            st["s"] = [x for x in st["s"] if x["id"] != nid] + [{"id": nid, "c": p, "m": "sicura"}]
+            st["s"] = [{"id": nid, "c": p, "m": "sicura"}]
             self._entra(st, nodo, True, "sicura")
             self.cambiate.add(st["id"])
         self._nomina(nodo)
-        self.reg["sotto"]["figli" if figli else "nati"].append({"id": nid, "nome": nodo["nome"], "gen": gen, "storie": len(gruppo)})
+        self.reg["sotto"]["nati"].append({"id": nid, "nome": nodo["nome"], "gen": gen, "storie": len(gruppo)})
         return nodo
-
-    # --- figli (domenica) ---------------------------------------------------------------------
-    def figli(self, forza=False):
-        pf = self.par["figli"]
-        oggi = giorno(self.ora)
-        if not forza and (not pf["attivi"] or self.ora.weekday() != pf["giorno_settimana"] or self.s.get("figli_ultimo") == oggi):
-            return
-        self.s["figli_ultimo"] = oggi
-        con_figli = {n["gen"] for n in self.s["nodi"].values() if n["tipo"] == "sotto"}
-        for nodo in list(self.sotto_attivi()):
-            vs = nodo.get("_vs", [])
-            if nodo["id"] in con_figli or len(vs) < pf["min_storie"]:
-                continue
-            gruppi = gruppi_medi(np.stack([da_b64(x[1]) for x in vs]), pf["soglia"])
-            grandi = [g for g in gruppi if len(g) >= pf["min_gruppo"]]
-            if len(grandi) < pf["min_gruppi"]:
-                continue
-            for g in grandi:
-                membri = [vs[i][0] for i in g]
-                storie = [self.s["storie"][i] for i in membri if i in self.s["storie"]]
-                if storie:
-                    figlio = self._nasce(storie, gen=nodo["id"], figli=True)
-                else:
-                    figlio = self._nodo("n" + sha1(membri[0] + nodo["id"], 10), "sotto", "", nodo["id"])
-                    self.s["nodi"][figlio["id"]] = figlio
-                # storie uscite dallo stato del raccoglitore: l'app le ritrova con 'prime'
-                figlio["prime"] = membri
-                figlio["_vs"] = [vs[i] for i in g]
-                figlio["ns"] = len(membri)
-                date = [vs[i][3] for i in g if len(vs[i]) > 3]
-                if date:
-                    figlio["ultima"] = max(date)
-                self._ricalcola_centro(figlio)
-                self._nomina(figlio)
 
     # --- fusioni -----------------------------------------------------------------------------
     def fusioni(self):
@@ -666,9 +629,6 @@ class Motore:
                                 key=lambda x: self.s["storie"].get(x[0], {}).get("p", ""))[-self.par["conserva"]["vettori_per_sotto"]:]
         vecchio["ns"] += giovane["ns"]
         vecchio["ultima"] = max(filter(None, [vecchio["ultima"], giovane["ultima"]]), default=None)
-        vecchio["prime"] = sorted(set(vecchio.get("prime", []) + giovane.get("prime", []))) or vecchio.get("prime")
-        if not vecchio["prime"]:
-            vecchio.pop("prime")
         nm = Counter(vecchio.get("_nm", {}))
         nm.update(giovane.get("_nm", {}))
         vecchio["_nm"] = dict(nm.most_common(30))
@@ -715,11 +675,9 @@ class Motore:
                 propri = [w for w in ws if senza_accenti(w.lower()) not in self.comuni]  # "Caso De Gennaro": De Gennaro
                 if propri:
                     forme.setdefault(senza_accenti(ws[-1].lower()), Counter())[" ".join(propri if len(propri) < 4 else propri[-1:])] += 1
-        gen = self.s["nodi"].get(nodo.get("gen") or "", {})
-        padre = set(parole(gen.get("nome", ""))) if gen.get("tipo") == "sotto" else set()
         minimo = max(min(n, 2), pn["quota_tema"] * n)
         ordine = [nome for nome, _ in self.temi]
-        temi = sorted((t for t, k in temi.items() if k >= minimo and t not in padre), key=lambda t: (-temi[t], ordine.index(t)))
+        temi = sorted((t for t, k in temi.items() if k >= minimo), key=lambda t: (-temi[t], ordine.index(t)))
         luogo = max((c for c, k in luoghi.items() if k >= minimo), key=lambda c: (luoghi[c], c != "it"), default=None)
         firma = [max(forme[w], key=lambda f: (forme[w][f], len(f))) if w in forme else w.capitalize() for w in nodo.get("_fk", [])]
         giorni = {x[3][:10] for x in vs if len(x) > 3}
@@ -731,9 +689,7 @@ class Motore:
             return
         tema = next((t for t in temi if senza_accenti(t.lower()) not in nodo.get("_fk", [])), None)
         prove = [serie]
-        if padre:  # un figlio prende solo ciò che lo distingue dal genitore
-            prove.append(tema)
-        elif tema and firma:
+        if tema and firma:
             prove.append(f"{tema} {firma[0]}")
         elif tema and luogo:
             prove.append(f"{tema} {self.luoghi.preposizione(luogo)}")
@@ -861,7 +817,7 @@ class Motore:
         tolti = [n for n in nodi.values() if n["tipo"] == "sotto" and (n["ultima"] or "") >= inizio]  # chi tace da prima resta com'è
         for n in tolti:
             del nodi[n["id"]]
-        self.s["freq"], self.s["figli_ultimo"], self._cache = {}, None, {}
+        self.s["freq"], self._cache = {}, {}
         ordine = sorted(storie.values(), key=lambda x: x["p"])
         for st in ordine:
             for k in ("_viv", "_sc", "_contata"):
@@ -878,7 +834,6 @@ class Motore:
             self.assegna_sotto()
             self.vivaio()
             self.fusioni()
-            self.figli()
             self.nomi()
             t = self.ora
         self.ora, self.cambiate = fine, set(storie)
@@ -947,7 +902,7 @@ class Motore:
                               "nomi_ripetuti": sum(k > 1 for k in nomi.values()),
                               "categoria_diversa": round(sum(self.categoria(x) != st.get("_cat") for st, x in poste) / max(1, len(poste)), 4)}
 
-    def esegui(self, nuove, vett, figli_forza=False):
+    def esegui(self, nuove, vett):
         self.raggruppa(nuove, vett)
         self.categoria_e_filone()
         self.filoni_paese()
@@ -955,7 +910,6 @@ class Motore:
         self.assegna_sotto()
         self.vivaio()
         self.fusioni()
-        self.figli(figli_forza)
         self.nomi()
         self.racconta()
         self.archivia()

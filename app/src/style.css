@@ -502,6 +502,10 @@ body[data-rotta="impostazioni"] .barra,body[data-rotta="fonti"] .barra,body[data
 /* 0.2: albero degli eventi */
 #albero{display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
 .al-testa{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--ll);flex:none}
+.al-tempo{display:flex;align-items:center;gap:10px;padding:4px 14px;border-bottom:1px solid var(--ll);flex:none}
+.al-tempo input{flex:1;min-width:0;height:32px;accent-color:var(--v)}
+.al-tempo output{min-width:92px;text-align:right;font-size:13px}
+.al-disegno{display:contents}
 .al-testa h2{font:700 16px var(--ui)}
 .al-testa .btn-i{width:32px;height:32px;margin-left:-4px}
 .al-testa .segmenti{padding:3px;flex:none}
