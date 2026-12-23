@@ -52,7 +52,7 @@ class Codificatore:
 
 
 class QuattroOpus(TraduttoreVero):
-    """I modelli usati fino al 23 dic 2026, uno per lingua: nelle prove del blocco 6 sono "attuale"."""
+    """I modelli usati fino al 23 dic 2026, uno per lingua."""
     prima = ""
 
     def _nome(self, lingua):
@@ -78,7 +78,7 @@ class HyMt:
         return out
 
 
-TRADUTTORI = {"attuale": QuattroOpus, "opus-grande": TraduttoreVero, "hy-mt3": HyMt}
+TRADUTTORI = {"attuale": TraduttoreVero, "quattro-opus": QuattroOpus, "hy-mt3": HyMt}
 
 
 def testo(n):

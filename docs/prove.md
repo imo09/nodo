@@ -43,7 +43,7 @@ Da misurare: durata del giro (`giro.json`, `durata_s`; obiettivo sotto 4 minuti)
 
 ## Blocco 6 della 0.3, modelli alternativi (23 dic 2026)
 
-Dati veri dal 24 nov al 22 dic 2026: 7.650 notizie, 5.332 storie. Nessuna modifica al motore. "Attuale" è il modello in uso durante le prove. Script: `raccoglitore/strumenti/prova_modelli.py`; etichette e voti, tutti ricontrollabili: `raccoglitore/strumenti/prova-modelli/`.
+Dati veri dal 24 nov al 22 dic 2026: 7.650 notizie, 5.332 storie. Nessuna modifica al motore. "Attuale" è il modello in uso durante le prove; per la traduzione, nello script e nei voti, `attuale` è il modello nuovo e `quattro-opus` sono quelli di prima. Script: `raccoglitore/strumenti/prova_modelli.py`; etichette e voti, tutti ricontrollabili: `raccoglitore/strumenti/prova-modelli/`.
 
 ### Esito
 
