@@ -106,7 +106,7 @@ def salva_righe(p, righe):
 # --- somiglianza ---------------------------------------------------------------
 def coppie(x):
     """200 coppie: per ogni modello i vicini di notizie estratte a caso (entro 36 ore e nei 30 giorni), più coppie
-    con un nome raro in comune e coppie a caso. L'origine resta in un file a parte: chi etichetta non la vede."""
+    con un nome raro in comune e coppie a caso. L'origine è nel campo "da", da non guardare mentre si etichetta."""
     tutte = notizie(x.dati)
     ids = sorted(tutte)
     rnd, scelte = random.Random(SEME), {}
@@ -153,10 +153,14 @@ def coppie(x):
 
 
 def motore_nomi(tutte):
-    """Il motore senza stato, solo per i nomi e per il punteggio combinato; frequenze riportate a giorni_rari."""
+    """Il motore senza stato, solo per i nomi e per il punteggio combinato; frequenze riportate a giorni_rari.
+    Quanto un nome lega le storie (_legano) dipende dai vettori: qui è 1 per tutti, uguale per ogni modello."""
     m = Motore.__new__(Motore)
     m.par, m.luoghi = configurazione("parametri.json"), Luoghi(configurazione("luoghi.json"))
     m.comuni = {senza_accenti(w.lower()) for w in m.par["nomi"]["comuni"]}
+    m._ovunque, m._legano = Counter(), {}
+    m._minuscole = {w for n in tutte.values() for w in (n.get("it") or n)["t"].split() if w.islower()}
+    m._ovunque = Counter(w for n in tutte.values() for w in m._nomi_notizia(n))
     conta = Counter(w for n in tutte.values() for w in m._nomi_notizia(n))
     m._freq_tot = {w: k * m.par["nomi"]["giorni_rari"] / 30 for w, k in conta.items()}
     return m
@@ -210,7 +214,7 @@ def vettori(x):
         spread = float(sim.std(axis=1).mean())
         spread0 = spread0 or spread
         k = spread / spread0  # i pesi fissi (nomi, elenchi, sezione) valgono per la scala del modello attuale
-        comb = np.array([mot.combina(c / k, *n) for c, n in zip(cos, nomi)])
+        storia, comb = (np.array([mot.combina(c / k, *n, b) for c, n in zip(cos, nomi)]) for b in (par["storie"]["bonus_nomi"], None))
         pa = {**par["assegna"], "peso_sezione": par["assegna"]["peso_sezione"] * k, "bonus_elenchi": par["assegna"]["bonus_elenchi"] * k}
         cat, fil = [], []
         for n, v in zip(buone, vf):
@@ -219,7 +223,7 @@ def vettori(x):
             fil.append(any(f == g or "." not in g and c == g for g in n["giusto"]))
         giusti[nome] = {"categoria": np.array(cat), "filone": np.array(fil)}
         out[nome] = {"dimensioni": int(va.shape[1]), "scala": k,
-                     "stesso_fatto": misura(cos[entro], (et == "fatto")[entro]), "stesso_fatto_nomi": misura(comb[entro], (et == "fatto")[entro]),
+                     "stesso_fatto": misura(cos[entro], (et == "fatto")[entro]), "stesso_fatto_nomi": misura(storia[entro], (et == "fatto")[entro]),
                      "vicenda": misura(cos, et != "altro"), "vicenda_nomi": misura(comb, et != "altro"),
                      "vicenda_altra_lingua": misura(cos[lingue], (et != "altro")[lingue]),
                      "categoria": np.mean(cat), "filone": np.mean(fil)}

@@ -36,9 +36,72 @@ Parametri tarati (`raccoglitore/parametri.json`):
 
 Da misurare: durata del giro (`giro.json`, `durata_s`; obiettivo sotto 4 minuti), ritardi del calendario (orari dei giri in Actions), peso dei file al giorno (`dati/giorni/`), comportamento di Pages con pubblicazioni ogni 15 minuti, minuti di Actions consumati.
 
-## P4, Traduzione
-- **Funziona**: 
-- **Non funziona**: 
-- **Decisione**: 
+## P4, Traduzione (23 dic 2026, 100 titoli per lingua)
+- **Funziona**: francese (media 2,47 su 3) e spagnolo (2,34) con i modelli attuali.
+- **Non funziona**: l'inglese (1,99) e il tedesco (2,20): il senso è sbagliato in 33 titoli inglesi e 25 tedeschi su 100, 84 su 400 in tutto (21,00%).
+- **Decisione** [proposto]: passare a un solo modello OPUS più grande, che dimezza gli errori; misure nella sezione qui sotto.
 
-Foglio: `foglio-P4-traduzione.csv` (fino a 100 titoli per EN, FR, ES, DE), voto da 1 a 3. Per il francese il modello è `opus-tatoeba-fr-it` perché `opus-mt-fr-it` non esiste.
+Per il francese il modello attuale è `opus-tatoeba-fr-it`, perché `opus-mt-fr-it` non esiste.
+
+## Blocco 6 della 0.3, modelli alternativi (23 dic 2026)
+
+Dati veri dal 24 nov al 22 dic 2026: 7.650 notizie, 5.332 storie. Nessuna modifica al motore. Script: `raccoglitore/strumenti/prova_modelli.py`; etichette e voti, tutti ricontrollabili: `raccoglitore/strumenti/prova-modelli/`.
+
+### Esito
+
+| | Conviene | Perché | Costo a giro |
+|---|---|---|---|
+| Traduzione | sì, `opus-mt-tc-bible-big-deu_eng_fra_por_spa-itc` [proposto] | titoli con il senso sbagliato dal 21,00% al 10,00% | circa 12 s in più |
+| Somiglianza | probabile, `harrier-oss-v1-270m` accorciato a 384 numeri [proposto] | filone giusto dal 66,48% al 75,42%; vicende un po' meglio; stesso fatto uguale | circa 16 s in più, stesso peso dei file |
+
+Le due sostituzioni sono indipendenti e vanno in blocchi a parte. La traduzione è la più semplice: cambia solo `modelli.py`, con effetto sulle notizie nuove. La somiglianza chiede di ritarare tutte le soglie sul coseno e di ricalcolare i vettori già salvati.
+
+### Somiglianza: qualità
+
+"Area" è la probabilità che una coppia giusta abbia un coseno più alto di una sbagliata: 0,50 è il caso, 1,00 la perfezione.
+
+| Modello | Numeri per vettore | Area, stesso fatto | Area, stessa vicenda | Area, vicenda in lingue diverse | Categoria giusta | Filone giusto |
+|---|---|---|---|---|---|---|
+| attuale (MiniLM-L12) | 384 | 0,94 | 0,87 | 0,91 | 78,21% | 66,48% |
+| multilingual-e5-small | 384 | 0,87 | 0,85 | 0,92 | 78,21% | 68,72% |
+| gte-multilingual-base | 768 | 0,90 | 0,92 | 0,95 | 81,56% | 73,18% |
+| harrier-oss-v1-270m | 640 | 0,94 | 0,92 | 0,95 | 82,68% | 73,74% |
+| harrier accorciato | 384 | 0,93 | 0,91 | 0,95 | 83,24% | 75,42% |
+
+- **Filoni**: rispetto all'attuale harrier accorciato ne indovina 23 in più e ne sbaglia 7 (p 0,01); harrier intero 20 e 7 (p 0,02), gte 19 e 7 (p 0,03), e5-small 17 e 13 (p 0,58, nessuna differenza).
+- **Vicende**: il guadagno di harrier intero è fra 0,01 e 0,09 (intervallo al 95%), quello di harrier accorciato fra -0,01 e 0,08: probabile, non sicuro. Con i nomi in comune, come nel motore del blocco 2, il vantaggio si riduce: 0,89 l'attuale, 0,91 harrier intero, 0,90 accorciato.
+- **Stesso fatto**: nessun modello fa meglio dell'attuale; e5-small fa peggio.
+- **Scala diversa**: i coseni di harrier stanno in un intervallo circa 4 volte più stretto (soglia migliore per le vicende 0,81 invece di 0,63). Le soglie di `parametri.json` non si possono riusare.
+
+### Somiglianza: tempo e peso
+
+Tempo su Actions per un giro medio di dicembre (200 notizie da codificare), in secondi; il caricamento comprende lo scaricamento del modello. Per confronto, il giro del 22 dic dura 44,40 s.
+
+| Modello | Caricamento | Prototipi | Notizie | Modello su disco | Vettore | File dei giorni |
+|---|---|---|---|---|---|---|
+| attuale | 10,09 | 0,55 | 2,90 | 458 MB | 384 byte | 15,37 MB |
+| multilingual-e5-small | 7,98 | 0,73 | 3,08 | 471 MB | 384 byte | uguale |
+| gte-multilingual-base | 10,01 | 2,67 | 14,19 | 599 MB | 768 byte | +6,92 MB (45,02%) |
+| harrier-oss-v1-270m | 7,84 | 5,25 | 16,38 | 545 MB | 640 byte | +4,65 MB (30,25%) |
+| harrier accorciato | come sopra | come sopra | come sopra | 545 MB | 384 byte | uguale |
+
+### Traduzione
+
+Voto da 1 (senso sbagliato) a 3 (buono), dato senza sapere quale modello avesse tradotto. Tempi su Actions per 56 notizie straniere, titolo ed estratto.
+
+| Modello | EN | FR | ES | DE | Media | Senso sbagliato | Caricamento | Lavoro | Su disco |
+|---|---|---|---|---|---|---|---|---|---|
+| attuale (quattro OPUS) | 1,99 | 2,47 | 2,34 | 2,20 | 2,25 | 84 (21,00%) | 18,71 s | 21,33 s | 2.094 MB |
+| OPUS grande (uno solo) | 2,57 | 2,68 | 2,64 | 2,51 | 2,60 | 40 (10,00%) | 11,13 s | 40,63 s | 854 MB |
+| Hy-MT3-1.8B | 2,64 | 2,48 | 2,50 | 2,30 | 2,48 | 44 (11,00%) | 22,51 s | 147,62 s | 3.400 MB |
+
+- **OPUS grande**: meglio dell'attuale in 137 titoli, peggio in 34.
+- **Hy-MT3**: meglio in 145 e peggio in 81; solo in inglese è alla pari con OPUS grande, ma impiega oltre il triplo del tempo. Scartato.
+
+### Limiti
+
+- **Una sola lettura**: etichette e voti vengono da una lettura unica, non ricontrollata da una seconda persona.
+- **Pochi casi positivi**: su 200 coppie 22 sono lo stesso fatto e 38 la stessa vicenda; 129 sono altro e 11 sono bollettini ricorrenti, esclusi dalle misure. Sui filoni le storie valutate sono 179: 21 sono fuori tema.
+- **Coppie scelte dai modelli**: 168 su 200 sono i vicini proposti dai quattro modelli in parti uguali, il resto nomi rari in comune e coppie a caso; le aree servono al confronto, non dicono quanto sbaglia il motore.
+- **Harrier accorciato**: aggiunto dopo aver visto i primi risultati, per non far crescere i file. Il suo vantaggio sull'intero (75,42% contro 73,74%) può essere un caso.
+- **Non provato** [da verificare]: l'effetto sulle vicende intere, cioè grandezza, gruppi misti e tappe. Si vede solo ricostruendo lo stato con le soglie ritarate.
