@@ -14,10 +14,9 @@ const Motore = (() => {
   function impostazioniVuote(fonti, par = {}) {
     const f = {};
     (fonti || []).forEach(x => { f[x.id] = !!x.predefinita; });
-    const l = par.larghezze || { nav: [0, 0, 290], det: [0, 0, 360] };
     return {
       intervallo: 30, aggiornaApertura: true, lingueOriginali: [...(par.lingue_originali || ['it', 'en', 'es'])], altreLingue: 'traduci',
-      tema: 'auto', fonti: f, splash: true, perVolta: 10, scala: 'adatta', larghezze: { nav: l.nav[2], det: l.det[2] }, v02: true
+      tema: 'auto', fonti: f, splash: true, perVolta: 10, scala: 'adatta', disp: 'alto', misure: {}, v02: true
     };
   }
   /** Una volta sola: chi aveva il predefinito della 0.1 (IT, EN, FR, ES) passa al nuovo, FR tradotto (punto 79). */
@@ -28,11 +27,11 @@ const Motore = (() => {
     return sc;
   }
   function migra(imp, par) {
+    imp.tema = { chiaro: 'bosco', scuro: 'notte' }[imp.tema] || imp.tema;  // 0.3: i tre aspetti al posto di chiaro e scuro
     if (imp.v02) return imp;
     const vecchio = ['it', 'en', 'fr', 'es'];
     if ((imp.lingueOriginali || []).slice().sort().join() === vecchio.slice().sort().join()) imp.lingueOriginali = [...par.lingue_originali];
     delete imp.fermo;
-    if (!imp.larghezze) imp.larghezze = { nav: par.larghezze.nav[2], det: par.larghezze.det[2] };
     if (['settimane', 'mesi', 'anni'].includes(imp.scala) === false) imp.scala = 'adatta';
     imp.v02 = true;
     return imp;
@@ -232,8 +231,8 @@ const Motore = (() => {
   const MESI_M = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
   const hhmm = d => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   function frase(n, rif, adesso) {
-    if (!rif) return n ? `${n === 1 ? '1 filone si è mosso' : n + ' filoni si sono mossi'} negli ultimi giorni.` : 'Nessuna novità per ora.';
-    if (n) return `${n === 1 ? '1 filone si è mosso' : n + ' filoni si sono mossi'} ${daQuando(rif, adesso)}.`;
+    if (!rif) return n ? `${n === 1 ? '1 vicenda si è mossa' : n + ' vicende si sono mosse'} negli ultimi giorni.` : 'Nessuna novità per ora.';
+    if (n) return `${n === 1 ? '1 vicenda si è mossa' : n + ' vicende si sono mosse'} ${daQuando(rif, adesso)}.`;
     const r = new Date(rif), a = new Date(adesso);
     if (r.toDateString() === a.toDateString()) return `Nessuna novità dalle ${hhmm(r)}.`;
     return `Nessuna novità dal ${r.getDate()} ${MESI_M[r.getMonth()]} alle ${hhmm(r)}.`;

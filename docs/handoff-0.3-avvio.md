@@ -68,3 +68,16 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 27. **Blocchi** [fatto]: sette blocchi (1, 2, 3 e 6 in parallelo, poi 4, poi 5) con dipendenze, criteri "fatto quando", contratto dei dati e testo da incollare in ogni chat, in `docs/nodo-0.3-blocchi.md`.
 28. **Parole** [deciso]: "vicenda" per il filo, "storia" per il singolo episodio.
 29. **Cosa fa Simo**: sezione E di `docs/nodo-0.3-blocchi.md`.
+
+## 10. Blocco 3 - aspetti e guscio (23 dic 2026)
+
+30. **Aspetti** [fatto]: Bosco, Notte e Gomitolo come variabili in `app/src/style.css`, segno e caratteri compresi (0,44 MB di woff2). Scelta in Impostazioni; "Come il dispositivo" resta come quarta voce ed è la predefinita [deciso]. Chiaro passa a Bosco, Scuro a Notte.
+31. **Colori corretti** [deciso]: in `temi.json` scuriti di poco i colori sotto 4,50:1 (Bosco: Economia e Mondo; Gomitolo: cinque categorie e il bottone) e aggiunti quelli delle quattro categorie mancanti.
+32. **Guscio** [fatto]: testata e tre riquadri con maniglie, chiusura a striscia, tre disposizioni con misure proprie salvate (`app.riquadri` di `parametri.json`); via la colonna di sinistra; Impostazioni, Fonti, Guida e Dati in un pannello sopra i riquadri.
+33. **Albero provvisorio** [deciso]: una categoria alla volta, con i pulsanti per cambiarla. Stella, menu, selezione, Sposta in, Unisci, Segna come letti e trascinamento sono sulle righe. Il blocco 4 lo sostituisce con l'albero di tutte le categorie.
+34. **Seguiti nella testata** [proposto]: resta come pulsante, per non perdere i filtri Tutti e Nuove finché non arrivano quelli dell'albero (blocco 4).
+35. **Vicenda** [fatto]: in interfaccia e Guida; nei dati resta `sotto`.
+36. **Limite noto**: una vicenda non si trascina in un'altra categoria, perché l'albero ne mostra una sola; c'è Sposta in. Si risolve con il blocco 4.
+37. **Prove** [fatto]: 17 dell'app (nuove: aspetti e contrasti, riquadri) e 33 del raccoglitore; Chromium sui dati veri del 22 dic a 390 e 1440 px nei tre aspetti, più 800 e 1024 px, senza contrasti sotto 4,50:1 né tasti a capo.
+38. **Su dispositivi veri** [da verificare]: iPhone e Android, Safari e Firefox non sono stati provati.
+39. **Per il blocco 4**: il riquadro dell'albero è `albero(cat)` in `40-albero.js`; `S.vista` è la schermata sotto il pannello, `S.catAlbero` la categoria mostrata.

@@ -40,6 +40,12 @@ const ICONE = {
   letti: '<path d="M2 12l4 4 9-9"/><path d="M10 15l1 1 9-9"/>',
   unisci: '<path d="M6 4v5a6 6 0 0 0 6 6h6M18 15l-3-3M18 15l-3 3M6 20v-4"/>',
   separa: '<path d="M4 7h6l4 10h6M4 17h6M17 14l3 3-3 3M17 4l3 3-3 3"/>',
+  seleziona: '<path d="M4 5h5v5H4zM4 14h5v5H4zM13 7.5h7M13 16.5h7"/>',
+  riduci: '<path d="M7 4l5 5 5-5M7 20l5-5 5 5"/>',
+  espandi: '<path d="M7 9l5-5 5 5M7 15l5 5 5-5"/>',
+  'disp-alto': '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M2.5 11h19M14 11v8.5"/>',
+  'disp-destra': '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M2.5 11H14M14 4.5v15"/>',
+  'disp-sinistra': '<rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="M11 4.5v15M11 13h10.5"/>',
   cestino: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
   // categorie
   colonnato: '<path d="M3 9l9-5 9 5zM5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
@@ -71,13 +77,13 @@ function quadratino(cat, px = 24) {
 }
 
 /* Segno di nodo (punto 126): tronco, nodo e due rami che non si toccano; il ramo alto arriva a oggi.
-   Tracciati da app/marchio/segno-dati.txt (generati da segno.py). I colori seguono il tema. */
+   Tracciati da app/marchio/segno-dati.txt (generati da segno.py). Colori e spessore seguono l'aspetto. */
 const SEGNO_D = { tronco: 'M6.0 40.0H17.0', alto: 'M37.5 31.5C40.5 28.0 42.0 23.0 45.0 22.0', basso: 'M38.0 47.5C41.0 49.0 43.0 50.0 46.0 50.0' };
 const SEGNO_CENTRO = { cx: 29, cy: 40, r: 5.5, oggi: [54, 17.5, 5.5], fine: [53.5, 50, 3.4] };
 function segno(px = 28, animato = false) {
-  const t = animato ? ' class="traccia" pathLength="1"' : '', c = SEGNO_CENTRO;
+  const t = animato ? ' class="traccia" pathLength="1"' : '', c = SEGNO_CENTRO, st = (col, w) => `style="stroke:var(--${col});stroke-width:calc(${w}px*var(--sw))"`;
   return `<svg class="segno" width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round">` +
-    `<path${t} d="${SEGNO_D.tronco}" stroke="var(--segno-linea)" stroke-width="4"/><path${t} d="${SEGNO_D.basso}" stroke="var(--segno-linea)" stroke-width="3.5"/>` +
-    `<circle${t} cx="${c.cx}" cy="${c.cy}" r="${c.r}" stroke="var(--v)" stroke-width="4"/><path${t} d="${SEGNO_D.alto}" stroke="var(--v)" stroke-width="4.5"/>` +
-    `<circle class="p p1" cx="${c.fine[0]}" cy="${c.fine[1]}" r="${c.fine[2]}" fill="var(--segno-linea)"/><circle class="p p2" cx="${c.oggi[0]}" cy="${c.oggi[1]}" r="${c.oggi[2]}" fill="var(--o)"/></svg>`;
+    `<path${t} d="${SEGNO_D.tronco}" ${st('sa', 4)}/><path${t} d="${SEGNO_D.basso}" ${st('sa', 3.5)}/>` +
+    `<circle${t} cx="${c.cx}" cy="${c.cy}" r="${c.r}" ${st('sb', 4)}/><path${t} d="${SEGNO_D.alto}" ${st('sb', 4.5)}/>` +
+    `<circle class="p p1" cx="${c.fine[0]}" cy="${c.fine[1]}" r="${c.fine[2]}" style="fill:var(--sa)"/><circle class="p p2" cx="${c.oggi[0]}" cy="${c.oggi[1]}" r="${c.oggi[2]}" style="fill:var(--sc)"/></svg>`;
 }

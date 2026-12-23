@@ -13,7 +13,7 @@ const PORTO = 'Porto di Levante';
 const ORA = Date.parse('2026-11-27T13:00:00Z');
 const aspetta = ms => new Promise(r => setTimeout(r, ms));
 
-async function apri(hash = '#/oggi', larghezza = 390) {
+async function apri(hash = '#/oggi', larghezza = 390, scuro = false) {
   const errori = [];
   const vc = new VirtualConsole();
   vc.on('error', e => errori.push(String(e))); vc.on('jsdomError', e => errori.push(String(e)));
@@ -26,7 +26,7 @@ async function apri(hash = '#/oggi', larghezza = 390) {
       class Finto extends Vero { constructor(...a) { super(...(a.length ? a : [ORA])); } static now() { return ORA; } }
       w.Date = Finto;
       w.localStorage.setItem('scia.splash', '0');
-      w.matchMedia = q => ({ matches: /min-width:\s*(\d+)/.test(q) ? larghezza >= Number(q.match(/min-width:\s*(\d+)/)[1]) : false, addEventListener() {}, removeEventListener() {} });
+      w.matchMedia = q => ({ matches: /min-width:\s*(\d+)/.test(q) ? larghezza >= Number(q.match(/min-width:\s*(\d+)/)[1]) : scuro && /dark/.test(q), addEventListener() {}, removeEventListener() {} });
       w.innerWidth = larghezza;
       w.fetch = async url => {
         const p = new URL(url, 'https://scia.nautargo.com/').pathname.replace(/^\/dati\//, '');
@@ -39,7 +39,7 @@ async function apri(hash = '#/oggi', larghezza = 390) {
     }
   });
   const w = dom.window;
-  for (let i = 0; i < 100 && !/filoni? si (sono mossi|è mosso)|Nessuna novità/.test(w.document.body.textContent); i++) await aspetta(30);
+  for (let i = 0; i < 100 && !/vicend[ae] si (sono mosse|è mossa)|Nessuna novità/.test(w.document.body.textContent); i++) await aspetta(30);
   await aspetta(50);
   aperte.push(w);
   return { w, d: w.document, errori, va: async h => { w.location.hash = h; await aspetta(40); } };
@@ -59,8 +59,8 @@ test('Oggi, Seguiti, Esplora, Preferiti sul telefono, senza stati', async () => 
   d.querySelector('[data-az="letti-tutto"]').click(); await aspetta(60);
   await va('#/seguiti');
   assert.match(testo(d), /Politica/);
-  assert.deepEqual([...d.querySelectorAll('.filtro')].map(b => b.textContent.trim()), ['Tutti', 'Nuovi', '']);
-  assert.ok(!d.querySelector('.sg-riga .etichetta.e-o'), 'dopo Tutto letto nessun "nuovo"');
+  assert.deepEqual([...d.querySelectorAll('.filtro')].map(b => b.textContent.trim()), ['Tutti', 'Nuove', '']);
+  assert.ok(!d.querySelector('.sg-riga .etichetta.e-o'), 'dopo Tutto letto nessuna "nuova"');
   await va('#/esplora');
   assert.equal(d.querySelectorAll('.cat-riga').length, 9);
   assert.match(testo(d), /Mondo/); assert.ok(!/Esteri/.test(testo(d)));
@@ -72,14 +72,14 @@ test('Oggi, Seguiti, Esplora, Preferiti sul telefono, senza stati', async () => 
 test('categoria con albero, sotto-filone con figli, sotto-filone, storia, elenco completo', async () => {
   const { d, w, va, errori } = await apri();
   await va('#/nodo/giustizia');
-  assert.ok(d.querySelector('.al-tel svg circle'), 'albero degli eventi della categoria sul telefono');
+  assert.ok(d.querySelector('.al-tel svg .c'), 'albero degli eventi della categoria sul telefono');
   await va('#/nodo/' + idDi(PORTO));
   assert.match(testo(d), /Storie/);
   assert.ok(d.querySelector('.linea-sotto svg'), 'linea del tempo del sotto-filone');
   assert.ok(d.querySelectorAll('.verticale .vt-giorno').length >= 2, 'storie raggruppate per giorno');
   const processo = idDi('Processo');
   await va('#/nodo/' + processo);
-  assert.match(testo(d), /Parole del filone/);
+  assert.match(testo(d), /Parole della vicenda/);
   d.querySelector('[data-az="nota"]').click(); await aspetta(20);
   assert.ok(d.getElementById('nota'), 'la nota si apre');
   const link = d.querySelector('.vt-voce a');
@@ -141,33 +141,82 @@ test('impostazioni senza "fermo", francese tradotto, fonti con Google News, guid
   assert.deepEqual(errori, []);
 });
 
-test('computer: albero degli eventi, percorso una volta, divisori, selezione e letti', async () => {
-  const { d, va, errori } = await apri('#/oggi', 1440);
-  const porto = idDi(PORTO);
+test('computer: riquadri, albero con comandi sulle righe, percorso una volta, maniglie, selezione e letti', async () => {
+  const { d, w, va, errori } = await apri('#/oggi', 1440);
+  const porto = idDi(PORTO), tasto = (el, key, altro = {}) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, ...altro }));
+  assert.ok(!d.getElementById('esploratore'), 'niente colonna di sinistra');
+  assert.deepEqual([...d.querySelectorAll('.t-nav a')].map(a => a.title), ['Oggi', 'Seguiti', 'Preferiti', 'Esplora']);
   await va('#/nodo/' + porto);
-  assert.ok(d.querySelector('#esploratore .es-sotto[aria-current="page"]'));
-  assert.ok(d.querySelector('#centro .albero svg circle.c'), 'albero degli eventi');
-  assert.ok(d.querySelector('#centro .al-et .ar.ev.sel'), 'il sotto-filone aperto è evidenziato');
-  assert.ok([...d.querySelectorAll('#centro .nd-perc')].every(e => e.classList.contains('solo-tel')), 'percorso solo nella testata');
-  assert.match(d.querySelector('.t-briciole').textContent, /Giustizia/);
-  // divisore da tastiera: si allarga e resta
-  const div = d.querySelector('.divisore[data-lato="nav"]');
-  div.dispatchEvent(new d.defaultView.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); await aspetta(30);
-  assert.equal(d.getElementById('esploratore').style.width, '306px');
+  assert.equal(d.querySelector('#albero .al-cat a[aria-current]').title, 'Giustizia', 'l\'albero segue la categoria del nodo');
+  assert.ok(d.querySelector('#albero .al-tr svg .c'), 'albero degli eventi');
+  assert.equal(d.querySelector('#albero .ar.ev[aria-current]').dataset.id, porto, 'la vicenda aperta è evidenziata');
+  assert.equal(d.querySelectorAll('.nd-perc').length, 1, 'percorso una volta sola');
+  assert.match(d.querySelector('#centro .nd-perc').textContent, /Giustizia/);
+  assert.match(d.getElementById('storia').textContent, /Scegli una storia/);
+  // maniglia da tastiera: si allarga, resta salvata, in fondo si chiude, la striscia riapre
+  const r = d.getElementById('r-albero'), man = r.querySelector('.maniglia');
+  assert.equal(man.getAttribute('aria-orientation'), 'horizontal');
+  tasto(man, 'ArrowDown'); await aspetta(20);
+  assert.equal(man.getAttribute('aria-valuenow'), '416');
+  tasto(man, 'Home'); tasto(man, 'ArrowUp'); await aspetta(20);
+  assert.ok(r.classList.contains('chiuso'));
+  // ogni disposizione ha le sue misure
+  d.querySelector('[data-az="disposizione"][data-id="sinistra"]').click(); await aspetta(30);
+  assert.equal(d.getElementById('corpo').dataset.disp, 'sinistra');
+  assert.ok(!r.classList.contains('chiuso')); assert.equal(man.getAttribute('aria-orientation'), 'vertical');
+  d.querySelector('[data-az="disposizione"][data-id="alto"]').click(); await aspetta(30);
+  assert.ok(r.classList.contains('chiuso'));
+  r.querySelector('[data-az="riapri"]').click(); await aspetta(20);
+  assert.equal(man.getAttribute('aria-valuenow'), '400');
+  // stella e menu sulla riga, senza aprirla
+  const altra = [...d.querySelectorAll('#albero .ar.ev')].find(x => x.dataset.id !== porto).dataset.id, prima = w.location.hash;
+  d.querySelector(`#albero [data-az="stella"][data-id="${altra}"]`).click(); await aspetta(30);
+  assert.equal(d.querySelector(`#albero [data-az="stella"][data-id="${altra}"]`).getAttribute('aria-pressed'), 'true');
+  d.querySelector(`#albero [data-az="menu"][data-id="${altra}"]`).click(); await aspetta(10);
+  assert.match(d.getElementById('foglio').textContent, /Rinomina.*Unisci con.*Sposta in.*Segna come letta.*Nascondi.*Esporta/);
+  assert.equal(w.location.hash, prima);
+  d.querySelector('[data-az="chiudi-foglio"]').click();
+  d.querySelector('#albero .ar.cat [data-az="menu"]').click(); await aspetta(10);
+  assert.match(d.getElementById('foglio').textContent, /Segna come letta/, 'letti per categoria');
+  d.querySelector('[data-az="chiudi-foglio"]').click();
   // selezione con Ctrl e Segna come letti
-  const righe = [...d.querySelectorAll('#esploratore [data-az="nav"]')];
-  righe[0].dispatchEvent(new d.defaultView.MouseEvent('click', { bubbles: true, ctrlKey: true })); await aspetta(20);
-  d.querySelector('#esploratore [data-az="nav"]:not([aria-selected="true"])').dispatchEvent(new d.defaultView.MouseEvent('click', { bubbles: true, ctrlKey: true })); await aspetta(20);
-  assert.match(d.querySelector('.barra-sel').textContent, /2 selezionati/);
+  for (let i = 0; i < 2; i++) { d.querySelector('#albero .ar.ev:not([aria-selected="true"])').dispatchEvent(new w.MouseEvent('click', { bubbles: true, ctrlKey: true })); await aspetta(20); }
+  assert.match(d.querySelector('.barra-sel').textContent, /2 selezionati.*Segna come letti.*Sposta in.*Unisci.*Non seguire/);
   d.querySelector('[data-az="sel-letti"]').click(); await aspetta(60);
   assert.ok(!d.querySelector('.barra-sel'));
   // scala dell'albero
-  d.querySelector('.albero [data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
-  assert.equal(d.querySelector('.albero [data-az="scala"][data-id="mesi"]').getAttribute('aria-pressed'), 'true');
-  const s = d.querySelector('.vt-voce a').getAttribute('href');
-  await va(s);
-  assert.ok(d.body.classList.contains('con-dettaglio'));
-  assert.match(d.getElementById('dettaglio').textContent, /Storia del/);
+  d.querySelector('#albero [data-az="scala"][data-id="mesi"]').click(); await aspetta(40);
+  assert.equal(d.querySelector('#albero [data-az="scala"][data-id="mesi"]').getAttribute('aria-pressed'), 'true');
+  // storia a destra, impostazioni sopra: sotto resta tutto
+  tasto(d.querySelector('#r-storia .maniglia'), 'Enter'); await aspetta(20);
+  assert.ok(d.getElementById('r-storia').classList.contains('chiuso'));
+  await va(d.querySelector('.vt-voce a').getAttribute('href'));
+  assert.ok(!d.getElementById('r-storia').classList.contains('chiuso'), 'una storia scelta riapre il suo riquadro');
+  assert.match(d.getElementById('storia').textContent, /Storia del/);
   assert.match(testo(d), /Porto di Levante/, 'il centro resta sul nodo');
+  const storia = w.location.hash;
+  await va('#/impostazioni');
+  assert.match(d.getElementById('pannello').textContent, /Aspetto/);
+  assert.match(testo(d), /Porto di Levante/); assert.match(d.getElementById('storia').textContent, /Storia del/);
+  tasto(d.body, 'Escape'); await aspetta(40);
+  assert.equal(w.location.hash, storia); assert.ok(d.getElementById('pannello').hidden);
   assert.deepEqual(errori, []);
+});
+
+test('aspetti: primo avvio, scelta salvata, segno e parola vicenda', async () => {
+  const { d, w, va, errori } = await apri('#/impostazioni', 1440);
+  assert.equal(d.documentElement.dataset.aspetto, 'bosco');
+  assert.deepEqual([...d.querySelectorAll('.asp strong')].map(x => x.textContent), ['Come il dispositivo', 'Bosco', 'Notte', 'Gomitolo']);
+  assert.ok(d.querySelector('.asp-s[data-aspetto="notte"] .segno'), 'anteprima del segno');
+  d.querySelector('[data-az="tema"][data-id="gomitolo"]').click(); await aspetta(40);
+  assert.equal(d.documentElement.dataset.aspetto, 'gomitolo');
+  assert.equal(w.localStorage.getItem('scia.tema'), 'gomitolo');
+  assert.equal(d.querySelector('meta[name="theme-color"]').content, '#FFF9F1');
+  for (const h of ['#/oggi', '#/seguiti', '#/preferiti', '#/esplora', '#/nodo/giustizia', '#/nodo/' + idDi(PORTO), '#/guida', '#/guida/2', '#/guida/3', '#/guida/6']) {
+    await va(h);
+    assert.ok(!/sotto-filon|[—·]/i.test(d.getElementById('app').textContent), h);
+  }
+  assert.deepEqual(errori, []);
+  const scuro = await apri('#/oggi', 390, true);
+  assert.equal(scuro.d.documentElement.dataset.aspetto, 'notte');
 });
