@@ -20,6 +20,8 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 9. **Browser con i dati veri** [fatto]: Chromium a 390, 800, 1024 e 1440 px; Firefox 153 e WebKitGTK 2.52 a 500 e 1440 px. Nessun errore, nessuno sbordo.
 10. **Non provato** [da verificare]: telefoni veri e Safari.
 
+10 bis. **Primo giro vero** [fatto, 23 dic 14:13 UTC]: 163,60 secondi, 245 notizie nuove, 30 fuori tema (quasi tutti giusti: cinema, sport, gatti), 13 fonti su 14 (Reuters: limite di Google News, errore 429). Riassunti dei giorni da 19,81 a 6,54 MB; vettori 3,06 MB; vicenda più grande 36; storie in una vicenda 41,22%; categoria diversa 18,14%; `albero.json` 371,05 kB. Pubblicazione riuscita al secondo tentativo automatico.
+
 ## 3. Decisioni di Simo del 23 dic
 
 11. **Oggi nella barra del telefono** [deciso]: resta com'è, senza quarta voce.
@@ -31,3 +33,9 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 14. **Effetto del fuori tema a 0,15** [da verificare]: vicenda più grande (limite 40), categoria diversa (limite 20%), `albero.json` (limite 400 kB), durata del giro. Se una misura esce, la prima cosa da provare è 0,20.
 15. **Vicende miste** [aperto]: 17 su 90 nelle letture del 23 dic, oltre il criterio di 3 su 30. Il cambio di modello non le riduce: serve lavorare sul motore.
 16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.
+
+## 5. Attività pianificate
+
+17. **24 dic, 18:40** [fatto, creata]: effetto del fuori tema a 0,15, limiti e regolarità dei giri.
+18. **29 dic, 10:20** [fatto, creata]: esito del collaudo sui telefoni e delle 5 mattine d'uso.
+19. **30 dic, 18:40** [fatto, creata]: misure del blocco 9, scritte in `docs/prove.md`.
