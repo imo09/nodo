@@ -16,6 +16,7 @@ class Filtri:
         self.seri = [_voce(v) for v in escl["seri"]]
         self.programmi = [_voce(v) for v in escl["programmi"]] + [re.compile(s) for s in escl["schemi"]]
         self.prefissi = re.compile(r"^\s*(?:" + "|".join(escl["prefissi"]) + r")\s*", re.I)
+        self.testatine = re.compile(r"^\s*(?:" + "|".join(escl["testatine"]) + r")\s*[-–]\s*")
         self.parole_min = parole_min
 
     def titolo(self, t, suffissi=()):
@@ -25,6 +26,10 @@ class Filtri:
             if t.endswith(s):
                 t = t[: -len(s)].rstrip()
         return t
+
+    def estratto(self, e):
+        """Senza la testatina dell'agenzia ("Roma, 22 dic. (askanews) - "), che nomina un luogo non della notizia."""
+        return self.testatine.sub("", e)
 
     def scarto(self, t):
         """Motivo dello scarto oppure None."""

@@ -21,9 +21,10 @@ Serve a far lavorare in parallelo i blocchi del motore e dello schermo. Chi lo c
 8. **Nodo `sotto` in `albero.json`**, campi nuovi, tutti facoltativi (l'app deve funzionare anche senza):
     - `firma`: fino a 3 parole (nomi rari o luoghi) che tengono insieme la vicenda;
     - `serie`: `true` per un bollettino ricorrente (borsa, petrolio, spread);
-    - `tappe`: elenco in ordine di tempo di `{id, t, tl, it, d, nf}` (storia, titolo, lingua, titolo italiano se tradotto, data, fonti); la prima è l'inizio, l'ultima la più recente; al massimo `tappe.max` di `parametri.json`; resta anche quando le storie escono dai file;
+    - `tappe`: elenco in ordine di tempo di `{id, t, tl, it, d, nf}` (storia, titolo, lingua, titolo italiano se tradotto, data, fonti); la prima è l'inizio, l'ultima la più recente; al massimo `tappe.max` di `parametri.json`; resta anche quando le storie escono dai file. Se manca, bastano le storie nei file: si pubblica da `tappe.da_storie` tappe (3) in su, oppure appena una sua storia esce dallo stato;
     - `legami`: elenco di `{id, tipo, d}` con `tipo` `da` (questa vicenda viene da quella), `a` (ne è nata quella), `con` (collegata), e la data della storia che fa da ponte;
     - `peso`: numero fra 0 e 1 per ordinare Oggi (fonti, lingue e storie delle ultime 24 ore).
+    - I campi vuoti non si scrivono: `serie` assente vale `false`, `legami` assente vale nessuno.
 9. **`giro.json`, `misure`**, voci nuove: `in_vicende` (quota di storie in un sotto-filone), `nomi_ripetuti`, `tre_fonti` (storie con 3 o più fonti in 30 giorni), `categoria_diversa` (quota di storie con categoria diversa dal sotto-filone); `esempi_scarti.fuori_tema`.
 
 ## C. Blocchi
@@ -36,7 +37,12 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 11. **File**: `raccoglitore/fonti.json`, `esclusioni.json`, `scia_raccoglitore/giro.py`, `filtri.py`, `leggi.py`, `.github/workflows/giro.yml`, test. Non tocca `motore.py`.
 12. **Fatto quando**: feed nuovi letti senza errori in una prova vera; nessun falso positivo su 50 scarti letti; storie con più fonti rimisurate una settimana dopo (obiettivo 20%).
 13. **Serve**: abilitare nella chat i siti delle testate (la chat mostra la richiesta).
-14. **Stato**: da fare.
+14. **Stato**: [fatto] il 23 dic 2026, tranne due voci in fondo.
+    - **Fonti** [fatto]: aggiunte AGI, Adnkronos, askanews (feed diretti), Rai News e AP (Google News, i siti non erano raggiungibili dalla sessione); RSI passa al feed diretto; EFE, RTVE e Reuters cercano solo l'ultimo giorno (`when:1d`). In una prova vera sullo stato del 22 dic, con ANSA, BBC, France 24, DW ed Euronews non raggiungibili, le storie con più fonti nelle ultime 24 ore passano dal 7,30% al 13,90%; su 64 lette circa 55 giuste [campione].
+    - **Rassegne** [fatto]: 162 titoli in più scartati su 7.650 dei 30 giorni, letti tutti, nessun falso positivo; 70 erano "Latest news bulletin" di Euronews.
+    - **Fuori tema** [fatto]: esempi nel registro; la lettura ha mostrato che con 0,36 erano notizie serie 101 scarti su 173 letti (naufragio di Lampedusa, chip e Cina): soglia a 0,25. Di quelle 101 ne restano fuori 45, in gran parte AP in inglese senza estratto: il criterio "nessun falso positivo su 50" vale per i filtri sul titolo, non per i fuori tema [aperto].
+    - **Pubblicazione** [fatto]: i 5 giri falliti avevano la stessa causa (artefatto non ancora visibile dopo 1 secondo); ora si riprova dopo 60 secondi.
+    - **Da rifare** [da verificare]: storie con più fonti il 30 dic (obiettivo 20%); regolarità di askanews e dei limiti di Google News (429) su Actions.
 
 ### Blocco 2 - Motore delle vicende, tappe e legami (raccoglitore)
 
@@ -45,14 +51,14 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 17. **Misure e dati**: voci nuove del punto 9; `ricostruzione.versione` alzata; `python raccoglitore/test/simula.py` e copia di `dati` in `app/test/dati`.
 18. **File**: `scia_raccoglitore/motore.py`, `scrivi.py`, `parametri.json` (ogni soglia nuova), test, `app/test/dati`.
 19. **Fatto quando**, sullo stato vero rifatto in locale e con i campioni della sezione E dell'analisi letti prima e dopo: il più grande sotto 40 storie; nessun grande misto su 9 letti; misti non oltre 3 su 30; nomi ripetuti sotto 5; nomi di una parola sotto il 15%; `categoria_diversa` sotto il 20%; `in_vicende` non sotto il 40%; su 10 vicende vere le tappe raccontano la progressione; su 20 legami almeno 16 sensati; `albero.json` sotto 400 kB.
-20. **Stato**: da fare.
+20. **Stato**: [fatto] il 23 dic 2026, tranne i misti (fra 3 e 5 su 30, criterio 3); misure, scelte e limiti nella sezione 12 di `docs/handoff-0.3-avvio.md`.
 
 ### Blocco 3 - Schermo: aspetti e guscio (app)
 
 21. **Cosa**: punti (a), (b) e (f) dell'ordine nell'handoff di avvio: tre aspetti da `docs/mock-0.3/temi.json`, segno per aspetto, primo avvio dal tema del sistema; testata e griglia dei tre riquadri con maniglie, chiusura e disposizioni salvate; via la colonna di sinistra (i suoi comandi passano provvisoriamente nell'albero attuale); regole dei tasti; parola "vicenda" in interfaccia e Guida.
 22. **File**: `app/src/style.css`, `50-icone.js`, `60-ui.js`, `70-guida.js`, `80-app.js`, `app/marchio`, `parametri.json` solo sezione `app`, test. Non tocca `30-motore.js` né `40-albero.js` oltre il necessario.
 23. **Fatto quando**: prove in jsdom verdi e Chromium a 390 e 1440 px nei tre aspetti senza contrasti sotto 4,5:1; nessuna funzione della 0.2 persa.
-24. **Stato**: da fare.
+24. **Stato**: [fatto] il 23 dic 2026; scelte e limiti nella sezione 10 di `docs/handoff-0.3-avvio.md`.
 
 ### Blocco 4 - Schermo: Oggi, vicenda, albero (app, dopo 2 e 3)
 

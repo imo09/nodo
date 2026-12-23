@@ -75,7 +75,9 @@ def test_scarti(sim):
     _, registri = sim
     sc = {k: sum(r["notizie"]["scartate"][k] for r in registri) for k in ("percorso", "fuori_tema")}
     assert sc["percorso"] >= 3          # opinione, sport, diretta
-    assert sc["fuori_tema"] >= 2        # calcio senza percorso, cinema
+    # fuori tema solo il cinema: nessuna notizia seria, e gli esempi finiscono nel registro
+    assert sc["fuori_tema"] == 1
+    assert [t for r in registri for t in r["esempi_scarti"].get("fuori_tema", [])] == ["Festival de cinéma : le film italien primé"]
     notizie, _, _ = _carica(sim[0])
     titoli = " ".join(n["t"] for n in notizie.values())
     for parola in ("Juventus", "Champions", "cinéma", "commento", "Live"):
@@ -96,12 +98,11 @@ def test_traduzioni_segnalate(sim):
     assert all("it" not in n for n in notizie.values() if n["l"] == "it")
 
 
-def test_sotto_filoni_figli_senza_stati(sim):
+def test_sotto_filoni_senza_figli_e_senza_stati(sim):
     _, storie, nodi = _carica(sim[0])
     sotto = [n for n in nodi.values() if n["tipo"] == "sotto"]
     porto = next(n for n in sotto if "Porto di Levante" in n["nome"] and n.get("gen", "").count(".") == 1)
-    figli = [n for n in sotto if n.get("gen") == porto["id"]]
-    assert len(figli) >= 2 and all(f.get("prime") for f in figli)
+    assert not any(n.get("gen") == porto["id"] for n in sotto)  # figli sospesi: figli.attivi nei parametri
     assert all(n.get("stato", "attivo") in ("attivo", "archiviato") for n in nodi.values())
     assert all(not ({"chiuso_il", "riaperto_il", "ch"} & set(n)) for n in nodi.values())
     assert all("ch" not in s for s in storie.values())
@@ -110,7 +111,7 @@ def test_sotto_filoni_figli_senza_stati(sim):
 def test_storia_incerta_e_vivaio(sim):
     _, storie, _ = _carica(sim[0])
     modi = {x["m"] for s in storie.values() for x in s["s"]}
-    assert {"sicura", "incerta", "sciolta"} <= modi
+    assert {"sicura", "incerta"} <= modi  # "sciolta" in test_vivaio_coppia_e_tre_fonti: qui nessuna aspetta tanto
     assert any(x["m"] == "vivaio" for s in storie.values() for x in s["s"])
 
 
@@ -253,10 +254,10 @@ def test_assegnazione_sicura_incerta_vivaio_e_piu_filoni():
 def test_vivaio_coppia_e_tre_fonti():
     m = _motore()
     a = _vettore(11)
-    _storia(m, "v1", _vettore(12, a, 0.6), 2)["_viv"] = iso(ORA)
-    _storia(m, "v2", _vettore(13, a, 0.6), 1)["_viv"] = iso(ORA)
+    _storia(m, "v1", _vettore(12, a, 0.6), 2, "Il caso Valdani in aula")["_viv"] = iso(ORA)
+    _storia(m, "v2", _vettore(13, a, 0.6), 1, "Nuove carte sul caso Valdani")["_viv"] = iso(ORA)
     _storia(m, "v3", _vettore(14), 1, nf=3)["_viv"] = iso(ORA)
-    _storia(m, "v4", _vettore(15), 9)["_viv"] = iso(ORA - timedelta(days=8))
+    _storia(m, "v4", _vettore(15), 9)["_viv"] = iso(ORA - timedelta(days=PAR["vivaio"]["giorni"] + 1))
     m.s["storie"]["v4"]["s"] = [{"id": "giustizia.inchieste", "c": 0.1, "m": "vivaio"}]
     m.vivaio()
     nati = m.reg["sotto"]["nati"]
@@ -269,7 +270,7 @@ def test_nomi_dei_sotto_filoni(sim):
     nomi = [n["nome"] for n in nodi.values() if n["tipo"] == "sotto"]
     assert any("Porto di Levante" in n for n in nomi)
     assert any(n.startswith("Legge elettorale") for n in nomi)
-    assert "Processo" in nomi
+    assert len(set(nomi)) == len(nomi) and not any(n in ("Processo", "Riforma") for n in nomi)  # unici, mai il solo tema
     assert not any("'" in n and n.split("'")[0][-1:].islower() and n.split("'")[1][:1].islower() for n in nomi)
     assert all(n and n != "Senza nome" for n in nomi)
 

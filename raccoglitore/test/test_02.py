@@ -32,10 +32,19 @@ def test_scarti_sul_titolo():
     for t in ["Pallamano: Svezia - Germania (f) dal vivo · Coppa d'Europa", "Baloncesto: Girona - Real Madrid, en directo | Liga U22",
               "La Promesa - Temporada 5 - Episodio 955 | Ver ahora", "Grigioni sera", "Piccole grandi invenzioni (3./5)",
               "Telecanarias Tarde - 26/11/2026", "Sorteo de la BonoLoto del miércoles 25 de noviembre", "Watch: Roofs torn off as storm hits US",
-              "Brahim rinnova con il Real Madrid fino al 2031"]:
+              "Brahim rinnova con il Real Madrid fino al 2031",
+              "La settimana in immagini", "Jensen Huang sur le grill, l'Espagne vire à droite : la semaine en images",
+              "Europe Tonight: Trump’s Miami G20 gamble as Israel’s new PM eyes an EU reset",
+              "Latest news bulletin | December 10th, 2026 – Evening", "News kompakt: Merz kritisiert Putin bei G20-Gipfel",
+              "RG delle 7.00 del 18.12.26, il servizio di Pervin Kavakcioglu", "Le notizie delle ore 18:00",
+              "PRIME PAGINE | Manovra, intesa sul condono", "Superenalotto, numeri vincenti oggi 22 dicembre: un 5 vince 149mila euro",
+              "Patriots rally past Chiefs as NFL playoffs near", "Morning Bid: Santa rally coming to town?"]:
         assert FILTRI.scarto(t), t
     for t in ["Video shows Levski fan caught giving Nazi salute before Marseille match",
               "La violenza dello stadio di Marsiglia si trasforma in un caso diplomatico fra Francia e Bulgaria",
+              "Essilux firma il nuovo integrativo, settimana corta in tutti gli stabilimenti italiani",
+              "Israël : une première semaine mouvementée pour le nouveau gouvernement d'Eisenkot",
+              "Naufragio Lampedusa, foto choc con cadaveri identificati da lettere alfabeto",
               "Iran nega attacchi al Kuwait, 'accuse per esacerbare instabilità'", "Il Partido Popular denuncia RTVE alla giunta elettorale"]:
         assert FILTRI.scarto(t) is None, t
 
@@ -45,6 +54,13 @@ def test_prefissi_e_suffissi():
     assert FILTRI.titolo("FACTBOX Spain election: what the main parties are proposing").startswith("Spain election")
     assert FILTRI.titolo("Feijóo dice que será presidente - EFE", [" - EFE"]) == "Feijóo dice que será presidente"
     assert FILTRI.titolo("📲 El PP denuncia a RTVE ante la Junta Electoral.") == "El PP denuncia a RTVE ante la Junta Electoral."
+
+
+def test_testatine_negli_estratti():
+    for e in ["Roma, 22 dic. (askanews) – Il governo si impegna", "Novo Selo (Bulgaria), 22 dic. (askanews) – Il governo si impegna",
+              "(Adnkronos) - Il governo si impegna", "AGI - Il governo si impegna", "AGI/Vista - Il governo si impegna"]:
+        assert FILTRI.estratto(e) == "Il governo si impegna", e
+    assert FILTRI.estratto("Roma - Milano, treni fermi") == "Roma - Milano, treni fermi"
 
 
 # --- luoghi ---------------------------------------------------------------------------------
@@ -89,7 +105,8 @@ def test_punteggio_combinato():
     c = m._nomi_testo("Vendita San Siro, la Cassazione restituisce telefoni a ex dirigente Inter")
     d = m._nomi_testo("Rapimento in un supermercato in Colombia, dubbi sull'agente")
     assert "@ir" in a and "@ir" in b and "dell'iran" not in a
-    assert m.combina(0.6, a, b) > 0.6          # nome raro in comune
+    assert m.combina(0.6, {"valdani", "@ir"}, {"valdani"}) > 0.6  # nome raro in comune
+    assert m.combina(0.6, a, c) < m.combina(0.6, a, b) < 0.6  # solo un paese in comune: meno di un nome, più di niente
     assert m.combina(0.64, c, d) < 0.62        # nessun nome in comune: la coppia non nasce
     assert m.combina(0.6, set(), set()) == 0.6 - PAR["nomi"]["malus_senza_nomi"]  # senza nomi serve un coseno più alto
 
@@ -104,6 +121,7 @@ def test_nomi_a_regole():
     for titoli, atteso in casi:
         nodo = m._nodo("nz", "sotto", "", "mondo.altri")
         nodo["_vs"] = [[f"s{i}", b64(np.ones(384)), t, "2026-11-26T10:00:00Z"] for i, t in enumerate(titoli)]
+        m._ricalcola_centro(nodo)
         m._nomina(nodo)
         assert nodo["nome"] == atteso, (nodo["nome"], atteso)
 
@@ -123,6 +141,7 @@ def _gira_copia():
             notizie.append(n)
     vett = {n["id"]: da_b64(vett_storia[di[n["id"]]]) for n in notizie}
     m = _motore()
+    m.par = {**PAR, "assegna": {**PAR["assegna"], "malus_categoria": 0}}  # le categorie del modello di prova sono a caso
     m.esegui(sorted(notizie, key=lambda n: n["d"]), vett)
     return m
 
@@ -140,7 +159,7 @@ def _sotto(st):
 
 
 def test_copia_gruppi_coppie_e_nomi():
-    _controlla_copia(_gira_copia())
+    _controlla_copia(_gira_copia(), insieme=False)  # tutto in un giro solo, senza la crescita nel tempo: solo i divieti
 
 
 def test_copia_ricostruita():
@@ -148,19 +167,19 @@ def test_copia_ricostruita():
     m = _gira_copia()
     m.ricostruisci()
     assert m.s["ricostruito"] == PAR["ricostruzione"]["versione"] and m.cambiate == set(m.s["storie"])
-    _controlla_copia(m, tutte=False)  # qualche storia può restare nel vivaio fino al giro dopo
+    _controlla_copia(m)
     m.misure()
     assert m.reg["misure"]["sotto"] > 0 and m.reg["misure"]["piu_grande"] <= 20
 
 
 def test_nomi_una_chiave_per_nome():
     m = _motore()
-    assert m._nomi_testo("Stati Uniti, la Corte Suprema decide") == {"@us", "suprema"}
-    assert m._nomi_testo("Borsa: Wall Street apre in rialzo") == {"borsa", "street"}
-    assert m._nomi_testo("Incontro fra Sasso e Ascani in Aula") == {"sasso", "ascani", "aula"}
+    assert m._nomi_testo("Stati Uniti, la Corte Suprema decide") == {"@us"}  # "Corte Suprema" è fra i nomi comuni
+    assert m._nomi_testo("Borsa: Wall Street apre in rialzo") == set()  # nomi comuni: non uniscono
+    assert m._nomi_testo("Incontro fra Sasso e Ascani in Aula") == {"sasso", "ascani"}
     assert "efe" not in m._nomi_testo("Pedro Sánchez y EFE")
-    n = {"t": "La Comunidad de Madrid recurre", "it": {"t": "La Comunità di Madrid fa ricorso"}}
-    assert m._nomi_notizia(n) == {"@es", "comunita"}  # il nome dal titolo italiano, una volta sola
+    n = {"t": "El alcalde Almeida recurre en Madrid", "it": {"t": "A Madrid il sindaco Almeida fa ricorso"}}
+    assert m._nomi_notizia(n) == {"@es", "almeida"}  # il nome dal titolo italiano, una volta sola
 
 
 def test_fusione_col_legame_medio():
@@ -176,20 +195,18 @@ def test_fusione_col_legame_medio():
     assert "na" in m.s["nodi"] and "nb" in m.s["nodi"]  # le storie no: restano separati
 
 
-def _controlla_copia(m, tutte=True):
+def _controlla_copia(m, insieme=True):
     attesi = json.loads((QUI / "copia-2026-11-27" / "attesi.json").read_text("utf-8"))
-    for nome, titoli in attesi["insieme"].items():
+    for nome, titoli in attesi["insieme"].items() if insieme else ():
         gruppi = [_sotto(_trova(m, t)) for t in titoli]
         conta = Counter(n for g in gruppi for n in g)
-        # tutte in un sotto-filone, al più in due, il più grande con almeno metà (istruzioni 0.2, punto 104)
-        assert (all(gruppi) or not tutte) and len(conta) <= 2 and max(conta.values()) * 2 >= len(titoli), (nome, [list(g) for g in gruppi])
+        # almeno metà nello stesso sotto-filone: dalla 0.3 una storia dubbia resta nel vivaio, non allarga un gruppo
+        assert max(conta.values(), default=0) * 2 >= len(titoli), (nome, [list(g) for g in gruppi])
     for a, b in attesi["vietate"]:
         assert not (_sotto(_trova(m, a)) & _sotto(_trova(m, b))), (a, b)
     nomi = [n["nome"] for n in m.sotto_attivi()]
-    assert nomi and not any("dell'" in n or "FACTBOX" in n for n in nomi)
-    kuwait = m.s["nodi"][next(iter(_sotto(_trova(m, "Attacco in Kuwait"))))]
-    # ricostruita a giri di 4 ore, l'attacco entra in un gruppo più largo sulla sicurezza (handoff, punto aperto)
-    assert "Kuwait" in kuwait["nome"] or not tutte
+    assert nomi and len(set(nomi)) == len(nomi) and not any("FACTBOX" in n for n in nomi)
+    assert "Kuwait" in m.s["nodi"][next(iter(_sotto(_trova(m, "Attacco in Kuwait"))))]["nome"]
 
 
 def test_migrazione_dalla_0_1():

@@ -8,7 +8,7 @@ import numpy as np
 
 from .luoghi import Luoghi
 from .util import (LEGANTI, VUOTE, b64, configurazione, da_b64, da_iso, giorno, iso, nomi_maiuscoli, norm,
-                   parole, senza_accenti, sha1)
+                   parole, senza_accenti, sha1, taglia)
 
 
 # --- prototipi ---------------------------------------------------------------
@@ -96,17 +96,35 @@ def titolo_it(storia, notizie):
     return storia["t"]
 
 
+def presenze(insiemi, voc):
+    """Matrice 0/1: riga per insieme di nomi, colonna per nome di voc (gli altri si ignorano)."""
+    posto = {w: i for i, w in enumerate(voc)}
+    m = np.zeros((len(insiemi), len(voc)), np.float32)
+    for k, nomi in enumerate(insiemi):
+        m[k, [posto[w] for w in nomi if w in posto]] = 1
+    return m
+
+
+def in_comune(righe, colonne):
+    """Vero dove un insieme delle righe e uno delle colonne hanno almeno un nome in comune."""
+    voc = sorted(set().union(*colonne))
+    return presenze(righe, voc) @ presenze(colonne, voc).T > 0
+
+
 class Motore:
     def __init__(self, stato, base, par, vettori, registro, ora, luoghi=None, temi=None, paesi_fonti=None):
         self.s, self.par, self.reg, self.ora = stato, par, registro, ora
         self.base = base
         self.proto = Prototipi(base, vettori)
         self.luoghi = Luoghi(luoghi or configurazione("luoghi.json"))
-        self.temi = [(t["nome"], [senza_accenti(p.lower()) for p in t["parole"]]) for t in (temi or configurazione("temi.json"))["temi"]]
+        temi = (temi or configurazione("temi.json"))["temi"]
+        self.temi = [(t["nome"], [senza_accenti(p.lower()) for p in t["parole"]]) for t in temi]
+        self.ricorrenti = {t["nome"] for t in temi if t.get("serie")}
         self.paesi_fonti = paesi_fonti or {}
         self.comuni = {senza_accenti(x.lower()) for x in par["nomi"]["comuni"]}
         self.per_paese = [c["id"] for c in base["categorie"] if c.get("per_paese")]
-        self.cambiate, self._cache = set(), {}
+        self.cambiate, self._cache, self._nominati = set(), {}, {}
+        self._ovunque, self._legano = Counter(), {}
         self._assicura_albero()
         self._ricalcola_frequenze()
 
@@ -152,6 +170,7 @@ class Motore:
         vs = nodo.get("_vs", [])[-self.par["centro"]["ultime"]:]
         if vs:
             nodo["_c"] = b64(norm(np.mean([da_b64(x[1]) for x in vs], axis=0)))
+        self._firma(nodo)
 
     # --- passo 6: storie -------------------------------------------------------------
     def raggruppa(self, nuove, vett):
@@ -173,7 +192,7 @@ class Motore:
                 if abs((dn - da_iso(st["u"])).total_seconds()) / 3600 >= fin:
                     continue
                 cos = float(np.dot(v, da_b64(st["v"])))
-                sim = self.combina(cos, nomi_n, set(st.get("_nm", [])))
+                sim = self.combina(cos, nomi_n, set(st.get("_nm", [])), self.par["storie"]["bonus_nomi"])
                 if (cos >= soglia or sim >= self.par["storie"]["soglia_nomi"]) and sim > bs:
                     best, bs = st, sim
             notizie[n["id"]] = {**{k: n[k] for k in ("id", "f", "l", "u", "t", "e", "d")}, **({"it": n["it"]} if n.get("it") else {}),
@@ -255,17 +274,30 @@ class Motore:
             self.reg["filoni_nati"].append({"id": fid, "nome": self.luoghi.nome(dove), "storie": len(mie)})
 
     # --- nomi rari e punteggio combinato -------------------------------------------------
-    def _nomi_testo(self, t):
-        """Nomi propri di un titolo: luoghi ricondotti al codice (@es); per ogni altro nome una sola chiave,
-        l'ultima parola ("Jensen Huang" e "Huang" valgono huang), così un nome di più parole non conta doppio."""
-        out = {"@" + c for c in self.luoghi.trova(t)}
-        primo = re.match(r"\s*([A-ZÀ-Ý][\wÀ-ÿ'’-]{2,})\s*[,:]", t or "")  # "Macron, '...'": il soggetto in testa
-        gruppi = nomi_maiuscoli(t) + ([primo.group(1)] if primo else [])
+    def _gruppi(self, t):
+        """Nomi propri di un titolo come liste di parole, senza luoghi né leganti: [["Jensen", "Huang"], ["Nvidia"]]."""
+        pezzi = re.split(r"[:;,()|\"“”«»]", t or "")  # un nome non attraversa la punteggiatura ("Nogueras (Junts)")
+        gruppi = [g for k, p in enumerate(pezzi) for g in nomi_maiuscoli("x " * (k > 0) + p, inizio=True)]
+        prima = re.match(r"\W*([A-ZÀ-Ý][\wÀ-ÿ'’-]{2,})(\s*[,:])?", t or "")
+        if prima and not any(g.startswith(parole(prima.group(1))[0]) for g in gruppi):
+            p = prima.group(1)  # la prima parola è maiuscola comunque: vale come soggetto ("Macron, '...'") o se è già un nome altrove
+            if prima.group(2) or self._ovunque[senza_accenti(p.lower())] > 1 and p.lower() not in self._minuscole:
+                gruppi.insert(0, p)
         for g in gruppi:
-            for parte in re.split(r"\s+(?:e|ed|and|y|et|und)\s+", re.sub(r"['’]s\b", "", g)):
-                ws = [w for w in self.luoghi.senza_luoghi(parte.split()) if senza_accenti(w.lower()) not in VUOTE | LEGANTI and len(w) > 2]
+            g = re.sub(r"['’]s\b|\b(?:[ldcsnm]|un|gl|qu|dell|all|dall|nell|sull)['’]", "", g, flags=re.I)  # "l'Iran": Iran
+            for parte in re.split(r"\s+(?:e|ed|and|y|et|und)\s+", g):
+                ws = [w for w in self.luoghi.senza_luoghi(parte.split()) if len(w) > 2 or w.lower() in LEGANTI]
+                while ws and senza_accenti(ws[0].lower()) in VUOTE and (ws[0].islower() or len(ws) == 1 or ws[0].lower() in ("il", "la", "lo", "gli", "the", "les", "los", "una")):
+                    ws.pop(0)
+                while ws and senza_accenti(ws[-1].lower()) in VUOTE | LEGANTI:
+                    ws.pop()
                 if ws:
-                    out.add(senza_accenti(ws[-1].lower()))
+                    yield ws
+
+    def _nomi_testo(self, t):
+        """Nomi di un titolo: luoghi ricondotti al codice (@es); per ogni altro nome una sola chiave, l'ultima
+        parola ("Jensen Huang" e "Huang" valgono huang), così un nome di più parole non conta doppio."""
+        out = {"@" + c for c in self.luoghi.trova(t)} | {senza_accenti(ws[-1].lower()) for ws in self._gruppi(t)}
         out -= self.comuni
         out.update(re.findall(r"\d+(?:[.,]\d+)? (?:miliardi|milioni|arresti|morti|feriti|billion|million)", (t or "").lower()))
         return out
@@ -278,7 +310,9 @@ class Motore:
         return self._nomi_testo(n["it"]["t"]) | {w for w in self._nomi_testo(n["t"]) if w.startswith("@")}
 
     def _nomi_storia(self, st):
-        out = set(st.get("_nm", []))
+        if "_nm" in st:  # tenuti da raggruppa e dalla ricostruzione
+            return set(st["_nm"])
+        out = set()
         for nid in st["n"]:
             n = self.s["notizie"].get(nid)
             if n:
@@ -291,6 +325,10 @@ class Motore:
             tot.update(d)
         self._freq_tot = tot
         self._storie_tot = max(1, tot.get("#", 0))
+        ora = iso(self.ora)  # in quante storie dello stato sta ogni nome
+        storie = [st for st in self.s["storie"].values() if st.get("p", "") <= ora]
+        self._ovunque = Counter(w for st in storie for w in st.get("_nm", []))
+        self._minuscole = {w for st in storie for w in st.get("t", "").split() if w.islower()}
 
     def _aggiorna_frequenze(self):
         freq = self.s.setdefault("freq", {})
@@ -306,6 +344,50 @@ class Motore:
         for g in [g for g in freq if g < limite]:
             del freq[g]
         self._ricalcola_frequenze()
+        self._quanto_legano()
+
+    def _quanto_legano(self):
+        """Per ogni nome, quanto si somigliano fra loro le storie che lo citano: "Mercosur" o "Garlasco" tengono
+        insieme una vicenda, "Trump" o "Bolzano" compaiono in fatti di ogni tipo. Da 0 a 1."""
+        somme, ora = {}, iso(self.ora)
+        for st in self.s["storie"].values():
+            if st["p"] <= ora:
+                v = da_b64(st["v"])
+                for w in st.get("_nm", []):
+                    if self._ovunque[w] >= self.par["nomi"]["lega_da"]:
+                        somme[w] = somme[w] + v if w in somme else v
+        lo, hi = self.par["nomi"]["lega_min"], self.par["nomi"]["lega_max"]
+        for w, v in somme.items():
+            k = self._ovunque[w]
+            somme[w] = min(1.0, max(0.0, (float(v @ v - k) / (k * (k - 1)) - lo) / (hi - lo)))
+        self._legano = somme
+
+    def _firma(self, nodo):
+        """Fino a 3 nomi o luoghi che tengono insieme il sotto-filone: in buona parte delle sue storie
+        e poco altrove (quota delle storie che li citano, in tutto lo stato, che stanno qui)."""
+        pf, storie = self.par["firma"], self.s["storie"]
+        vs = nodo.get("_vs", [])
+        conta = Counter(w for x in vs for w in (storie.get(x[0], {}).get("_nm") or self._nomi_testo(x[2])))
+        punti = {}
+        for w, k in conta.items():
+            qui, sua = k / len(vs), k / max(k, self._ovunque.get(w, 0))
+            if k > 1 and qui >= pf["quota"] and sua >= pf["sua"] and not w.startswith("@") and not w[0].isdigit():
+                punti[w] = qui * sua
+        nodo["_fk"] = sorted(punti, key=lambda w: (-punti[w], w))[:pf["max"]]
+
+    def _filone_a_maggioranza(self, nodo):
+        """Categoria e poi filone più frequenti fra le storie; a parità resta dov'è."""
+        ora = self.s["nodi"][nodo["gen"]]
+        if ora["tipo"] == "sotto":
+            return
+        storie = [st for x in nodo.get("_vs", []) if (st := self.s["storie"].get(x[0])) and st.get("_fil") in self.s["nodi"]]
+        for campo, adesso in (("_cat", ora["gen"]), ("_fil", ora["id"])):
+            conta = Counter(st[campo] for st in storie)
+            if not conta:
+                return
+            scelto = max(conta, key=lambda c: (conta[c], c == adesso, c))
+            storie = [st for st in storie if st[campo] == scelto]
+        nodo["gen"] = scelto
 
     def peso(self, w):
         """1 per un nome raro, 0 per uno comune, in mezzo scende piano (punto 27)."""
@@ -314,50 +396,78 @@ class Motore:
         pn, f = self.par["nomi"], self._freq_tot.get(w, 0)
         lo, hi = pn["rari_max"], pn["comuni_min"]  # storie in giorni_rari: in numero, non in quota del totale
         p = 1.0 if f <= lo else max(0.0, (hi - f) / (hi - lo))
-        return p * pn["peso_luoghi"] if w.startswith("@") else p
+        return p * self._legano.get(w, 1) * (pn["peso_luoghi"] if w.startswith("@") else 1)
 
     def _rari(self, nomi):
         return {w for w in nomi if self.peso(w) >= 0.5 * (self.par["nomi"]["peso_luoghi"] if w.startswith("@") else 1)}
 
-    def combina(self, cos, a, b):
+    def combina(self, cos, a, b, bonus=None):
+        return float(self._combina(np.array([[cos]]), [a], [b], bonus)[0, 0])
+
+    def _combina(self, cos, righe, colonne, bonus=None):
         """Coseno più i nomi in comune, pesati per rarità (punto 26); meno il malus se una delle due
-        ha nomi rari e non c'è nessun nome in comune."""
+        ha nomi rari e non c'è nessun nome in comune. Su tutta la matrice in una volta: righe e colonne sono
+        gli insiemi di nomi."""
         pn = self.par["nomi"]
-        comuni = {w for w in a & b if self.peso(w) > 0}  # un nome comune (Ue, Italia) non dà bonus
-        ra, rb = self._rari(a), self._rari(b)
-        if any(not w.startswith("@") for w in comuni):
-            malus = 0
-        elif (ra or rb) and not a & b:
-            malus = pn["malus"]
-        elif not ra or not rb:  # da una parte c'è solo il coseno: "Donna accoltellata, arrestato il compagno"
-            malus = pn["malus_senza_nomi"]
-        else:  # in comune solo luoghi o nomi comuni, e nomi rari diversi ("Brasile, il Pil" e "Brasile, il Pcc")
-            malus = pn["malus_luoghi"] if any(not w.startswith("@") for w in ra | rb) else 0
-        return cos + pn["bonus"] * min(sum(map(self.peso, comuni)), pn["bonus_max"]) - malus
+        # nella matrice servono solo i nomi che stanno in almeno due insiemi; gli altri dicono solo se c'è un nome raro
+        conta = Counter(w for nomi in (righe if righe is colonne else [*righe, *colonne]) for w in nomi)
+        voc = [w for w, k in conta.items() if k > 1]
+        p = np.array([self.peso(w) for w in voc], np.float32)  # un nome comune (Ue, Italia) pesa 0: niente bonus
+        proprio = np.array([not w.startswith("@") for w in voc], bool)
+        rari = self._rari(conta)
+        ra, rb = np.array([[bool(x & rari)] for x in righe]), np.array([bool(x & rari) for x in colonne])
+        a, b = presenze(righe, voc), presenze(colonne, voc)
+        malus = np.select([(a * ((p > 0) & proprio)) @ b.T > 0,
+                           (ra | rb) & (a @ b.T == 0),
+                           ~ra | ~rb],  # da una parte c'è solo il coseno: "Donna accoltellata, arrestato il compagno"
+                          [0, pn["malus"], pn["malus_senza_nomi"]],
+                          pn["malus_luoghi"])  # in comune solo luoghi o nomi comuni ("Brasile, il Pil" e "Brasile, il Pcc")
+        return cos + (bonus or pn["bonus"]) * np.minimum((a * p) @ b.T, pn["bonus_max"]) - malus
 
     # --- passo 8: sotto-filoni ------------------------------------------------------------
-    def _membri(self, nodo):
-        """Vettori delle ultime storie di un sotto-filone, decodificati una volta sola finché non cambiano."""
+    def _media(self, nodo):
+        """Media non normalizzata dei vettori delle ultime storie: il prodotto con un vettore è la somiglianza
+        media con quelle storie, il prodotto fra due medie quella fra due sotto-filoni. Una volta sola finché
+        le storie non cambiano. Restituisce (media, numero di storie)."""
         vs = nodo.get("_vs", [])[-self.par["centro"]["ultime"]:]
-        chiave = (len(vs), vs[-1][0] if vs else None)
+        chiave = tuple((x[0], x[1][:16]) for x in vs)
         c = self._cache.get(nodo["id"])
         if not c or c[0] != chiave:
-            c = self._cache[nodo["id"]] = (chiave, np.stack([da_b64(x[1]) for x in vs]) if vs else None)
-        return c[1]
+            c = self._cache[nodo["id"]] = (chiave, np.mean([da_b64(x[1]) for x in vs], axis=0), len(vs))
+        return c[1:]
 
-    def _punteggi(self, st):
-        """Somiglianza media con le ultime storie di ogni sotto-filone (non con il centro, che in un gruppo
-        largo somiglia a tutto), più i nomi in comune."""
-        v = da_b64(st["v"])
-        nomi = self._nomi_storia(st)
-        out = []
-        for nodo in self.sotto_attivi():
-            m = self._membri(nodo)
-            if m is None:
-                continue
-            out.append((self.combina(float((m @ v).mean()), nomi, set(nodo.get("_nm", {}))), nodo))
-        out.sort(key=lambda x: -x[0])
-        return out
+    def _nomi_nodo(self, nodo):
+        """I nomi del sotto-filone che contano: quelli di una parte delle sue storie, non di una sola fra tante."""
+        minimo = self.par["firma"]["quota_nomi"] * len(nodo.get("_vs", []))
+        return {w for w, k in nodo.get("_nm", {}).items() if k >= minimo}
+
+    def _punteggi(self, storie):
+        """Per ogni storia, i sotto-filoni dal più vicino: somiglianza media con le ultime storie (non con il
+        centro, che in un gruppo largo somiglia a tutto) più i nomi in comune, meno il malus per chi non porta la firma
+        e uno che cresce a ogni raddoppio oltre la grandezza "grande", perché un gruppo largo attira."""
+        attivi = [n for n in self.sotto_attivi() if n.get("_vs")]
+        if not attivi or not storie:
+            return [[] for _ in storie]
+        cos = np.stack([da_b64(st["v"]) for st in storie]) @ np.stack([self._media(n)[0] for n in attivi]).T
+        nomi = [self._nomi_storia(st) for st in storie]
+        punti = self._combina(cos, nomi, [self._nomi_nodo(n) for n in attivi])
+        ns = np.array([n["ns"] for n in attivi])
+        punti = punti - self.par["firma"]["malus"] * ~in_comune(nomi, [n.get("_fk", []) for n in attivi]) \
+            - self.par["assegna"]["malus_grande"] * np.log2(np.maximum(ns / self.par["fusioni"]["grande"], 1))
+        punti = punti - self._freni(cos, [st.get("_cat") for st in storie], [self.categoria(n["id"]) for n in attivi])
+        return [[(float(r[i]), attivi[i]) for i in np.argsort(-r)[:10]] for r in punti]
+
+    def _freni(self, cos, righe, colonne):
+        """I malus per categorie diverse (non vieta: una storia di giustizia può stare in una vicenda politica, chiede
+        di più) e per testi troppo lontani: un nome in comune da solo non fa una vicenda."""
+        pa = self.par["assegna"]
+        return pa["malus_categoria"] * (np.array(righe, object)[:, None] != np.array(colonne, object)) + pa["malus_lontani"] * (cos < pa["cos_min"])
+
+    def categoria(self, x):
+        nodi = self.s["nodi"]
+        while nodi[x].get("gen") in nodi:
+            x = nodi[x]["gen"]
+        return x
 
     def _parenti(self, a, b):
         nodi = self.s["nodi"]
@@ -372,10 +482,9 @@ class Motore:
 
     def assegna_sotto(self):
         pa = self.par["assegna"]
-        for sid in sorted(self.cambiate, key=lambda i: self.s["storie"][i]["p"]):
-            st = self.s["storie"][sid]
+        storie = sorted((self.s["storie"][i] for i in self.cambiate), key=lambda st: st["p"])
+        for st, punti in zip(storie, self._punteggi(storie)):
             vecchi = {x["id"] for x in st["s"] if x["m"] in ("sicura", "incerta")}
-            punti = self._punteggi(st)
             nuovi = []
             if punti and punti[0][0] >= pa["sotto_incerta"]:
                 p0, n0 = punti[0]
@@ -436,13 +545,12 @@ class Motore:
         if viv:
             m = np.stack([da_b64(st["v"]) for st in viv])
             nomi = [self._nomi_storia(st) for st in viv]
-            sim = m @ m.T
-            for i in range(len(viv)):
-                for j in range(i + 1, len(viv)):
-                    sim[i, j] = sim[j, i] = self.combina(float(sim[i, j]), nomi[i], nomi[j])
+            cat, cos = [st.get("_cat") for st in viv], m @ m.T
+            sim = self._combina(cos, nomi, nomi) - self._freni(cos, cat, cat)
             for g in gruppi_medi(m, pv["gruppo"], sim):
                 gruppo = [viv[i] for i in g]
-                if len(gruppo) >= 2 or gruppo[0]["nf"] >= pv["fonti"]:
+                nucleo = sim[np.ix_(g, g)][np.triu_indices(len(g), 1)].max(initial=-1)  # le due storie più vicine
+                if nucleo >= pv["coppia"] or gruppo[0]["nf"] >= pv["fonti"]:
                     self._nasce(gruppo, gen=Counter(x["_fil"] for x in gruppo).most_common(1)[0][0])
             self._prova_esistenti([st for st in viv if st.get("_viv")])  # anche nei sotto-filoni appena nati
         for st in self.s["storie"].values():
@@ -454,8 +562,7 @@ class Motore:
 
     def _prova_esistenti(self, viv):
         pa = self.par["assegna"]
-        for st in viv:
-            punti = self._punteggi(st)
+        for st, punti in zip(viv, self._punteggi(viv)):
             if punti and punti[0][0] >= pa["sotto_incerta"]:
                 p0, n0 = punti[0]
                 st.pop("_viv", None)
@@ -487,7 +594,7 @@ class Motore:
     def figli(self, forza=False):
         pf = self.par["figli"]
         oggi = giorno(self.ora)
-        if not forza and (self.ora.weekday() != pf["giorno_settimana"] or self.s.get("figli_ultimo") == oggi):
+        if not forza and (not pf["attivi"] or self.ora.weekday() != pf["giorno_settimana"] or self.s.get("figli_ultimo") == oggi):
             return
         self.s["figli_ultimo"] = oggi
         con_figli = {n["gen"] for n in self.s["nodi"].values() if n["tipo"] == "sotto"}
@@ -519,40 +626,34 @@ class Motore:
 
     # --- fusioni -----------------------------------------------------------------------------
     def fusioni(self):
-        """Fusioni anche fra filoni e categorie diverse (punto 34): resta il sotto-filone con più storie."""
+        """Fusioni anche fra filoni e categorie diverse (punto 34), dalla coppia più vicina: resta il sotto-filone
+        con più storie. Il freno sta sul gruppo che ne risulta e sulla coesione più alta delle due."""
         pf = self.par["fusioni"]
         limite = iso(self.ora - timedelta(days=pf["giorni"]))
-        cambiato = True
-        while cambiato:
-            cambiato = False
-            attivi = [n for n in self.sotto_attivi() if n.get("_c") and (n["ultima"] or "") >= limite]
-            for i, a in enumerate(attivi):
-                for b in attivi[i + 1:]:
-                    if self._parenti(a["id"], b["id"]):
-                        continue
-                    na, nb = set(list(a.get("_nm", {}))[:10]), set(list(b.get("_nm", {}))[:10])
-                    cos = self._legame(a, b)
-                    stesso_nome = a["nome"] and a["nome"] == b["nome"] and cos >= pf["soglia_stesso_nome"]
-                    simili = cos >= max(pf["legame_min"], pf["rapporto"] * (self._coesione(a) + self._coesione(b)) / 2)
-                    if stesso_nome or simili or (len(self._rari(na) & self._rari(nb)) >= pf["nomi_min"] and self.combina(cos, na, nb) >= pf["soglia"]):
-                        resta, va = sorted([a, b], key=lambda n: (-n["ns"], n["nato"]))
-                        self._fondi(resta, va)
-                        cambiato = True
-                        break
-                if cambiato:
-                    break
-
-    def _legame(self, a, b):
-        """Somiglianza media fra le storie dei due sotto-filoni (collegamento medio, come nel vivaio):
-        il centro di un gruppo grande e misto somiglia a tutto, le sue storie no. Si fondono quando si
-        somigliano quasi quanto le storie di ciascuno fra loro (rapporto), mai sotto legame_min."""
-        return float((self._membri(a) @ self._membri(b).T).mean())
+        while True:
+            attivi = [n for n in self.sotto_attivi() if n.get("_vs") and (n["ultima"] or "") >= limite]
+            if len(attivi) < 2:
+                return
+            medie, k = zip(*map(self._media, attivi))
+            legame, k = np.stack(medie) @ np.stack(medie).T, np.array(k, float)
+            coes = np.array([self._coesione(n) for n in attivi])
+            tot, q = k[:, None] + k, k * k * np.diag(legame)
+            unita = (q[:, None] + q + 2 * k[:, None] * k * legame - tot) / (tot * (tot - 1))
+            ns, firme = np.array([n["ns"] for n in attivi]), [n.get("_fk", []) for n in attivi]
+            firma = in_comune(firme, firme)
+            va_bene = (unita >= np.where(firma, pf["coesione_firma"], pf["coesione_min"])) \
+                & (legame >= np.where(firma, pf["rapporto_firma"], pf["rapporto"]) * np.maximum(coes[:, None], coes)) \
+                & (firma | (ns[:, None] + ns <= pf["grande"]))
+            coppie = np.argwhere(np.triu(va_bene, 1))
+            coppie = [(i, j) for i, j in coppie[np.argsort(-legame[tuple(coppie.T)])] if not self._parenti(attivi[i]["id"], attivi[j]["id"])]
+            if not coppie:
+                return
+            self._fondi(*sorted((attivi[x] for x in coppie[0]), key=lambda n: (-n["ns"], n["nato"])))
 
     def _coesione(self, nodo):
         """Somiglianza media fra le storie dello stesso sotto-filone."""
-        m = self._membri(nodo)
-        k = len(m)
-        return float(((m @ m.T).sum() - k) / (k * (k - 1))) if k > 1 else 1.0
+        m, k = self._media(nodo)
+        return float((k * (m @ m) - 1) / (k - 1)) if k > 1 else 1.0
 
     def _fondi(self, vecchio, giovane):
         nodi = self.s["nodi"]
@@ -590,81 +691,141 @@ class Motore:
     # --- nomi -------------------------------------------------------------------------------
     def nomi(self):
         for nodo in self.sotto_attivi():
-            if not nodo.get("_nf"):
+            self._filone_a_maggioranza(nodo)
+            segno = [x[0] for x in nodo.get("_vs", [])] + nodo.get("_fk", [])
+            if self._nominati.get(nodo["id"]) != segno:  # solo se le storie o la firma sono cambiate
+                self._nominati[nodo["id"]] = segno
                 self._nomina(nodo)
 
-    def _titoli_nodo(self, nodo):
-        return [x[2] for x in nodo.get("_vs", []) if len(x) > 2 and x[2]]
-
     def _nomina(self, nodo):
-        """Nome a regole (punti 37-41): tema e luogo, tema e nome, nome proprio, testa del titolo."""
+        """Firma, bollettino, parole e, finché non è fisso, il nome a regole (punto 46): firma e tema, tema e luogo,
+        firma di almeno due parole, altrimenti il titolo della storia più coperta. Mai il solo nome di un paese,
+        mai un nome già preso da un altro sotto-filone."""
         vs = [x for x in nodo.get("_vs", []) if len(x) > 2 and x[2]]
         if not vs:
             nodo["nome"] = nodo["nome"] or "Senza nome"
             return
-        titoli = [x[2] for x in vs]
-        meta_tema = (len(titoli) + 1) // 2
-        meta = 1 if len(titoli) == 1 else max(2, meta_tema)  # luoghi e nomi: almeno due storie
-        temi, luoghi, propri, forme, ordine = Counter(), Counter(), Counter(), {}, {}
+        pn, n, storie = self.par["nomi"], len(vs), self.s["storie"]
+        temi, luoghi, forme = Counter(), Counter(), {}
+        for x in vs:
+            low = " " + senza_accenti(x[2].lower())
+            temi.update(nome for nome, ps in self.temi if any(" " + p in low for p in ps))
+            luoghi.update(set(self.luoghi.trova(x[2])) - {"ue"})
+            for ws in self._gruppi(x[2]):
+                propri = [w for w in ws if senza_accenti(w.lower()) not in self.comuni]  # "Caso De Gennaro": De Gennaro
+                if propri:
+                    forme.setdefault(senza_accenti(ws[-1].lower()), Counter())[" ".join(propri if len(propri) < 4 else propri[-1:])] += 1
         gen = self.s["nodi"].get(nodo.get("gen") or "", {})
         padre = set(parole(gen.get("nome", ""))) if gen.get("tipo") == "sotto" else set()
-        for t in titoli:
-            low = " " + senza_accenti(t.lower())
-            temi.update([nome for nome, ps in self.temi if any(" " + p in low for p in ps)])
-            luoghi.update(set(self.luoghi.trova(t)) - {"ue"})
-            nomi = set()
-            for g in nomi_maiuscoli(t, inizio=True):
-                ws = [w for w in g.split() if w not in padre and not self.luoghi.e_luogo(w)]
-                while ws and ws[0] in LEGANTI:
-                    ws.pop(0)
-                while ws and ws[-1] in LEGANTI:
-                    ws.pop()
-                g = " ".join(ws)
-                if g and not self.luoghi.e_luogo(g) and senza_accenti(g.lower()) not in VUOTE | self.comuni and len(g) > 2:
-                    k = senza_accenti(g.lower())
-                    nomi.add(k)
-                    forme.setdefault(k, g)
-                    ordine.setdefault(k, len(ordine))
-            if "ue" in self.luoghi.trova(t):
-                nomi.add("ue"); forme.setdefault("ue", "Ue")
-            propri.update(sorted(nomi))
-        ordine.setdefault("ue", len(ordine))
-        tema = max((k for k in temi if temi[k] >= meta_tema and k not in padre), key=lambda k: (temi[k], -[n for n, _ in self.temi].index(k)), default=None)
-        luogo = max((k for k, c in luoghi.items() if c >= meta), key=lambda k: (luoghi[k], k != "it"), default=None)
-        nome1 = [forme[k] for k in sorted((k for k in propri if propri[k] >= meta), key=lambda k: (-propri[k], ordine[k]))][:2]
-        maxc = self.par["nomi"]["max_caratteri"]
-        if padre and tema:  # un figlio prende solo ciò che lo distingue dal genitore
-            nome = tema
-        elif tema and luogo and not padre:
-            nome = f"{tema} {self.luoghi.preposizione(luogo)}"
-        elif tema and nome1 and not padre:
-            nome = f"{tema} {nome1[0]}"
-        elif nome1 and not padre:
-            nome = nome1[0] if len(nome1) == 1 or len(", ".join(nome1)) > maxc else ", ".join(nome1)
-        elif luogo and not padre:
-            nome = self.luoghi.nome(luogo)
-        elif tema:
-            nome = tema
-        else:
-            c = self.centro(nodo)
-            centrale = max(vs, key=lambda x: float(np.dot(c, da_b64(x[1])))) [2] if c is not None else titoli[-1]
-            testa = re.split(r"[,:;«»\"“”]| - ", centrale)[0].strip(" '")
-            ws = testa.split()
-            ws = ws if 2 <= len(ws) <= 7 else centrale.split()[:7]
-            while len(ws) > 2 and ws[-1].lower() in VUOTE | LEGANTI:
-                ws.pop()
-            nome = " ".join(ws)
-        nome = nome[:1].upper() + nome[1:]
-        if len(nome) > maxc:
-            ws = nome[:maxc].rsplit(" ", 1)[0].split()
-            while len(ws) > 2 and ws[-1].lower() in VUOTE | LEGANTI:
-                ws.pop()
-            nome = " ".join(ws)
-        nodo["nome"] = nome
-        if len(titoli) >= self.par["nomi"]["fisso_dopo"]:
-            nodo["_nf"] = True
-        parole_f = nome1 + [self.luoghi.nome(k) for k, c in luoghi.most_common(3) if c >= 2] + [t.lower() for t, c in temi.most_common(2) if c >= 2]
-        nodo["parole"] = list(dict.fromkeys(parole_f))[:6]
+        minimo = max(min(n, 2), pn["quota_tema"] * n)
+        ordine = [nome for nome, _ in self.temi]
+        temi = sorted((t for t, k in temi.items() if k >= minimo and t not in padre), key=lambda t: (-temi[t], ordine.index(t)))
+        luogo = max((c for c, k in luoghi.items() if k >= minimo), key=lambda c: (luoghi[c], c != "it"), default=None)
+        firma = [max(forme[w], key=lambda f: (forme[w][f], len(f))) if w in forme else w.capitalize() for w in nodo.get("_fk", [])]
+        giorni = {x[3][:10] for x in vs if len(x) > 3}
+        serie = next((t for t in temi if t in self.ricorrenti), None) if len(giorni) >= pn["serie_giorni"] else None
+        fisso = nodo.get("_nf") and bool(serie) == nodo.get("serie", False)
+        nodo.update(firma=(firma + ([self.luoghi.nome(luogo)] if luogo not in (None, "it") else []))[:self.par["firma"]["max"]], serie=bool(serie))
+        nodo["parole"] = list(dict.fromkeys(firma + [self.luoghi.nome(c) for c, k in luoghi.most_common(3) if k >= 2] + [t.lower() for t in temi[:2]]))[:6]
+        if fisso:
+            return
+        tema = next((t for t in temi if senza_accenti(t.lower()) not in nodo.get("_fk", [])), None)
+        prove = [serie]
+        if padre:  # un figlio prende solo ciò che lo distingue dal genitore
+            prove.append(tema)
+        elif tema and firma:
+            prove.append(f"{tema} {firma[0]}")
+        elif tema and luogo:
+            prove.append(f"{tema} {self.luoghi.preposizione(luogo)}")
+        prove += [f for f in firma if " " in f] + [", ".join(firma[:2])] * (len(firma) > 1)
+        c = self.centro(nodo)
+        peso = lambda x: (any(w in senza_accenti(x[2].lower()) for w in nodo.get("_fk", [])), storie.get(x[0], {}).get("nf", 1), storie.get(x[0], {}).get("tl") == "it", float(c @ da_b64(x[1])))
+        prove += [taglia(x[2], pn["max_caratteri"]) for x in sorted(vs, key=peso, reverse=True)]
+        piatto = lambda x: senza_accenti((x or "").lower())
+        presi = {piatto(x["nome"]) for x in self.sotto_attivi() if x is not nodo}
+        nome = next((x for x in prove if x and piatto(x) not in presi), prove[-1])
+        nodo["nome"] = nome[:1].upper() + nome[1:]
+        nodo["_nf"] = n >= pn["fisso_dopo"]
+
+    # --- tappe, legami, peso --------------------------------------------------------------------
+    def racconta(self):
+        """Il filo di ogni sotto-filone: tappe nel tempo, legami con gli altri, peso delle ultime ore."""
+        for nodo in self.sotto_attivi():
+            if nodo.get("_vs"):
+                self._tappe(nodo)
+                self._peso(nodo)
+        self._legami()
+
+    def _tappe(self, nodo):
+        """Inizio, ultima storia e in mezzo quelle che aggiungono di più: diverse dalle tappe già scelte, lontane
+        nel tempo, con più fonti. Quelle le cui storie non sono più nello stato restano fra le candidate."""
+        pt, storie = self.par["tappe"], self.s["storie"]
+        tutte = {x["id"]: x for x in nodo.get("tappe", [])}
+        for x in nodo["_vs"]:
+            st = storie.get(x[0])
+            if st:
+                tutte[x[0]] = {"id": x[0], "t": st["t"], "tl": st["tl"], "d": st["p"], "nf": st["nf"], **({"it": x[2]} if st["tl"] != "it" else {})}
+        via = set(self.s.get("via", []))
+        tutte = sorted((x for x in tutte.values() if x["id"] not in via), key=lambda x: (x["d"], x["id"]))
+        nodo["tappe"] = []
+        if not tutte:  # storie già uscite dallo stato prima che ci fossero le tappe
+            return
+        vett = {x[0]: da_b64(x[1]) for x in nodo["_vs"]}
+        v = np.stack([vett.get(x["id"], np.zeros(384, np.float32)) for x in tutte])
+        nuovo, t = 1 - v @ v.T, np.array([da_iso(x["d"]).timestamp() for x in tutte])
+        lontano = abs(t[:, None] - t) / max(1.0, t[-1] - t[0])
+        fonti = np.array([min(x["nf"], pt["fonti_piene"]) for x in tutte]) / pt["fonti_piene"]
+        scelte = list(dict.fromkeys([0, len(tutte) - 1]))
+        while len(scelte) < min(pt["max"], len(tutte)):
+            diverso = nuovo[:, scelte].min(axis=1)
+            punti = np.where(diverso >= pt["nuovo_min"], diverso + lontano[:, scelte].min(axis=1) + pt["peso_fonti"] * fonti, -1)
+            punti[scelte] = -1
+            if punti.max() < 0:
+                break
+            scelte.append(int(punti.argmax()))
+        nodo["tappe"] = [tutte[i] for i in sorted(scelte)]
+
+    def _peso(self, nodo):
+        """Da 0 a 1: fonti, lingue e storie delle ultime ore, ognuna fino a un pieno."""
+        pp, da = self.par["peso"], iso(self.ora - timedelta(hours=self.par["peso"]["ore"]))
+        fresche = [st for x in nodo["_vs"] if (st := self.s["storie"].get(x[0])) and st["u"] >= da]
+        ns = [n for st in fresche for i in st["n"] if (n := self.s["notizie"].get(i))]
+        quanti = {"fonti": len({n["f"] for n in ns}), "lingue": len({n["l"] for n in ns}), "storie": len(fresche)}
+        nodo["peso"] = round(sum(quota * min(1, quanti[k] / pieno) for k, (quota, pieno) in pp["voci"].items()), 3)
+
+    def _legami(self):
+        """Legami fra sotto-filoni con nomi in comune e storie vicine. Chi nasce mentre l'altro è già in corso, da una
+        storia che gli somiglia, viene da quello (da, a); altrimenti sono collegati (con). La data è della storia ponte."""
+        pl = self.par["legami"]
+        nodi = [n for n in self.sotto_attivi() if n.get("tappe")]
+        for n in nodi:
+            n["legami"] = []
+        if len(nodi) < 2:
+            return
+        medie = np.stack([self._media(n)[0] for n in nodi])
+        nomi = [self._nomi_nodo(n) for n in nodi]
+        voc = sorted({w for x in nomi for w in x if not w.startswith("@")})
+        a = presenze(nomi, voc)
+        vicini = medie @ medie.T
+        punti = np.triu(np.where((vicini >= pl["somiglianza_min"]) & ((a * np.array([self.peso(w) for w in voc], np.float32)) @ a.T >= pl["nomi_min"]), vicini, 0), 1)
+        coppie = np.argwhere(punti)
+        for i, j in coppie[np.argsort(-punti[tuple(coppie.T)], kind="stable")]:
+            prima, dopo = sorted((nodi[i], nodi[j]), key=lambda n: (n["tappe"][0]["d"], n["id"]))
+            if self._parenti(prima["id"], dopo["id"]) or max(len(prima["legami"]), len(dopo["legami"])) >= pl["max"]:
+                continue
+            nascita = da_iso(dopo["tappe"][0]["d"])
+            date = {x[0]: self.s["storie"].get(x[0], {}).get("p", x[3]) for n in (prima, dopo) for x in n["_vs"]}
+            sim = np.stack([da_b64(x[1]) for x in prima["_vs"]]) @ np.stack([da_b64(x[1]) for x in dopo["_vs"]]).T
+            primi = [k for k, x in enumerate(dopo["_vs"]) if da_iso(date[x[0]]) - nascita <= timedelta(days=pl["giorni_nascita"])]
+            fonte = [k for k, x in enumerate(prima["_vs"]) if timedelta(0) <= nascita - da_iso(date[x[0]]) <= timedelta(days=pl["giorni_prima"])]
+            nasce = fonte and primi and nascita - da_iso(prima["tappe"][0]["d"]) >= timedelta(days=pl["giorni_nascita"]) and sim[np.ix_(fonte, primi)].max() >= pl["ponte_min"]
+            if nasce:
+                ponte = prima["_vs"][fonte[int(sim[np.ix_(fonte, primi)].max(axis=1).argmax())]][0]
+            else:
+                k, h = divmod(int(sim.argmax()), sim.shape[1])
+                ponte = max(prima["_vs"][k][0], dopo["_vs"][h][0], key=lambda x: date[x])
+            prima["legami"].append({"id": dopo["id"], "tipo": "a" if nasce else "con", "d": date[ponte]})
+            dopo["legami"].append({"id": prima["id"], "tipo": "da" if nasce else "con", "d": date[ponte]})
 
     # --- archivio -------------------------------------------------------------------------------
     def archivia(self):
@@ -697,8 +858,9 @@ class Motore:
         self.filoni_paese()
         self.reg["senza_posto"] = []  # solo quelle del giro, non tutto il pregresso
         nodi = self.s["nodi"]
-        for k in [k for k, n in nodi.items() if n["tipo"] == "sotto"]:
-            del nodi[k]
+        tolti = [n for n in nodi.values() if n["tipo"] == "sotto" and (n["ultima"] or "") >= inizio]  # chi tace da prima resta com'è
+        for n in tolti:
+            del nodi[n["id"]]
         self.s["freq"], self.s["figli_ultimo"], self._cache = {}, None, {}
         ordine = sorted(storie.values(), key=lambda x: x["p"])
         for st in ordine:
@@ -720,6 +882,13 @@ class Motore:
             self.nomi()
             t = self.ora
         self.ora, self.cambiate = fine, set(storie)
+        # le tappe di prima del pregresso passano al sotto-filone nuovo che ha più storie di quello vecchio
+        di = {x[0]: n["id"] for n in self.sotto_attivi() for x in n.get("_vs", [])}
+        for n in tolti:
+            eredi = Counter(di[x[0]] for x in n.get("_vs", []) if x[0] in di)
+            if eredi:
+                erede = nodi[eredi.most_common(1)[0][0]]
+                erede["tappe"] = erede.get("tappe", []) + [t for t in n.get("tappe", []) if t["d"] < inizio]
         self.s["ricostruito"] = pr["versione"]
         self.reg["ricostruito"] = {"versione": pr["versione"], "sotto": len(self.sotto_attivi()), "tolte_o_unite": len(via)}
 
@@ -734,14 +903,14 @@ class Motore:
         tempi = np.array([da_iso(st["p"]).timestamp() for st in elenco])
         fine = np.array([da_iso(st["u"]).timestamp() for st in elenco])
         vive = np.ones(len(elenco), bool)
-        minimo = ps["soglia_nomi"] - self.par["nomi"]["bonus"] * self.par["nomi"]["bonus_max"]
+        minimo = ps["soglia_nomi"] - ps["bonus_nomi"] * self.par["nomi"]["bonus_max"]
         for i, st in enumerate(elenco):
             sim = m[:i] @ m[i]
             cand = np.flatnonzero(vive[:i] & (abs(tempi[i] - fine[:i]) < ps["finestra_ore"] * 3600) & (sim >= minimo))
             nomi, best, bs = self._nomi_storia(st), None, 0
             for j in cand:
                 cos = float(sim[j])
-                p = self.combina(cos, nomi, self._nomi_storia(elenco[j]))
+                p = self.combina(cos, nomi, self._nomi_storia(elenco[j]), ps["bonus_nomi"])
                 if (cos >= ps["soglia"] or p >= ps["soglia_nomi"]) and p > bs:
                     best, bs = j, p
             if best is None:
@@ -765,11 +934,18 @@ class Motore:
         sotto = [n for n in self.sotto_attivi() if n.get("_vs")]
         storie = self.s["storie"].values()
         coes = [self._coesione(n) for n in sotto if len(n["_vs"]) > 1]
+        nomi = Counter(n["nome"] for n in sotto)
+        ids = {n["id"] for n in sotto}
+        poste = [(st, x["id"]) for st in storie for x in st["s"] if x["id"] in ids]
         self.reg["misure"] = {"sotto": len(sotto), "piu_grande": max((n["ns"] for n in sotto), default=0),
                               "da_due": sum(n["ns"] == 2 for n in sotto),
-                              "poco_coesi": sum(c < self.par["fusioni"]["legame_min"] for c in coes),
+                              "poco_coesi": sum(c < self.par["fusioni"]["coesione_min"] for c in coes),
                               "coesione_media": round(float(np.mean(coes)), 3) if coes else None,
-                              "storie_piu_fonti": round(sum(st["nf"] >= 2 for st in storie) / max(1, len(storie)), 4)}
+                              "storie_piu_fonti": round(sum(st["nf"] >= 2 for st in storie) / max(1, len(storie)), 4),
+                              "tre_fonti": sum(st["nf"] >= 3 for st in storie),
+                              "in_vicende": round(len({st["id"] for st, _ in poste}) / max(1, len(storie)), 4),
+                              "nomi_ripetuti": sum(k > 1 for k in nomi.values()),
+                              "categoria_diversa": round(sum(self.categoria(x) != st.get("_cat") for st, x in poste) / max(1, len(poste)), 4)}
 
     def esegui(self, nuove, vett, figli_forza=False):
         self.raggruppa(nuove, vett)
@@ -781,6 +957,7 @@ class Motore:
         self.fusioni()
         self.figli(figli_forza)
         self.nomi()
+        self.racconta()
         self.archivia()
         self.misure()
         return self.cambiate
@@ -788,25 +965,30 @@ class Motore:
 
 def gruppi_medi(m, soglia, sim=None):
     """Raggruppamento gerarchico a collegamento medio sulla somiglianza del coseno.
-    Si fermano le unioni quando la somiglianza media fra gruppi scende sotto la soglia."""
-    gruppi = [[i] for i in range(len(m))]
-    sim = m @ m.T if sim is None else sim
-    s = sim.copy().astype(np.float64)
-    np.fill_diagonal(s, -np.inf)
-    vivi = list(range(len(m)))
-    dim = {i: 1 for i in vivi}
-    while len(vivi) > 1:
-        sub = s[np.ix_(vivi, vivi)]
-        k = int(np.argmax(sub))
-        a, b = vivi[k // len(vivi)], vivi[k % len(vivi)]
-        if sub.flat[k] < soglia:
-            break
-        na, nb = dim[a], dim[b]
-        for c in vivi:
-            if c not in (a, b):
-                s[a, c] = s[c, a] = (s[a, c] * na + s[b, c] * nb) / (na + nb)
-        gruppi[a] += gruppi[b]
-        gruppi[b] = []
-        dim[a] = na + nb
-        vivi.remove(b)
-    return [g for g in gruppi if g]
+    Si fermano le unioni quando la somiglianza media fra gruppi scende sotto la soglia: per questo due elementi
+    possono finire insieme solo se li collega una catena di coppie sopra la soglia, e si lavora isola per isola."""
+    sim = (m @ m.T if sim is None else sim).astype(np.float64)
+    np.fill_diagonal(sim, -np.inf)
+    gruppi, restano = [], np.ones(len(sim), bool)
+    for primo in range(len(sim)):
+        if not restano[primo]:
+            continue
+        isola, bordo = [primo], [primo]
+        restano[primo] = False
+        while bordo:
+            bordo = np.flatnonzero((sim[bordo] >= soglia).any(axis=0) & restano).tolist()
+            restano[bordo] = False
+            isola += bordo
+        isola.sort()
+        s, parti = sim[np.ix_(isola, isola)], [[i] for i in isola]
+        while len(parti) > 1:
+            a, b = sorted(divmod(int(np.argmax(s)), len(parti)))
+            if s[a, b] < soglia:
+                break
+            na, nb = len(parti[a]), len(parti[b])
+            s[a] = s[:, a] = (s[a] * na + s[b] * nb) / (na + nb)
+            s[a, a] = -np.inf
+            s = np.delete(np.delete(s, b, 0), b, 1)
+            parti[a] += parti.pop(b)
+        gruppi += parti
+    return sorted(gruppi)
