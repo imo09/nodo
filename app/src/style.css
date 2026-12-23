@@ -549,7 +549,7 @@ body[data-rotta="impostazioni"] .barra,body[data-rotta="fonti"] .barra,body[data
 .al-largo .ar{grid-template-columns:minmax(0,1fr)}
 .al-largo .al-asse{grid-template-columns:minmax(0,1fr)}
 .al-largo .al-anno{display:none}
-.al-largo .al-t{color:var(--t2)}.al-largo .al-nome{left:14px;color:var(--tx);font-weight:600}
+.al-largo .al-t{color:var(--t2)}.al-largo .al-t.dx{left:auto;max-width:300px;margin-right:16px;padding:0 4px;background:var(--ca);z-index:2}.al-largo .al-nome{left:14px;color:var(--tx);font-weight:600}
 /* pagina della vicenda e schede di Oggi */
 .nd-guida{display:flex;align-items:center;gap:10px;min-width:0}
 .nd-frecce{display:inline-flex;gap:4px}

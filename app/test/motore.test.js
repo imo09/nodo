@@ -178,6 +178,7 @@ test('righe dell\'albero: vive nella finestra, le più coperte entro il limite, 
   assert.ok(!id(righe()).includes('legge') && id(righe({ filtro: 'tutti' })).includes('legge'));
   // titoli: dall'ultimo all'indietro, solo dove c'è posto
   assert.deepEqual(Motore.posti([10, 50, 55, 97], { titolo_min: 13, titolo_max: 36 }), [{ i: 3, da: 61, a: 97, dx: true }, { i: 0, da: 10, a: 61 }]);
+  assert.deepEqual(Motore.posti([92, 97], { titolo_min: 13, titolo_max: 36 }), [], 'senza posto resta il nome');
 });
 
 test('lingue e fonti: traduzione segnalata, lingue nascoste, fonti spente', () => {

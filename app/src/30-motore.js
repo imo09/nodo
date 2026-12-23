@@ -338,13 +338,13 @@ const Motore = (() => {
     return out;
   }
   /** Titoli sopra la linea: dal più recente all'indietro, solo dove c'è posto. x in centesimi della larghezza.
-      Restituisce [{i, da, a, dx}]: indice, inizio e fine dello spazio, dx se il titolo sta a sinistra del suo punto. */
+      Restituisce [{i, da, a, dx}]: indice, inizio e fine dello spazio, dx se il titolo sta a sinistra del suo punto (mai oltre l'inizio del ramo). */
   function posti(xs, par) {
     const out = [];
     let fine = 100;
     for (let i = xs.length - 1; i >= 0; i--) {
       if (fine - xs[i] >= par.titolo_min) { out.push({ i, da: xs[i], a: fine }); fine = xs[i]; }
-      else if (i === xs.length - 1) { fine = Math.max(0, xs[i] - par.titolo_max); out.push({ i, da: fine, a: xs[i], dx: true }); }
+      else if (i === xs.length - 1 && xs[i] - xs[0] >= par.titolo_min) { fine = Math.max(xs[0], xs[i] - par.titolo_max); out.push({ i, da: fine, a: xs[i], dx: true }); }
     }
     return out;
   }
