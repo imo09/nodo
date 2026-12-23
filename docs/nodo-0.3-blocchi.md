@@ -79,6 +79,12 @@ Ogni blocco è pensato per riempire una chat senza traboccare. In parallelo da s
 33. **Serve**: abilitare huggingface.co nella chat.
 34. **Stato**: [fatto] il 23 dic 2026; esito, misure e limiti in `docs/prove.md`. Traduzione sostituita lo stesso giorno [fatto] (errori dal 21,00% al 10,00%); somiglianza da valutare in un blocco a parte [proposto] (filone giusto dal 66,48% al 75,42%).
 
+### Cambio della traduzione (raccoglitore, dopo il 6)
+
+34 bis. **Cosa**: un solo modello OPUS per inglese, francese, spagnolo e tedesco al posto di quattro. Le notizie già tradotte restano come sono, `ricostruzione.versione` non cambia.
+34 ter. **File**: `scia_raccoglitore/modelli.py`, `raccoglitore/strumenti/prova_modelli.py` e i suoi voti. Non tocca motore, parametri, app né il modello di somiglianza.
+34 quater. **Stato**: [fatto] il 23 dic 2026; primo giro vero senza errori, 75,20 secondi. Misure e durata a regime nella sezione 14 di `docs/handoff-0.3-avvio.md`.
+
 ### Blocco 7 - Dopo
 
 35. **Riavvolgi** [proposto]: cursore del tempo sull'albero.
