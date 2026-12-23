@@ -1,10 +1,10 @@
-# nodo (già scia) - istruzioni di realizzazione (v0.10, 23/12/2026)
+# nodo (già scia) - istruzioni di realizzazione (v0.11, 23/12/2026)
 
 App **nautargo** che mette in ordine da sola le notizie serie: politica, esteri, economia, giustizia, cronaca e pochi altri ambiti. Le raccoglie dai feed aperti delle testate, le raggruppa in storie e le appende a un albero di categorie, filoni e sotto-filoni, lungo una linea del tempo.
 
 Lettori: chi realizza (tutto il documento) e Simo (sezioni A e T, più i passi a lui indirizzati).
 
-Novità della v0.10 (blocco 4 della 0.3): albero di tutte le categorie con filtri e tre finestre di tempo, Oggi a sezioni, tappe e legami nella pagina della vicenda, vicende ferme in un file a parte (punti 53, 58, 67, 69, 74, 77-79, 84). Novità della v0.9 (blocco 2 della 0.3): vicende più strette, firma, bollettini, tappe, legami e peso (punti 39, 41-46 bis, 51, 58). Novità della v0.8 (blocco 3 della 0.3): tre aspetti con il loro segno (punti 90, 100-103), guscio del computer a tre riquadri senza colonna di sinistra (punto 84), comandi sulle righe dell'albero (punto 67), "vicenda" al posto di "sotto-filone" nell'interfaccia (punto 26). Novità della v0.7: raggruppamenti rivisti sui dati veri e pregresso ricostruito (punti 39, 41, 45, 45 bis); ora dell'ultimo giro spiegata (punto 73). Novità della v0.6 (0.2 realizzata): nome e marchio nodo, categoria Mondo e filoni per paese, niente stati, albero degli eventi, letti e selezione, pannelli ridimensionabili. Dettagli e motivi in `docs/scia-0.2-istruzioni.md` e `docs/scia-0.2-analisi-copia.md`; dove questo file e quelli divergono, vale questo file.
+Novità della v0.11 (blocco 5, chiusura della 0.3): sul telefono barra con Albero, Preferiti e Cerca, albero a elenco, dettaglio in un foglio dal basso, grafico ruotando il telefono (punti 62, 67, 73-79, 84, 86, 125). Novità della v0.10 (blocco 4 della 0.3): albero di tutte le categorie con filtri e tre finestre di tempo, Oggi a sezioni, tappe e legami nella pagina della vicenda, vicende ferme in un file a parte (punti 53, 58, 67, 69, 74, 77-79, 84). Novità della v0.9 (blocco 2 della 0.3): vicende più strette, firma, bollettini, tappe, legami e peso (punti 39, 41-46 bis, 51, 58). Novità della v0.8 (blocco 3 della 0.3): tre aspetti con il loro segno (punti 90, 100-103), guscio del computer a tre riquadri senza colonna di sinistra (punto 84), comandi sulle righe dell'albero (punto 67), "vicenda" al posto di "sotto-filone" nell'interfaccia (punto 26). Novità della v0.7: raggruppamenti rivisti sui dati veri e pregresso ricostruito (punti 39, 41, 45, 45 bis); ora dell'ultimo giro spiegata (punto 73). Novità della v0.6 (0.2 realizzata): nome e marchio nodo, categoria Mondo e filoni per paese, niente stati, albero degli eventi, letti e selezione, pannelli ridimensionabili. Dettagli e motivi in `docs/scia-0.2-istruzioni.md` e `docs/scia-0.2-analisi-copia.md`; dove questo file e quelli divergono, vale questo file.
 
 Legenda: **[deciso]** scelto da Simo. **[proposto]** scelta di questo documento: chi esegue la realizza così finché Simo non la cambia. **[da verificare]** da controllare sulla fonte ufficiale o con una prova prima di fissarla nel codice.
 
@@ -130,7 +130,7 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 ## G. App
 
 61. **Tecnica** [proposto]: JavaScript semplice, nessuna libreria. Un solo `index.html` più service worker, manifest, icone e font, costruito da sorgenti numerati con `build.js`, come nembo. Regola di sicurezza (CSP) senza origini esterne: tutto sta sullo stesso sito.
-62. **Moduli**: `00-util`, `10-dati` (indice, pezzi, cache), `20-archivio` (IndexedDB), `30-motore` (stati, fermo, viste, correzioni; nessun accesso al DOM, provato da solo), `40-albero`, `50-icone`, `60-ui`, `70-guida` (testi), `80-app`.
+62. **Moduli**: `00-util`, `10-dati` (indice, pezzi, cache), `20-archivio` (IndexedDB), `30-motore` (stati, fermo, viste, correzioni; nessun accesso al DOM, provato da solo), `40-albero` (disegno dei rami, elenco del telefono), `50-icone`, `60-ui`, `70-guida` (testi), `80-app`.
 63. **Archivio**: notizie, storie, nodi, scelte (seguiti, stelle, rinomine, spostamenti, tolte, note, parole, visti, separati, primo avvio), impostazioni (anche aspetto, disposizione e misure dei riquadri). Le storie dei rami seguiti o con stella restano per sempre, le altre 30 giorni.
 64. **Aggiornamento**: all'apertura e ogni N minuti (impostazione) scarica `indice.json`, poi solo i pezzi mancanti; dopo più di 2 giorni di assenza usa i riassunti giornalieri. Periodic Background Sync dove esiste (Chrome con app installata, frequenza decisa dal browser); su iPhone all'apertura.
 65. **Fermo** [tolto nella 0.2].
@@ -140,13 +140,8 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
     - (b) "Sposta" su una storia: scegli il nodo, o sul computer la trascini su una riga dell'albero;
     - (c) "Togli da qui";
     - (d) nel menu dei nodi: Rinomina, Unisci con, Sposta in, Segna come letto, Segui o Non seguire, Nascondi, Esporta in Markdown;
-    - (e) sulle righe dell'albero: stella, menu a tre puntini (anche sulla categoria, con Segna come letta), selezione multipla (Ctrl o Cmd, Maiuscole, Seleziona), Segna come letti, Sposta in, Unisci, trascinamento (sotto-filone su filone o sotto-filone, filone su categoria) con Annulla, anche fra categorie diverse;
+    - (e) sulle righe dell'albero: stella, menu a tre puntini (anche sulla categoria, con Segna come letta), selezione multipla (Ctrl o Cmd, Maiuscole, Seleziona), Segna come letti, Sposta in, Unisci, trascinamento (sotto-filone su filone o sotto-filone, filone su categoria) con Annulla, anche fra categorie diverse. Sull'elenco del telefono ci sono stella, Seleziona e il menu della categoria; il menu di filoni e sotto-filoni è nella testa del foglio;
     - (f) Separa su un sotto-filone unito in automatico, solo sul dispositivo.
-    - (a) "Giusto" sulla storia incerta: per te diventa sicura;
-    - (b) "Sposta" su una storia: scegli il nodo, o sul computer la trascini sull'esploratore;
-    - (c) "Togli da qui";
-    - (d) nel menu dei nodi: Rinomina, Unisci con, Sposta in, Segui o Non seguire, Nascondi, Aspetta fino al, Esporta in Markdown;
-    - (e) Annulla per chiusure e riaperture automatiche, in Oggi e nel nodo.
 68. **Impara dalle correzioni** (sul dispositivo): una storia nuova con somiglianza di almeno 0,75 a una che hai spostato da A a B va anche lei in B; se somiglia a una che hai tolto da A, non entra in A.
 69. **Oggi**: sotto-filoni seguiti con storie arrivate dopo l'ultima volta che li hai visti, ordinati per `peso` e poi per ora, e "Segna tutto come letto". I bollettini (`serie`) restano fuori. Frase in cima costruita dai dati.
 70. **Ricerca**: nei nomi dei nodi e nei titoli delle storie salvate, anche in quelli tradotti.
@@ -155,17 +150,19 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
 
 ## H. Schermate
 
-73. **Telefono** (prove a 360 x 640 e 390 x 844): barra in basso Oggi, Seguiti, Preferiti, Esplora; in alto il logo, l'ora dell'ultimo giro su GitHub (con la data se non è di oggi) con il pulsante i che la spiega, e Impostazioni.
+73. **Telefono** (prove a 360 x 640 e 390 x 844) [deciso]: si apre su Oggi; barra in basso Albero, Preferiti, Cerca; a Oggi si torna dal logo o dal primo pulsante di Albero [proposto]; in alto il logo, l'ora dell'ultimo giro su GitHub (con la data se non è di oggi) con il pulsante i che la spiega, e Impostazioni.
 74. **Oggi**: data, frase-risposta, schede in tre sezioni: Si muove, Nuove, Riprese dopo una pausa (ferme da almeno `oggi.pausa_giorni`, 7), al massimo `oggi.per_sezione` (10) per volta. Scheda: titolo di oggi, filo dei 30 giorni, ora, fonti, giorno della vicenda, storie nuove, tappa precedente. Sul computer si chiama Novità.
-75. **Seguiti**: albero seguito con filtri (Tutti, Nuove, stella), Seleziona e "Segui altro" verso Esplora.
-76. **Esplora**: ricerca, "Nate oggi" (sotto-filoni nuovi, con stella e Segui), le nove categorie con icona colorata, conteggi e stato (seguita, in parte, Segui).
+75. **Albero sul telefono** [deciso]: elenco prima del grafico. In cima i filtri e le finestre del punto 78, poi Oggi con il numero di vicende mosse, poi un pulsante per categoria (chiusi in apertura) che si apre su filoni e sotto-filoni, le stesse righe dell'albero del computer con "5 di 44"; ogni riga ha numero di storie, ultima data, "nuova" o non lette, stella. In fondo "Segui altro" porta a Cerca.
+    - (a) **Foglio** [deciso]: filone, sotto-filone, storia ed elenco completo salgono dal basso sopra la schermata da cui si viene, che resta dov'era con la riga scelta in vista. Si trascina dalla testa fra tre altezze (`app.foglio.quote`); sotto la prima si chiude. Anche con un tocco sulla presa, le frecce su e giù, Esc e Chiudi. La testa ha percorso o ritorno, stella, Segui e menu.
+    - (b) **Grafico** [deciso]: ruotando il telefono l'albero del punto 78 va a tutto schermo e il dettaglio gli sta accanto; con il telefono dritto si apre dal suo pulsante e scorre di lato, con i nomi sempre in vista. Non compare sopra Cerca, Impostazioni, Fonti, Guida e Dati.
+76. **Cerca** (nella 0.2 Esplora): ricerca, "Nate oggi" (sotto-filoni nuovi, con stella e Segui), le nove categorie con icona colorata, conteggi e stato (seguita, in parte, Segui).
 77. **Preferiti**: Tutti, Vicende, Storie; storie anche di rami non seguiti, con l'etichetta "non seguito". La stella è anche su ogni storia del dettaglio. Sul computer è un filtro dell'albero.
 78. **Categoria e filone**: sul computer l'albero degli eventi sta nel suo riquadro con tutte le categorie insieme (tronco la categoria, corsie i filoni, rami i sotto-filoni con i titoli delle tappe sopra la linea).
     - (a) Filtri [deciso]: Seguiti, Tutti, Preferiti; riducono l'albero tenendo i genitori.
     - (b) Finestre [deciso], le stesse della vicenda: Oggi 72 ore, Settimane 30 giorni, Mesi e anni solo le tappe.
     - (c) Righe [deciso]: le vicende più coperte (storie per numero di fonti, fino a `albero.fonti_piene` per storia) finché l'albero sta in `albero.righe` (60). Accanto al nome "5 di 44": un clic le mostra tutte. Preferiti e vicenda aperta ci sono sempre.
     - (d) Un clic su un ramo o su un punto resta fissato: riga colorata, punto cerchiato, al centro la vicenda, a destra la storia. Frecce su e giù fra le righe.
-    - (e) Sul telefono l'albero scorre di lato dentro la categoria. Sotto, i sotto-filoni con l'ultimo titolo.
+    - (e) Sul telefono valgono elenco e grafico del punto 75; la pagina di una categoria ha il suo albero che scorre di lato e sotto i sotto-filoni con l'ultimo titolo.
 79. **Sotto-filone**: nome, numeri veri (storie, fonti, prima e ultima storia), "Dall'ultima visita N tappe nuove", Com'è iniziata, Da dove viene, Cosa ne è nato, Collegate (mai "causa"), le tre finestre di tempo del punto 78 (in Mesi e anni le tappe), storie raggruppate per giorno con ora, fonti, traduzione e stella, sul telefono la sua linea del tempo, la nota a richiesta, "Unito in automatico da" con Separa, sul computer le frecce per il nodo precedente e successivo dell'albero, parole della vicenda (finestra con etichette, Aggiungi, suggerimenti, al massimo 8).
     - **Elenco completo** [deciso]: Storie o Notizie, dalla più recente, a gruppi di 10, 30 o 50 (predefinito 10, la scelta resta salvata); raggruppate per mese con l'anno; in fondo "10 di 16" e "Mostra le altre N". Sul computer si apre al centro, al posto della linea del tempo.
 80. **Storia**: data completa, titolo, filoni a cui appartiene e Sposta, estratto con la fonte, notizie con lingua, ora, link e traduzione segnalata, Togli da qui, stella.
@@ -177,14 +174,14 @@ Sostituisce `scia-progetto-0.1.md` e `scia-progetto-0.2.md`. Mock: canvas "scia 
     - (b) Maniglie da mouse e tastiera (frecce, Maiuscole più freccia, Inizio, Fine, Invio; doppio clic per la misura di partenza). In fondo il riquadro si chiude e resta una striscia che lo riapre; una storia scelta riapre il suo.
     - (c) Impostazioni, Fonti, Guida e Dati si aprono in un pannello sopra i riquadri, che restano dov'erano; Esc lo chiude.
     - (d) Tasti: testo su una riga; icona e parola dove c'è spazio, solo icona dove non c'è; i meno usati spariscono (sotto 1240 px Aggiorna, che resta sull'ora; nell'albero stretto il menu delle righe).
-    - (e) Sotto 1024 px la storia è un foglio laterale e l'albero sta in alto; sotto 700 px vale il telefono.
+    - (e) Sotto 1024 px la storia è un foglio laterale e l'albero sta in alto; sotto 700 px, o sotto 501 px di altezza (telefono girato), vale il telefono.
 
 ## I. Pulsanti i e Guida
 
 85. **Regola** [deciso]: nessuna didascalia fissa. Le spiegazioni escono da un pulsante i: nuvoletta di 1-3 righe più "Apri la Guida".
 86. **Pulsanti i e testi** [proposto]:
-    - (a) Seguiti: "Qui ci sono i rami che segui. Le vicende che nascono dentro un ramo seguito arrivano da sole.";
-    - (b) Esplora: "Tutto quello che arriva dalle fonti, già in ordine. Segui un ramo per vederlo in Oggi.";
+    - (a) [tolto con la schermata Seguiti];
+    - (b) Cerca: "Tutto quello che arriva dalle fonti, già in ordine. Segui un ramo per vederlo in Oggi.";
     - (c) Preferiti: "La stella tiene a portata di mano vicende, filoni e storie, anche di rami che non segui.";
     - (d) Albero degli eventi: legenda (pallino più grande = più fonti; ramo = sotto-filone che nasce dal filone; vuoto = anche in altri filoni; tratteggiato = poco sicuro);
     - (e) [tolto: fermo];
@@ -306,7 +303,7 @@ Altre icone: filone ramo, storia strati, notizia giornale, fonte segnale RSS, da
 ## Q. Test
 
 124. **Raccoglitore**: test con dati finti per normalizzazione, scarti, storie, assegnazione, vivaio, figli, fusioni, nomi e chiusura.
-125. **App**: test del motore (fermo, stati dei genitori, correzioni), test delle schermate in jsdom, verifica in Chromium a 360, 390 e 1440 px nei tre aspetti. Nessuna regressione fra una versione e l'altra.
+125. **App**: test del motore (fermo, stati dei genitori, correzioni), test delle schermate in jsdom, verifica in Chromium a 360, 390, 800, 1024 e 1440 px e con il telefono girato, nei tre aspetti. Nessuna regressione fra una versione e l'altra.
 
 ## R. Contenuto di CLAUDE.md
 

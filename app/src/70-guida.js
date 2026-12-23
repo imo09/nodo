@@ -1,7 +1,6 @@
 /* 70-guida: testi delle nuvolette (pulsanti i) e della Guida. */
 const INFO = {
-  seguiti: { t: 'Qui ci sono i rami che segui. Le vicende che nascono dentro un ramo seguito arrivano da sole.', g: 3 },
-  esplora: { t: 'Tutto quello che arriva dalle fonti, già in ordine. Segui un ramo per vederlo in Oggi.', g: 2 },
+  cerca: { t: 'Tutto quello che arriva dalle fonti, già in ordine. Segui un ramo per vederlo in Oggi.', g: 2 },
   preferiti: { t: 'La stella tiene a portata di mano vicende, filoni e storie, anche di rami che non segui.', g: 3 },
   linea: { titolo: "Come leggere l'albero degli eventi", legenda: true, g: 3 },
   parole: { t: 'Le storie poco sicure che contengono una di queste parole restano qui. nodo le ricava dai nomi nei titoli.', g: 4 },
@@ -26,16 +25,16 @@ const CAPITOLI = [
   null,
   { n: '02', t: 'Come nodo mette in ordine le notizie', p: [
     ['A cosa serve', 'Seguire nel tempo le notizie serie senza ordinarle a mano: nodo raggruppa, assegna e dà un nome alle vicende da solo.'],
-    ['Come funziona', 'Ogni 15 minuti un programma legge i feed delle fonti. Le notizie di fonti diverse sullo stesso fatto diventano una storia; la storia va nella vicenda più vicina, dentro una categoria e un filone. Quando due storie senza casa si somigliano, o una storia è raccontata da almeno 3 fonti, nasce una vicenda nuova. Ogni domenica le vicende grandi si dividono in altre più piccole, se le storie formano gruppi chiari.'],
-    ['Opzioni', 'Puoi seguire o smettere di seguire qualsiasi ramo da Esplora o dal menu del nodo. I nomi si possono cambiare con Rinomina.'],
+    ['Come funziona', 'Più volte al giorno un programma legge i feed delle fonti. Le notizie di fonti diverse sullo stesso fatto diventano una storia; la storia va nella vicenda più vicina, dentro una categoria e un filone. Quando due storie senza casa si somigliano, o una storia è raccontata da almeno 3 fonti, nasce una vicenda nuova.'],
+    ['Opzioni', 'Puoi seguire o smettere di seguire qualsiasi ramo da Cerca o dal suo menu a tre puntini. I nomi si possono cambiare con Rinomina.'],
     ['Esempio', 'Tre testate raccontano il rinvio di un\'udienza: diventa una storia con 3 fonti, che entra nella vicenda Processo, dentro Porto di Levante.'],
     ['Attenzione', 'I titoli sono sempre quelli veri di una fonte: nodo non scrive riassunti. Il raggruppamento può sbagliare; il contorno tratteggiato segnala le storie messe in automatico con poca sicurezza.']
   ] },
   { n: '03', t: 'Seguiti, preferiti e letti', p: [
     ['A cosa serve', 'Tenere vicino ciò che ti interessa e sapere a colpo d\'occhio cosa è arrivato da quando hai guardato l\'ultima volta.'],
-    ['Come funziona', 'Seguiti sono i rami che segui; Oggi mostra solo loro. Una vicenda è nuova finché non la apri; il numero colorato accanto conta le storie arrivate dopo l\'ultima volta che l\'hai vista. La stella tiene vicini vicende, filoni e storie, anche di rami che non segui. Oggi, che sul computer si chiama Novità, parte dalle vicende più coperte nell\'ultima giornata e le divide in Si muove, Nuove e Riprese dopo una pausa. L\'albero degli eventi, sul computer, mostra tutte le categorie nel tempo: ogni ramo è una vicenda, con i titoli delle sue tappe sopra la linea. In apertura ci sono le più coperte; il numero accanto al filone, per esempio 5 di 44, le mostra tutte.'],
-    ['Opzioni', 'Il filtro dell\'albero mostra Seguiti, Tutti o Preferiti. La finestra di tempo vale per l\'albero e per la vicenda aperta: Oggi copre 72 ore, Settimane 30 giorni, Mesi e anni solo le tappe. Segna tutto come letto è in Oggi; per una categoria sola apri il menu a tre puntini della sua riga. Sul computer selezioni più righe dell\'albero con Seleziona, oppure con Ctrl o Cmd e Maiuscole, poi le sposti trascinandole o con Sposta in.'],
-    ['Esempio', 'Nell\'albero vedi nascere un ramo da Medio Oriente: un clic sul ramo apre la vicenda, con com\'è iniziata, da dove viene e cosa ne è nato; le frecce passano al nodo precedente o successivo.'],
+    ['Come funziona', 'Seguiti sono i rami che segui; Oggi mostra solo loro. Una vicenda è nuova finché non la apri; il numero colorato accanto conta le storie arrivate dopo l\'ultima volta che l\'hai vista. La stella tiene vicini vicende, filoni e storie, anche di rami che non segui. Oggi, che sul computer si chiama Novità, parte dalle vicende più coperte nell\'ultima giornata e le divide in Si muove, Nuove e Riprese dopo una pausa. L\'albero degli eventi mostra tutte le categorie nel tempo: ogni ramo è una vicenda, con i titoli delle sue tappe sopra la linea. In apertura ci sono le più coperte; il numero accanto al filone, per esempio 5 di 44, le mostra tutte.'],
+    ['Opzioni', 'Sul telefono Albero è un elenco: tocchi una categoria per aprirla, e il grafico con i rami compare ruotando il telefono o con il suo pulsante. Il filtro dell\'albero mostra Seguiti, Tutti o Preferiti. La finestra di tempo vale per l\'albero e per la vicenda aperta: Oggi copre 72 ore, Settimane 30 giorni, Mesi e anni solo le tappe. Segna tutto come letto è in Oggi; per una categoria sola apri il menu a tre puntini della sua riga. Con Seleziona scegli più righe dell\'albero e le sposti con Sposta in; sul computer anche con Ctrl o Cmd e Maiuscole, e trascinandole.'],
+    ['Esempio', 'Nell\'albero vedi nascere un ramo da Medio Oriente: un clic sul ramo apre la vicenda, con com\'è iniziata, da dove viene e cosa ne è nato; sul computer le frecce passano al nodo precedente o successivo.'],
     ['Attenzione', 'Letti, spostamenti e unioni restano su questo dispositivo: tieni una copia di sicurezza.']
   ] },
   { n: '04', t: 'Correggere una storia', p: [
@@ -54,7 +53,7 @@ const CAPITOLI = [
   ] },
   { n: '06', t: 'Aspetto e riquadri', p: [
     ['A cosa serve', 'Dare a nodo l\'aspetto che preferisci e, sul computer, lo spazio giusto a ciò che stai leggendo.'],
-    ['Come funziona', 'Gli aspetti sono tre: Bosco, Notte e Gomitolo. Cambiano colori, caratteri, linee, forma dei punti e segno di nodo. Sul computer ci sono tre riquadri, albero, dettaglio e storia: trascini lo spazio fra l\'uno e l\'altro per cambiare le misure.'],
+    ['Come funziona', 'Gli aspetti sono tre: Bosco, Notte e Gomitolo. Cambiano colori, caratteri, linee, forma dei punti e segno di nodo. Sul computer ci sono tre riquadri, albero, dettaglio e storia: trascini lo spazio fra l\'uno e l\'altro per cambiare le misure. Sul telefono il dettaglio sale dal basso in un foglio: trascini la sua testa per alzarlo, abbassarlo o chiuderlo, e sotto l\'elenco resta dov\'era.'],
     ['Opzioni', 'L\'aspetto si sceglie in Impostazioni; Come il dispositivo usa Notte se il dispositivo è scuro, altrimenti Bosco. I tre pulsanti nella testata mettono l\'albero in alto, la storia a tutta altezza a destra o l\'albero a tutta altezza a sinistra; ogni disposizione ricorda le sue misure. Doppio clic fra due riquadri riporta la misura di partenza.'],
     ['Esempio', 'Per leggere con calma porti il bordo dell\'albero fino in fondo: si chiude e resta una striscia con scritto Albero, che lo riapre.'],
     ['Attenzione', 'Con l\'albero stretto i comandi meno usati, come la scala del tempo, spariscono finché non torna lo spazio.']
