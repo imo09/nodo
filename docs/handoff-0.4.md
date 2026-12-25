@@ -46,7 +46,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 16 sexies. **Collaudo emulato e criteri della 1.0** [fatto, 25 dic]: 8 difetti corretti (Fonti, copia, Indietro dopo la chiusura del foglio, presa a telefono girato, trascinamenti, tacca); criteri (d), (e), (f) veri, (c) corretto. Dettagli ai punti 6 bis e 31 di `docs/nodo-0.4-blocchi.md`. Prove: 25 dell'app, verdi; Chromium soltanto.
 16 septies. **Indietro con menu o grafico aperti** [fatto, 25 dic]: una voce di cronologia per menu e grafico; provato in Chromium con iPhone 14 emulato.
-16 octies. **Vicende miste** [in corso, 25 dic]: analisi del blocco 15 avviata (criterio, 60 letture, correzioni candidate), senza modifiche al codice.
+16 octies. **Vicende miste** [aperto, 25 dic]: analisi del blocco 15 fatta, senza modifiche al codice. La correzione candidata riduce le miste da 23 a 17 su 60 ma porta le storie in una vicenda al 39,30%: attende la decisione di Simo (`docs/prove.md`, punto 33 duodecies dei blocchi).
 
 ## 5. Attività pianificate
 

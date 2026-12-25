@@ -1,0 +1,58 @@
+diff --git a/raccoglitore/parametri.json b/raccoglitore/parametri.json
+index 944f071..4c093eb 100644
+--- a/raccoglitore/parametri.json
++++ b/raccoglitore/parametri.json
+@@ -58,6 +58,7 @@
+   "tema_mondo_min": 0.45,
+   "malus_categoria": 0.04,
+   "cos_min": 0.45,
++  "vicina_min": 0.65,
+   "malus_lontani": 0.2
+  },
+  "vivaio": {
+diff --git a/raccoglitore/scia_raccoglitore/motore.py b/raccoglitore/scia_raccoglitore/motore.py
+index 25eb319..4d9715e 100644
+--- a/raccoglitore/scia_raccoglitore/motore.py
++++ b/raccoglitore/scia_raccoglitore/motore.py
+@@ -433,8 +433,9 @@ class Motore:
+         chiave = tuple((x[0], x[1][:16]) for x in vs)
+         c = self._cache.get(nodo["id"])
+         if not c or c[0] != chiave:
+-            c = self._cache[nodo["id"]] = (chiave, np.mean([da_b64(x[1]) for x in vs], axis=0), len(vs))
+-        return c[1:]
++            m = np.stack([da_b64(x[1]) for x in vs])
++            c = self._cache[nodo["id"]] = (chiave, m.mean(axis=0), len(vs), m)
++        return c[1:3]
+ 
+     def _nomi_nodo(self, nodo):
+         """I nomi del sotto-filone che contano: quelli di una parte delle sue storie, non di una sola fra tante."""
+@@ -448,20 +449,24 @@ class Motore:
+         attivi = [n for n in self.sotto_attivi() if n.get("_vs")]
+         if not attivi or not storie:
+             return [[] for _ in storie]
+-        cos = np.stack([da_b64(st["v"]) for st in storie]) @ np.stack([self._media(n)[0] for n in attivi]).T
++        v = np.stack([da_b64(st["v"]) for st in storie])
++        cos = v @ np.stack([self._media(n)[0] for n in attivi]).T
++        vicina = np.stack([(v @ self._cache[n["id"]][3].T).max(axis=1) for n in attivi], axis=1)  # la storia più simile di ogni sotto-filone
+         nomi = [self._nomi_storia(st) for st in storie]
+         punti = self._combina(cos, nomi, [self._nomi_nodo(n) for n in attivi])
+         ns = np.array([n["ns"] for n in attivi])
+         punti = punti - self.par["firma"]["malus"] * ~in_comune(nomi, [n.get("_fk", []) for n in attivi]) \
+             - self.par["assegna"]["malus_grande"] * np.log2(np.maximum(ns / self.par["fusioni"]["grande"], 1))
+-        punti = punti - self._freni(cos, [st.get("_cat") for st in storie], [self.categoria(n["id"]) for n in attivi])
++        punti = punti - self._freni(cos, [st.get("_cat") for st in storie], [self.categoria(n["id"]) for n in attivi], vicina)
+         return [[(float(r[i]), attivi[i]) for i in np.argsort(-r)[:10]] for r in punti]
+ 
+-    def _freni(self, cos, righe, colonne):
++    def _freni(self, cos, righe, colonne, vicina=1):
+         """I malus per categorie diverse (non vieta: una storia di giustizia può stare in una vicenda politica, chiede
+-        di più) e per testi troppo lontani: un nome in comune da solo non fa una vicenda."""
++        di più) e per testi troppo lontani: un nome in comune da solo non fa una vicenda. Lontani in media o, per chi
++        entra in un sotto-filone, da ognuna delle sue storie: la storia deve continuarne almeno una."""
+         pa = self.par["assegna"]
+-        return pa["malus_categoria"] * (np.array(righe, object)[:, None] != np.array(colonne, object)) + pa["malus_lontani"] * (cos < pa["cos_min"])
++        return pa["malus_categoria"] * (np.array(righe, object)[:, None] != np.array(colonne, object)) \
++            + pa["malus_lontani"] * ((cos < pa["cos_min"]) | (vicina < pa["vicina_min"]))
+ 
+     def categoria(self, x):
+         nodi = self.s["nodi"]

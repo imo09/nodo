@@ -14,7 +14,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | 11 | Primo avvio più leggero | - | [fatto] il 23 dic |
 | 12 | Racconto nel tempo | - | [fatto] il 23 dic |
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
-| 15 | Vicende miste | una chat, dopo le misure del 30 dic | [proposto] |
+| 15 | Vicende miste | analisi [fatto] il 25 dic; il codice attende Simo | [aperto] |
 | 16 | Prima pagina e giri ogni 30 minuti | manca il token di Simo nel Worker | [fatto] il 25 dic, da misurare |
 | 14 | Passaggio a nodo.nautargo.com | Simo (dominio) e una chat, `docs/trasferimento.md` | repository rinominato [fatto]; resta il dominio |
 
@@ -102,6 +102,8 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
     - 16.4: sul telefono le tre sezioni, ordine e misura del titolo per rilevanza; provata a 360 x 640, 390 x 844 e 780 x 360.
     - 16.5 [proposto, Simo non ha risposto]: "Prima pagina" sostituisce "Oggi" e "Novità" in testata, albero e guida; l'indirizzo resta `#/oggi`.
     - Contrasti della pagina nuova misurati nei tre aspetti a 1440 e 390 px: nessuno sotto 4,5:1 (minimo 4,88). Non provato: Firefox e Safari, telefoni veri.
+
+33 duodecies. **Blocco 15, analisi del 25 dic** [fatto]: criterio scritto, 60 letture più 30 coppie, causa trovata (un nome in comune basta), correzione candidata misurata: miste da 23 a 17 su 60, storie in una vicenda dal 40,11% al 39,30%. Tutto in `docs/prove.md`; diff in `docs/blocco-15-correzione.diff`. [aperto] per Simo: accettare il 39% o cambiare il limite; alzare o no `ricostruzione.versione`; cosa fare delle coppie (4 su 10 miste).
 
 ## H. Testo da incollare in ogni chat
 
