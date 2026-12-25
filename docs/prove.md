@@ -148,3 +148,27 @@ Riaccesi sul modello attuale: vicenda più grande da 28 a 45, storie in una vice
 - **Terza prova** (24 vicende nuove, somiglianza 0,70, 4 storie): 1 sbagliato (un guasto dei servizi Apple in una causa fra OpenAI e Apple) e 3 deboli, stessa persona ma altro tema. Passa. Antefatti trovati per 13 vicende su 24.
 - **Limite di Google**: errore 429 dopo circa 23 ricerche in 45 secondi. Due per giro restano lontane.
 - **Limiti**: una sola lettura; solo fonti italiane; link di Google News, che portano all'articolo.
+
+## Blocco 15 della 0.4 - Vicende miste (25 dic 2026)
+
+Analisi senza modifiche al codice. Stato del giro del 24 dic 21:42 UTC; rifacimento con `ricostruisci` sullo stato vero (6.367 storie, 30 giorni). Un solo lettore, sui soli titoli.
+
+- **Criterio usato**: il nucleo è il gruppo più numeroso di storie sullo stesso fatto o sulla stessa catena di fatti. Una vicenda è mista se le storie estranee sono almeno un quarto, oppure se nessun fatto raccoglie metà delle storie. Non sono miste le "larghe" (stesso tema preciso, stessi attori) e quelle "con intrusi" sotto un quarto. È più severo delle letture del 23 dic (17 su 90): i numeri non si confrontano.
+- **Lettura 1** (60 vicende con almeno 3 storie, seme 15, 303 titoli): 30 miste, 22 buone, 5 larghe, 3 con intrusi. Cause delle miste: stessa persona 8, stesso ente o azienda 6, tema generico 6, stesso luogo 5, omonimia 3, deriva a catena 1, ignota 1. In 22 su 30 un nome in comune unisce fatti diversi.
+- **Coppie** (30 vicende da 2 storie; sono 402 su 760): 13 miste, 4 dubbie, 13 buone. Nessuna soglia le separa: buone e miste hanno gli stessi coseni.
+- **Regola responsabile**: con coseno di almeno 0,45 (`assegna.cos_min`) e un solo nome raro in comune (`nomi.bonus` 0,20) il punteggio supera sia la nascita (`vivaio.coppia` 0,53) sia l'assegnazione sicura (`assegna.sotto_sicura` 0,65). La storia entra per la somiglianza media con la vicenda, anche se non è vicina a nessuna delle sue storie: la più simile sta sotto 0,65 per 28 estranee su 36, contro 28 buone su 89.
+- **Correzione candidata A** (`docs/blocco-15-correzione.diff`): nuovo `assegna.vicina_min` 0,65, la storia deve continuare almeno una storia della vicenda.
+
+| Variante | Vicende | Più grande | In vicenda | Cat. diversa | Coppie vietate insieme | Coppie dovute insieme |
+|---|---|---|---|---|---|---|
+| Regole attuali | 752 | 25 | 40,11% | 19,09% | 188 | 330 |
+| A: `vicina_min` 0,65 | 828 | 24 | 39,30% | 18,30% | 97 | 268 |
+| B: `vicina_min` 0,68, `malus_lontani` 0,30 | 886 | 24 | 38,89% | 16,91% | 61 | 242 |
+| `cos_min` 0,50 | 731 | 37 | 37,73% | 17,12% | 136 | 301 |
+| Solo nascite, coseno minimo 0,50 | 707 | 30 | 38,67% | 18,55% | 173 | 330 |
+| `lega_min` 0,35, `lega_max` 0,55, `lega_da` 2 | 702 | 33 | 37,14% | 18,67% | 122 | 275 |
+
+- **Lettura 2, alla cieca** (attuali e A mescolate, 138 vicende, 684 titoli): miste con almeno 3 storie 23 su 60 con le regole attuali, 17 su 60 con A; coppie 14 su 30 e 11 su 30. Con 60 letture la differenza può essere in parte un caso.
+- **Costi di A**: storie in una vicenda al 39,30%, sotto il limite del 40%; tre vicende buone si spezzano (Petrolio, crittografia, Nvidia); le coppie salgono da 403 a 496; il rifacimento passa da 87 a circa 115 secondi. Senza alzare `ricostruzione.versione` vale solo per le storie nuove; alzandola cambiano gli identificativi e si perdono rinomine e spostamenti sulle vicende rifatte.
+- **Esito**: il criterio di 3 su 30 non si raggiunge con le sole soglie. Non applicata: serve la decisione di Simo su limite del 40%, versione della ricostruzione e coppie. Test del raccoglitore con A: 51 su 51.
+- **Non misurato**: B alla lettura; l'effetto di A sui giri incrementali; le due strade per le coppie (mostrarle come vicenda solo dalla terza storia; chiave del nome su nome e cognome per le omonimie).
