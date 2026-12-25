@@ -547,7 +547,7 @@ async function importa(file) {
     const r = Motore.unisciCopia(S.D, c, modo);
     S.D.scelte = r.scelte; S.D.imp = r.imp;
     await salvaScelte(); await salvaImp();
-    await Archivio.metti('storie', r.storie.filter(s => !S.D.storie.has(s.id) || (S.D.storie.get(s.id).x || '') <= (s.x || '')));
+    await Archivio.metti('storie', r.storie.filter(s => !S.D.storie.has(s.id) || (S.D.storie.get(s.id).u || '') < (s.u || '')));
     await Archivio.metti('notizie', r.notizie);
     chiudiFoglio(); await caricaArchivio(); applicaTema(S.D.imp.tema); reindicizza(); disegna(); avviso('Copia importata');
   };

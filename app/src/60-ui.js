@@ -317,7 +317,8 @@ function vistaFonti() {
   const righe = (S.D.fonti || []).map(f => {
     const s = stato[f.id] || {}, on = imp.fonti[f.id] !== false;
     const giudizio = f.valutazione && f.valutazione.ente ? `${f.valutazione.ente}: ${f.valutazione.giudizio}` : 'non valutata';
-    const sotto = s.ok === false ? `<span class="tx-r">Non risponde dalle ${ora(s.errore_dal)}${giorniFra(s.errore_dal, S.D.adesso) ? ' del ' + data(s.errore_dal) : ''}, riprovo da solo</span>`
+    const sotto = s.ok === false ? `<span class="tx-r">Non risponde dalle ${ora(s.dal)}${giorniFra(s.dal, S.D.adesso) ? ' del ' + data(s.dal) : ''}, riprovo da solo</span>`
+      : s.errore ? '<span class="tx-r">Un feed non risponde, riprovo da solo</span>'
       : `${esc(f.tipo)}${(f.gn || (f.feed || []).some(x => x.google)) ? ' - via Google News' : ''}${f.lingue.includes('de') ? ' - tradotta in italiano' : ''} - ${esc(giudizio)}`;
     return `<div class="fonte-riga"><div><strong>${esc(f.nome)}</strong> <span class="mono mu">${f.lingue.map(lingua).join(' ')}</span><div class="mu piccolo">${sotto}</div></div><span class="spinta"></span><button type="button" class="interr" role="switch" aria-checked="${on}" data-az="fonte" data-id="${f.id}" aria-label="${esc(f.nome)}"><span></span></button></div>`;
   }).join('');
