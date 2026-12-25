@@ -1,4 +1,4 @@
-# nodo - lavoro rimasto dopo la 0.3 (23 dic 2026)
+# nodo - lavoro rimasto dopo la 0.3 (23 dic 2026, aggiornato il 25 dic)
 
 Riprende tutto ciò che la 0.3 lascia aperto, in blocchi e task. Ogni blocco è una chat a sé. Le misure di partenza sono nella sezione 4 di `docs/handoff-0.3.md`.
 
@@ -15,9 +15,10 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | 12 | Racconto nel tempo | - | [fatto] il 23 dic |
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
 | 15 | Vicende miste | una chat, dopo le misure del 30 dic | [proposto] |
+| 16 | Prima pagina e giri ogni 30 minuti | una chat; l'avvio dei giri con Simo | [deciso] il 25 dic, da fare |
 | 14 | Trasferimento nel repository `nodo` | Simo e una chat, `docs/trasferimento.md` | per ultimo |
 
-1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; poi il 15; poi 13.3; il 14 chiude.
+1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; il 16 può partire subito (16.1 prima di tutto); poi il 15; poi 13.3; il 14 chiude.
 
 ## B. Blocco 8 - Collaudo della 0.3
 
@@ -27,6 +28,9 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 5. **8.4 Storia d'uso** (Simo): il punto 4 della specifica per 5 mattine di fila.
 6. **8.5 Difetti**: una chat corregge ciò che esce da 8.1-8.4.
 7. **Fatto quando**: nessun difetto che blocchi l'uso; 24 giri in un giorno, tolti i ritardi di GitHub.
+
+6 bis. **8.5 Collaudo emulato del 25 dic** [fatto]: Chromium con tocchi veri, iPhone 14 e Pixel 7 dritti e girati, 1440 px. Corretti: il foglio chiuso (trascinato, con la X o con Indietro della testata) non si riapre più con il tasto Indietro; telefono girato senza grafico, la presa del foglio si trascina; una riga trascinata e lasciata fuori non cambia la selezione; una storia non cade più su una categoria (spariva); margini di lato con la tacca a telefono girato. Restano [aperto]: Indietro con un menu aperto chiude anche il dettaglio; Indietro con il grafico a tutto schermo esce dall'app (servono voci di cronologia per menu e grafico). Restano [da verificare] sui telefoni veri: Safari, pressione lunga sulle righe, tacca vera, app installata. Bersagli sotto 44 px notati: presa del foglio 24, "Segna tutto come letto" 34, "Sposta" 36, selettori del grafico 30.
+7 bis. **Controllo del 24 dic** [fatto]: 5 giri programmati su 5 riusciti, a intervalli fra 2 e 7 ore e 22 minuti; fuori tema a 0,15 confermato (15,30% delle notizie nuove); vicenda più grande 36, categoria diversa 18,72%. Fuori limite solo `albero.json`: 403,17 kB su 400. Correzione [proposto]: `ferme_giorni` da 14 a 7 (313,90 kB con i dati del 24 dic); attende la risposta di Simo.
 
 ## C. Blocco 9 - Misure del 30 dic
 
@@ -67,6 +71,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 28. **13.1 Indirizzo**: nel codice e nei documenti è nodo.nautargo.com [fatto, 23 dic]; il dominio vero e il file `CNAME` cambiano con il blocco 14.
 29. **13.2 Nome**: resta nodo [deciso]. Nessuna verifica dei marchi [deciso].
 30. **13.3 Criteri**: punto 123 della specifica, uno per uno.
+31. **13.3 Esito del 25 dic**: (a) attende le 5 mattine di Simo; (b) attende 7 giorni di giri con l'avvio esterno (16.1); (c) era falso, corretto: l'ora dell'errore era "NaN:NaN" e un feed fermo su più d'uno non si vedeva, ora la riga è rossa in entrambi i casi, con un test; resta [da verificare] la fonte che risponde senza voci; (d) vero [fatto]: 5.670 coppie misurate nei tre aspetti a 390 e 1440 px, minimo 4,57:1 (Gomitolo, margine stretto); (e) vero [fatto] con i vettori di prova, percorso intero nell'interfaccia; con "Togli da" la storia simile resta senza vicenda; (f) vero [fatto]: nessun doppione in tre prove; corretto a lato il confronto che faceva vincere sempre la storia della copia su quella del dispositivo.
 32. **13.5 Aggiungi un feed** [fatto, 23 dic]: il pulsante porta a `fonti.json` del repository da cui l'app è pubblicata, quindi segue da solo il trasferimento.
 33. **Fatto quando**: i sei criteri del punto 123 sono veri.
 
@@ -74,9 +79,21 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 33 bis. **Tutto in** `docs/trasferimento.md`: cosa si copia, chi fa cosa, pulizia di `test`. Si fa alla fine dei lavori [deciso].
 
+33 bis bis. **Nome del repository** [da verificare, 25 dic]: il repository risponde già come `imo09/nodo` con tutta la storia, i giri e il ramo `dati`; il sito è ancora su test.nautargo.com. Se `test` è stato rinominato, del trasferimento restano `CNAME`, il dominio (passi 9 e 10), il token dell'avvio esterno e le frasi su `test` nei documenti; la copia e la pulizia non servono.
+
 ## G ter. Blocco 15 - Vicende miste
 
 33 ter. **Perché** [proposto]: 17 vicende miste su 90, il criterio è 3 su 30. Il modello non le riduce (blocco 10): si lavora sulle regole del motore, dopo le misure del 30 dic. Prima il criterio e le letture alla cieca, poi il codice.
+
+## G quater. Blocco 16 - Prima pagina e giri ogni 30 minuti
+
+33 quater. **Cosa** [deciso, 25 dic]: la schermata Oggi diventa la Prima pagina. Sul computer un'impaginazione da prima pagina di giornale, dove spazio e posizione seguono la rilevanza della vicenda; sul telefono restano la gerarchia e le sezioni di oggi (punto 74 della specifica), migliorate. I giri passano ad almeno uno ogni 30 minuti.
+33 quinquies. **16.1 Giri ogni 30 minuti**: il flusso è già programmato ogni 15 minuti, ma GitHub lo avvia ogni 2-8 ore; serve un avvio esterno. (a) cron-job.org ogni 30 minuti, come al punto 12 di `docs/trasferimento.md`; (b) un Worker di Cloudflare a tempo che chiama `dispatches`, con il token fra i suoi segreti. Da misurare prima: durata del giro (fra 54,80 e 162,50 secondi), limiti di Google News con il doppio dei giri (errori 429: Reuters, RTVE, antefatti), pubblicazioni di Pages al giorno. Se i 429 crescono, le fonti lette da Google News e gli antefatti si leggono un giro sì e uno no, con un parametro.
+33 sexies. **16.2 Rilevanza** [aperto]: da cosa dipende il posto in pagina. Proposta: il `peso` che già ordina Oggi (punto 69), più numero di fonti diverse e freschezza; tutto in `parametri.json`, calcolo in `30-motore.js` senza DOM. Da decidere se la Prima pagina mostra solo i rami seguiti, come Oggi (punto 22), o tutto ciò che arriva.
+33 septies. **16.3 Impaginazione sul computer**: griglia a colonne con un'apertura, due o tre spalle, poi fasce per categoria; titoli veri, fonte e ora, nessun testo generato (punti 8 e 15 della specifica) e nessuna immagine, salvo decisione diversa. Prima il mock in `docs/`, poi il codice. Prove a 1024 e 1440 px nei tre aspetti.
+33 octies. **16.4 Telefono**: le sezioni Si muove, Nuove, Riprese dopo una pausa restano; dentro ogni sezione l'ordine e la misura del titolo seguono la rilevanza. Prove a 360 e 390 px, dritto e girato.
+33 novies. **16.5 Nome e accesso**: "Prima pagina" al posto di "Oggi" in barra, logo e testi, oppure un interruttore dentro Oggi [aperto].
+33 decies. **Fatto quando**: per 2 giorni almeno 40 giri al giorno senza fonti perse per i limiti; Prima pagina letta in un colpo d'occhio a 1440 px (apertura riconoscibile, nessuno sbordo, contrasti sopra 4,5:1); telefono senza regressioni; test dell'app verdi, specifica aggiornata.
 
 ## H. Testo da incollare in ogni chat
 

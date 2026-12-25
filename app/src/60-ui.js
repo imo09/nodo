@@ -317,7 +317,8 @@ function vistaFonti() {
   const righe = (S.D.fonti || []).map(f => {
     const s = stato[f.id] || {}, on = imp.fonti[f.id] !== false;
     const giudizio = f.valutazione && f.valutazione.ente ? `${f.valutazione.ente}: ${f.valutazione.giudizio}` : 'non valutata';
-    const sotto = s.ok === false ? `<span class="tx-r">Non risponde dalle ${ora(s.errore_dal)}${giorniFra(s.errore_dal, S.D.adesso) ? ' del ' + data(s.errore_dal) : ''}, riprovo da solo</span>`
+    const sotto = s.ok === false ? `<span class="tx-r">Non risponde dalle ${ora(s.dal)}${giorniFra(s.dal, S.D.adesso) ? ' del ' + data(s.dal) : ''}, riprovo da solo</span>`
+      : s.errore ? '<span class="tx-r">Un feed non risponde, riprovo da solo</span>'
       : `${esc(f.tipo)}${(f.gn || (f.feed || []).some(x => x.google)) ? ' - via Google News' : ''}${f.lingue.includes('de') ? ' - tradotta in italiano' : ''} - ${esc(giudizio)}`;
     return `<div class="fonte-riga"><div><strong>${esc(f.nome)}</strong> <span class="mono mu">${f.lingue.map(lingua).join(' ')}</span><div class="mu piccolo">${sotto}</div></div><span class="spinta"></span><button type="button" class="interr" role="switch" aria-checked="${on}" data-az="fonte" data-id="${f.id}" aria-label="${esc(f.nome)}"><span></span></button></div>`;
   }).join('');
@@ -364,7 +365,7 @@ function testaFoglio(r) {
     (nodo && n.tipo !== 'categoria' || storia && S.D.storie.has(r.id) ? stellaBtn(nodo ? n.id : r.id, 20) : '') +
     (nodo ? `${seg ? '' : `<button type="button" class="btn-icona" data-az="segui" data-id="${n.id}" aria-label="Segui">${ico('piu', 20)}</button>`}<button type="button" class="btn-icona" data-az="menu" data-id="${n.id}" aria-label="Altre azioni">${ico('altro', 20)}</button>`
       : storia ? `<button type="button" class="btn-icona" data-az="menu-storia" data-id="${r.id}" data-x="${n ? n.id : ''}" aria-label="Altre azioni">${ico('altro', 20)}</button>` : '') +
-    `<a class="btn-icona" href="#/${S.tab}" aria-label="Chiudi il dettaglio">${ico('chiudi', 20)}</a></div>`;
+    `<a class="btn-icona" data-az="torna" href="#/${S.tab}" aria-label="Chiudi il dettaglio">${ico('chiudi', 20)}</a></div>`;
 }
 function testata() {
   const I = S.I, r = S.rotta;
@@ -373,7 +374,7 @@ function testata() {
   const stato = S.aggiornando ? ico('aggiorna', 14, 'gira') : S.errore ? `<span class="tx-r">${ico('info', 14)}</span>` : ico(S.ultimoOk ? 'spunta' : 'aggiorna', 14);
   const g = S.meta.ultimoGiro, giro = !g ? '--:--' : stessoGiorno(dt(g), new Date()) ? ora(g) : quando(g);
   return `<a class="t-logo${dettaglio ? ' su-pc' : ''}" href="#/oggi" aria-label="nodo, vai a Oggi">${segno(30)}<span class="nome-app">nodo</span></a>` +
-    (dettaglio ? `<a class="t-indietro solo-tel" href="#/${ind.href}">${ico('indietro', 22)}<span class="ell">${esc(ind.t)}</span></a>` : '') +
+    (dettaglio ? `<a class="t-indietro solo-tel" data-az="torna" href="#/${ind.href}">${ico('indietro', 22)}<span class="ell">${esc(ind.t)}</span></a>` : '') +
     `<nav class="t-nav solo-pc" aria-label="Sezioni"><a href="#/oggi" title="Novità"${(S.vista || r).nome === 'oggi' ? ' aria-current="page"' : ''}>${ico('oggi', 18)}<span class="par">Novità</span>${mosse ? `<span class="conta">${mosse}</span>` : ''}</a></nav><span class="spinta"></span>` +
     `<label class="ricerca t-cerca solo-pc">${ico('cerca', 18)}<input type="search" id="cerca-pc" placeholder="Cerca vicende, storie, luoghi" aria-label="Cerca vicende, storie, luoghi" value="${esc(S.q)}" autocomplete="off"></label>` +
     `<div class="disp segmenti chiari solo-pc" role="group" aria-label="Disposizione dei riquadri">${[['alto', 'Albero in alto'], ['destra', 'Storia a tutta altezza a destra'], ['sinistra', 'Albero a tutta altezza a sinistra']].map(([k, t]) => `<button type="button" data-az="disposizione" data-id="${k}" aria-pressed="${S.D.imp.disp === k}" aria-label="${t}" title="${t}">${ico('disp-' + k, 20)}</button>`).join('')}</div>` +

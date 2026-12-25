@@ -181,7 +181,7 @@ test('correzioni: giusto, nuvoletta, parole del filone, stella', async () => {
 });
 
 test('impostazioni senza "fermo", francese tradotto, fonti con Google News, guida', async () => {
-  const { d, va, errori } = await apri();
+  const { d, w, va, errori } = await apri();
   await va('#/impostazioni');
   assert.match(testo(d), /All'apertura dell'app/); assert.match(testo(d), /Animazione di apertura/);
   assert.ok(!/Quando è fermo/.test(testo(d)));
@@ -194,6 +194,11 @@ test('impostazioni senza "fermo", francese tradotto, fonti con Google News, guid
   const righe = [...d.querySelectorAll('.fonte-riga')].map(r => r.textContent.replace(/\s+/g, ' '));
   assert.equal(righe.length, 9);
   for (const f of ['RSI', 'EFE', 'RTVE', 'Reuters']) assert.ok(righe.find(r => r.startsWith(' ' + f) || r.includes(f + ' ')).includes('via Google News'), f);
+  // criterio (c) della 1.0: nessuna fonte silenziosa, né ferma del tutto né con un feed solo
+  w.eval(`Object.assign(S.D.fontiStato.bbc, { ok: false, errore: 'x', dal: '2026-11-25T09:05:00Z' }); S.D.fontiStato.ansa.errore = 'x'; disegna()`);
+  const riga = n => [...d.querySelectorAll('.fonte-riga')].find(r => r.querySelector('[data-az="fonte"]').dataset.id === n).textContent;
+  assert.match(riga('bbc'), /Non risponde dalle \d\d:05 del 25 nov 2026/);
+  assert.match(riga('ansa'), /Un feed non risponde/);
   await va('#/guida/3');
   assert.match(testo(d), /Seguiti, preferiti e letti/);
   assert.deepEqual(errori, []);

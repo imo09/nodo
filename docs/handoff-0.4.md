@@ -40,8 +40,15 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.
 16 bis. **Antefatti** [da verificare]: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic 132 vicende in attesa, 2 per giro. Primo giro con gli antefatti (23 dic 14:59 UTC, 54,80 secondi, 14 fonti su 14): 1 vicenda trovata, la seconda ricerca rifiutata con 429 e da riprovare. Se si ripete spesso, `antefatti.per_giro` a 1.
 
+16 ter. **`albero.json`** [aperto, 24 dic]: 403,17 kB, oltre il limite di 400. Proposta: `ferme_giorni` da 14 a 7.
+16 quater. **Prima pagina** [deciso, 25 dic]: Oggi diventa una prima pagina impaginata per rilevanza sul computer, a sezioni sul telefono, con giri ogni 30 minuti. Blocco 16 di `docs/nodo-0.4-blocchi.md`.
+16 quinquies. **Repository** [da verificare, 25 dic]: risponde come `imo09/nodo`; il sito è ancora test.nautargo.com.
+
+16 sexies. **Collaudo emulato e criteri della 1.0** [fatto, 25 dic]: 8 difetti corretti (Fonti, copia, Indietro dopo la chiusura del foglio, presa a telefono girato, trascinamenti, tacca); criteri (d), (e), (f) veri, (c) corretto. Dettagli ai punti 6 bis e 31 di `docs/nodo-0.4-blocchi.md`. Prove: 25 dell'app, verdi; Chromium soltanto.
+16 septies. **Indietro con menu o grafico aperti** [aperto]: chiude troppo o esce dall'app; serve una voce di cronologia per menu e grafico.
+
 ## 5. Attività pianificate
 
-17. **24 dic, 18:40** [fatto, creata]: effetto del fuori tema a 0,15, limiti e regolarità dei giri.
+17. **24 dic, 18:40** [fatto, eseguita: punto 16 ter]: effetto del fuori tema a 0,15, limiti e regolarità dei giri.
 18. **29 dic, 10:20** [fatto, creata]: esito del collaudo sui telefoni e delle 5 mattine d'uso.
 19. **30 dic, 18:40** [fatto, creata]: misure del blocco 9, scritte in `docs/prove.md`.
