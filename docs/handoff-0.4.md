@@ -42,11 +42,14 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 16 ter. **`albero.json`** [fatto, 25 dic]: era 403,17 kB, oltre il limite di 400; `ferme_giorni` da 14 a 7. Da ricontrollare il 30 dic.
 16 quater. **Prima pagina** [fatto, 25 dic]: Oggi è diventata la Prima pagina, impaginata per rilevanza sul computer e a sezioni sul telefono, con Tutto o Seguiti (punti 69 e 74 bis della specifica). Giri ogni 30 minuti dal Worker `nodo-avvio`, fermo finché Simo non mette il token fra i suoi segreti. Esito al punto 33 undecies di `docs/nodo-0.4-blocchi.md`.
-16 quinquies. **Repository** [fatto]: rinominato `imo09/nodo`; il sito è ancora test.nautargo.com, resta il dominio (`docs/trasferimento.md`).
+16 quinquies. **Repository** [fatto]: rinominato `imo09/nodo`; sito su nodo.nautargo.com dal 25 dic (`docs/trasferimento.md`).
 
 16 sexies. **Collaudo emulato e criteri della 1.0** [fatto, 25 dic]: 8 difetti corretti (Fonti, copia, Indietro dopo la chiusura del foglio, presa a telefono girato, trascinamenti, tacca); criteri (d), (e), (f) veri, (c) corretto. Dettagli ai punti 6 bis e 31 di `docs/nodo-0.4-blocchi.md`. Prove: 25 dell'app, verdi; Chromium soltanto.
 16 septies. **Indietro con menu o grafico aperti** [fatto, 25 dic]: una voce di cronologia per menu e grafico; provato in Chromium con iPhone 14 emulato.
 16 octies. **Vicende miste** [aperto, 25 dic]: analisi del blocco 15 fatta, senza modifiche al codice. La correzione candidata riduce le miste da 23 a 17 su 60 ma porta le storie in una vicenda al 39,30%: attende la decisione di Simo (`docs/prove.md`, punto 33 duodecies dei blocchi).
+
+16 novies. **Azioni di Simo del 25 dic** [fatto]: token di GitHub "fine-grained" limitato a `imo09/nodo`, Actions in lettura e scrittura; segreto `GITHUB_TOKEN` nel Worker `nodo-avvio` (Cloudflare, presente dalle 08:40 UTC); record CNAME `nodo` su Aruba; dominio `nodo.nautargo.com` in Settings > Pages. Da ricordare: se il token scade o viene revocato i giri tornano ogni 2-8 ore, e va rifatto e rimesso nel Worker; test.nautargo.com non mostra più nodo.
+16 decies. **Da verificare dopo queste azioni**: primo giro avviato dal Worker (evento `workflow_dispatch`, ai minuti 4 e 34); controllo DNS verde e certificato di nodo.nautargo.com; Enforce HTTPS; app reinstallata sui dispositivi con la copia importata.
 
 ## 5. Attività pianificate
 

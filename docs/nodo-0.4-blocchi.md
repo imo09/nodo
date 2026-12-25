@@ -16,7 +16,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
 | 15 | Vicende miste | analisi [fatto] il 25 dic; il codice attende Simo | [aperto] |
 | 16 | Prima pagina e giri ogni 30 minuti | manca il token di Simo nel Worker | [fatto] il 25 dic, da misurare |
-| 14 | Passaggio a nodo.nautargo.com | Simo (dominio) e una chat, `docs/trasferimento.md` | repository rinominato [fatto]; resta il dominio |
+| 14 | Passaggio a nodo.nautargo.com | Simo (dominio) e una chat, `docs/trasferimento.md` | dominio impostato il 25 dic; restano certificato e dispositivi |
 
 1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; il 16 può partire subito (16.1 prima di tutto); poi il 15; poi 13.3; il 14 chiude.
 
