@@ -393,7 +393,7 @@
  "conserva": {
   "ore_giorni": 7,
   "giorni_giorni": 180,
-  "ferme_giorni": 14,
+  "ferme_giorni": 7,
   "archivia_giorni": 365,
   "storie_stato_giorni": 30,
   "vettori_stato_giorni": 7,

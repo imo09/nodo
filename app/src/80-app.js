@@ -290,8 +290,22 @@ function apriNuvola(btn, k) {
   const h = n.offsetHeight;
   n.style.top = (b.bottom + 8 + h > innerHeight - 8 ? Math.max(8, b.top - h - 8) : b.bottom + 8) + 'px';
 }
+/** Menu e grafico a tutto schermo prendono una voce di cronologia: il tasto Indietro chiude loro, non la schermata sotto. */
+const suSopra = () => (history.state && history.state.sopra ? location.href : null);
+function sopra() {
+  if (!suSopra() || !document.getElementById('foglio').hidden || (S.grafico && !girato())) history.pushState({ sopra: 1 }, '');
+  S.sopra = location.href;
+}
+function giuSopra() {
+  const era = S.sopra; S.sopra = suSopra();
+  if (era !== location.href) return;  // la schermata è cambiata: ci pensa suRotta
+  if (!document.getElementById('foglio').hidden) chiudiFoglio();
+  else if (S.grafico && !girato()) { S.grafico = false; disegna(); }
+  else history.back();  // voce rimasta da un menu chiuso a mano
+}
 function apriFoglio(html, etichetta) {
   const f = document.getElementById('foglio');
+  sopra();
   f.innerHTML = `<div class="fg-velo" data-az="chiudi-foglio"></div><div class="fg-corpo" role="dialog" aria-modal="true" aria-label="${esc(etichetta)}">${html}</div>`;
   f.hidden = false;
   const primo = f.querySelector('input, textarea, button:not(.fg-velo)');
@@ -504,7 +518,7 @@ const AZIONI = {
     S.alb.corre = setInterval(() => { if (!S.alb.indietro || !document.getElementById('al-cursore')) { fermaTempo(); return disegna(); } vaiAlGiorno(S.alb.indietro - 1); }, S.D.par.albero.passo_ms);
     disegna();
   },
-  grafico: () => { S.grafico = !grafico(); disegna(); },
+  grafico: () => { if (!grafico() && !girato()) sopra(); S.grafico = !grafico(); disegna(); },
   torna: b => location.replace(b.getAttribute('href')),
   'foglio-misura': () => misuraFoglio(S.foglio + 1 < S.D.par.foglio.quote.length ? S.foglio + 1 : 0),
   scegli: (b) => { const f = S.sceltaNodo; chiudiFoglio(); if (f) f(b.dataset.id); },
@@ -680,7 +694,8 @@ function eventi() {
       cambia(sc => { sc.sposta[s] = { da: da || ((Motore.doveSta(S.I, s)[0] || {}).id) || a, a }; }, `Spostata in ${Motore.nome(S.I, a)}`);
     } catch (err) { /* trascinamento non valido */ }
   });
-  addEventListener('hashchange', suRotta);
+  addEventListener('popstate', giuSopra);
+  addEventListener('hashchange', () => { S.sopra = suSopra(); suRotta(); });
   // la barra dell'indirizzo e la tastiera del telefono cambiano solo l'altezza: non si ridisegna, così la nota che si scrive resta
   const forma = () => [innerWidth, largo(), girato()].join();
   let ultima = forma(), eraGirato = girato();
