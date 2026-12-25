@@ -53,7 +53,7 @@ const testo = d => dove(d).textContent.replace(/\s+/g, ' ');
 
 test('Oggi, Albero, Preferiti, Cerca sul telefono, senza stati', async () => {
   const { d, w, va, errori } = await apri();
-  assert.match(testo(d), /Oggi/);
+  assert.match(testo(d), /Prima pagina/);
   assert.ok(d.querySelectorAll('.oggi-carta .filo .pt').length >= 3, 'carte delle vicende mosse, con il filo');
   assert.ok([...d.querySelectorAll('#centro .sezione')].every(h => /^(Si muove|Nuove|Riprese dopo una pausa)\d+$/.test(h.textContent)));
   assert.ok(!d.querySelector('.evento [data-az="annulla"]') && !d.querySelector('.pillola'), 'niente eventi di chiusura né stati');
@@ -208,7 +208,17 @@ test('computer: riquadri, albero con comandi sulle righe, percorso una volta, ma
   const { d, w, va, errori } = await apri('#/oggi', 1440);
   const porto = idDi(PORTO), tasto = (el, key, altro = {}) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key, bubbles: true, ...altro }));
   assert.ok(!d.getElementById('esploratore'), 'niente colonna di sinistra');
-  assert.deepEqual([...d.querySelectorAll('.t-nav a')].map(a => a.title), ['Novità']);
+  assert.deepEqual([...d.querySelectorAll('.t-nav a')].map(a => a.title), ['Prima pagina']);
+  // prima pagina a giornale: un'apertura, le spalle, poi le fasce; Seguiti toglie i rami non seguiti e resta salvato
+  assert.equal(d.querySelectorAll('#centro .pp-alto .pp-apre').length, 1);
+  assert.ok(d.querySelectorAll('#centro .pp-spalla').length >= 1 && new Set([...d.querySelectorAll('#centro .oc-tit')].map(x => x.textContent)).size === d.querySelectorAll('#centro .oc-tit').length);
+  const carte = () => d.querySelectorAll('#centro .oggi-carta').length, tutte = carte();
+  w.eval(`Motore.segui(S.I, 'cronaca', false); reindicizza(); disegna()`);
+  assert.equal(carte(), tutte, 'Tutto: anche i rami non seguiti');
+  d.querySelector('[data-az="prima"][data-id="seguiti"]').click(); await aspetta(40);
+  assert.ok(carte() < tutte && w.eval('S.D.imp.prima') === 'seguiti');
+  w.eval(`Motore.segui(S.I, 'cronaca', true); reindicizza()`); d.querySelector('[data-az="prima"][data-id="tutto"]').click(); await aspetta(40);
+
   // tutte le categorie insieme, entro il limite di righe
   const righe = () => [...d.querySelectorAll('#albero .ar')], cat = () => righe().filter(x => x.matches('.cat')).length;
   assert.ok(cat() > 1 && righe().length <= w.eval('S.D.par.albero.righe'), 'categorie e righe');

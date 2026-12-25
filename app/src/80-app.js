@@ -465,6 +465,7 @@ const AZIONI = {
     const f = S.alb.filtro = b.dataset.id, r = S.rotta.nome;
     if (!largo()) disegna(); else if (f === 'preferiti' && r === 'oggi') location.hash = '#/preferiti'; else if (f !== 'preferiti' && r === 'preferiti') location.hash = '#/oggi'; else disegna();
   },
+  prima: async (b) => { S.D.imp.prima = b.dataset.id; S.oggiTutte.clear(); await salvaImp(); disegna(); },
   'oggi-tutte': (b) => { S.oggiTutte.add(b.dataset.id); disegna(); },
   vicino: (b) => {
     const rr = S.alb.righe.filter(r => r.tipo !== 'cat'), n = nodoAperto(), i = rr.findIndex(r => n && r.id === n.id), k = Number(b.dataset.id);

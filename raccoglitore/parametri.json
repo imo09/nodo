@@ -485,6 +485,24 @@
    "primo_avvio_ore": 24,
    "per_sezione": 10
   },
+  "prima": {
+   "pesi": {
+    "peso": 0.5,
+    "fonti": 0.2,
+    "fresca": 0.2,
+    "seguito": 0.1
+   },
+   "fonti_piene": 4,
+   "fresca_ore": 12,
+   "livelli": [
+    0.55,
+    0.3
+   ],
+   "spalle": 3,
+   "sotto": 2,
+   "tappe_apertura": 5,
+   "per_fascia": 6
+  },
   "parole_max": 8,
   "lingue_originali": [
    "it",

@@ -687,3 +687,23 @@ body[data-rotta="impostazioni"] .barra,body[data-rotta="fonti"] .barra,body[data
   .con-foglio .al-testa :is(.btn-i,[aria-label="Finestra di tempo"],.btn-t:not([data-az="grafico"])),.con-foglio .al-tk span:not(.oggi){display:none}
 }
 #risultati{display:flex;flex-direction:column;gap:12px}
+/* prima pagina: sul telefono le sezioni, con il titolo più o meno grande secondo la rilevanza; sul computer apertura, spalle e fasce a colonne */
+.oc-sez{font:600 11px var(--ui);letter-spacing:.6px;text-transform:uppercase}
+.pp-fascia{display:flex;flex-direction:column;gap:12px}
+.oggi-carta.r1 .oc-tit{font-size:21px}
+.oggi-carta.r3 .oc-tit{font-size:17px}
+.riga-frase .segmenti{flex:none;margin-left:auto}
+@media (min-width:700px) and (min-height:501px){
+  main{container-type:inline-size}
+  .pp-alto,.pp-fascia{display:grid;gap:0 28px;grid-template-columns:minmax(0,1fr)}
+  .pp-alto>*,.pp-fascia>*{min-width:0}
+  .pp-fascia{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+  :is(.pp-alto,.pp-fascia) .oggi-carta{background:none;border:0;border-top:1px solid var(--li);border-radius:0;padding:14px 0}
+  .oggi-carta.pp-apre .oc-tit{font-size:34px;line-height:1.14}
+  .pp-apre .oc-prima{font-size:15px;padding-top:8px}
+  .oggi-carta.pp-spalla .oc-tit{font-size:20px}
+  .pp-fascia .oggi-carta .oc-tit{font-size:17px}
+  .pp-fascia .oggi-carta.r1 .oc-tit{font-size:20px}
+  :is(.pp-spalle,.pp-fascia) :is(.filo,.oc-prima){display:none}
+  @container (min-width:640px){ .pp-alto{grid-template-columns:minmax(0,2fr) minmax(0,1fr)} .pp-spalle{border-left:1px solid var(--li);padding-left:28px} }
+}

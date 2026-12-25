@@ -41,24 +41,30 @@ function rigaStoria(s, ctx, opz = {}) {
     `<span class="rg-conta mu" aria-label="${plurale(Motore.fontiVisibili(I, s), 'fonte', 'fonti')}">${ico('storia', 13)}${Motore.fontiVisibili(I, s)}</span></a>${stellaBtn(s.id, 16)}</li>`;
 }
 
-// ---------- Oggi (mock 02) ----------
-/** Scheda di Oggi: titolo di oggi, filo dei 30 giorni, giorno della vicenda, tappa precedente. */
-function cartaOggi(c) {
+// ---------- Prima pagina (già Oggi, mock 02) ----------
+/** Scheda della prima pagina: titolo di oggi, filo dei 30 giorni, giorno della vicenda, tappa precedente. La forma (apertura, spalla, breve) la dà il CSS. */
+function cartaOggi(c, forma = '') {
   const I = S.I, su = Motore.antenati(I, c.id), nome = Motore.nome(I, c.id), tit = Motore.titolo(I, c.s).t;
   const uguale = tit.startsWith(nome.replace(/…$/, ''));  // le vicende appena nate prendono il nome dal titolo: non si ripete
-  return `<a class="carta oggi-carta" href="#/nodo/${c.id}"><span class="oc-testa">${quadratino(su[0], 24)}${uguale ? '' : `<strong class="ell">${esc(nome)}</strong>`}<span class="ell mu">${esc(su.slice(uguale ? 0 : 1).map(x => Motore.nome(I, x)).join(' › '))}</span>${Motore.stella(I, c.id) ? `<span class="tx-o oc-stella" aria-label="Preferito">${ico('stella', 13, 'pieno')}</span>` : ''}</span>` +
-    `${titoloStoriaHtml(c.s, 'span', 'oc-tit')}${filo(c.id, 'settimane')}<span class="oc-meta mu"><span>${ico('orologio', 13)}<span class="mono">${quando(c.s.u, S.D.adesso)}</span></span><span>${ico('notizia', 13)}${plurale(Motore.fontiVisibili(I, c.s), 'fonte', 'fonti')}</span>${c.giorno > 1 ? `<span>${ico('calendario', 13)}giorno ${c.giorno}</span>` : ''}${c.quante > 1 ? `<span>${ico('storia', 13)}${c.quante} storie nuove</span>` : ''}</span>` +
-    (c.prima ? `<span class="oc-prima mu"><span class="mono">${dataBreve(c.prima.d)}</span><span class="ell">${esc(Motore.titoloTappa(I, c.prima).t)}</span></span>` : '') + '</a>';
+  return `<a class="carta oggi-carta r${c.liv} ${forma}" href="#/nodo/${c.id}"><span class="oc-testa">${quadratino(su[0], 24)}${uguale ? '' : `<strong class="ell">${esc(nome)}</strong>`}<span class="ell mu">${esc(su.slice(uguale ? 0 : 1).map(x => Motore.nome(I, x)).join(' › '))}</span>${Motore.stella(I, c.id) ? `<span class="tx-o oc-stella" aria-label="Preferito">${ico('stella', 13, 'pieno')}</span>` : ''}</span>` +
+    `${titoloStoriaHtml(c.s, 'span', 'oc-tit')}${filo(c.id, 'settimane')}<span class="oc-meta mu"><span>${ico('orologio', 13)}<span class="mono">${quando(c.s.u, S.D.adesso)}</span></span><span>${ico('notizia', 13)}${plurale(Motore.fontiVisibili(I, c.s), 'fonte', 'fonti')}</span>${c.giorno > 1 ? `<span>${ico('calendario', 13)}giorno ${c.giorno}</span>` : ''}${c.quante > 1 ? `<span>${ico('storia', 13)}${c.quante} storie nuove</span>` : ''}${c.sez === 'muove' ? '' : `<span class="oc-sez">${c.sez === 'nuove' ? 'nuova' : 'ripresa'}</span>`}</span>` +
+    (forma === 'pp-apre' ? c.prime.slice(-S.D.par.prima.tappe_apertura).reverse() : c.prima ? [c.prima] : []).map(x => `<span class="oc-prima mu"><span class="mono">${dataBreve(x.d)}</span><span class="ell">${esc(Motore.titoloTappa(I, x).t)}</span></span>`).join('') + '</a>';
 }
 function vistaOggi() {
   const I = S.I, o = Motore.oggi(I, S.rif);
-  let html = `<div class="sch-testa"><h1>${largo() ? 'Novità' : 'Oggi'}</h1><span class="spinta"></span><span class="mono mu">${dataGiorno(S.D.adesso)}</span></div><div class="riga-frase"><p class="frase">${esc(o.frase)}</p>${S.D.storie.size ? `<button type="button" class="btn-t" data-az="letti-tutto">${ico('letti', 15)}Segna tutto come letto</button>` : ''}</div>`;
+  let html = `<div class="sch-testa"><h1>Prima pagina</h1><span class="spinta"></span><span class="mono mu">${dataGiorno(S.D.adesso)}</span></div><div class="riga-frase"><p class="frase">${esc(o.frase)}</p>${segmenti('prima', [['tutto', 'Tutto'], ['seguiti', 'Seguiti']], S.D.imp.prima === 'seguiti' ? 'seguiti' : 'tutto', 'Cosa mostra la prima pagina')}${S.D.storie.size ? `<button type="button" class="btn-t" data-az="letti-tutto">${ico('letti', 15)}Segna tutto come letto</button>` : ''}</div>`;
   if (S.errore) html += `<p class="avviso-err" role="status">${esc(S.errore)}</p>`;
   if (!S.D.storie.size) html += `<p class="vuoto">${S.aggiornando ? 'Sto scaricando le prime storie…' : 'Ancora nessuna storia sul dispositivo. Tocca l\'ora in alto per aggiornare.'}</p>`;
-  for (const [k, t] of [['muove', 'Si muove'], ['nuove', 'Nuove'], ['riprese', 'Riprese dopo una pausa']]) {
-    const carte = o.carte.filter(c => c.sez === k), quante = S.oggiTutte.has(k) ? carte.length : S.D.par.oggi.per_sezione;
+  // sul telefono le tre sezioni; sul computer un'apertura con due titoli sotto, le spalle e una fascia per categoria, sempre per rilevanza
+  const viste = new Set(), tutte = o.carte.filter(c => !viste.has(c.s.id) && viste.add(c.s.id));  // una storia in due vicende fa un titolo solo
+  const pp = S.D.par.prima, alto = largo() ? tutte.slice(0, 1 + pp.spalle + pp.sotto) : [], resto = tutte.slice(alto.length);
+  const gruppi = largo() ? [...new Set(resto.map(c => c.cat))].map(k => [k, quadratino(k, 20) + esc(Motore.nome(I, k)), pp.per_fascia]) :
+    [['muove', 'Si muove'], ['nuove', 'Nuove'], ['riprese', 'Riprese dopo una pausa']].map(g => [...g, S.D.par.oggi.per_sezione]);
+  if (alto.length) html += `<div class="pp-alto"><div>${cartaOggi(alto[0], 'pp-apre')}<div class="pp-fascia">${alto.slice(1 + pp.spalle).map(c => cartaOggi(c)).join('')}</div></div><div class="pp-spalle">${alto.slice(1, 1 + pp.spalle).map(c => cartaOggi(c, 'pp-spalla')).join('')}</div></div>`;
+  for (const [k, t, n] of gruppi) {
+    const carte = resto.filter(c => (largo() ? c.cat : c.sez) === k), quante = S.oggiTutte.has(k) ? carte.length : n;
     if (!carte.length) continue;
-    html += `<h2 class="sezione">${t}<span class="mono">${carte.length}</span></h2>${carte.slice(0, quante).map(cartaOggi).join('')}` +
+    html += `<h2 class="sezione">${t}<span class="mono">${carte.length}</span></h2><div class="pp-fascia">${carte.slice(0, quante).map(c => cartaOggi(c)).join('')}</div>` +
       (carte.length > quante ? `<button type="button" class="btn-bordo" data-az="oggi-tutte" data-id="${k}">${ico('giu', 16)}Mostra le altre ${carte.length - quante}</button>` : '');
   }
   const copia = S.D.scelte.ultimaCopia;
@@ -351,7 +357,7 @@ function vistaDati() {
 
 // ---------- barra in basso, foglio del dettaglio e testata ----------
 /** Schermate del telefono sotto il foglio del dettaglio; Oggi apre l'app e sta in cima all'albero, non nella barra. */
-const BASI = { oggi: 'Oggi', albero: 'Albero', preferiti: 'Preferiti', cerca: 'Cerca' };
+const BASI = { oggi: 'Prima pagina', albero: 'Albero', preferiti: 'Preferiti', cerca: 'Cerca' };
 function barra() {
   return [['albero', 'ramo'], ['preferiti', 'stella'], ['cerca', 'cerca']].map(([k, i]) => `<a href="#/${k}"${S.tab === k ? ' aria-current="page"' : ''}>${ico(i, 26, S.tab === k && k === 'preferiti' ? 'pieno' : '')}<span>${BASI[k]}</span></a>`).join('');
 }
@@ -373,9 +379,9 @@ function testata() {
   const ind = indietro(), mosse = largo() ? Motore.oggi(I, S.rif).carte.length : 0;
   const stato = S.aggiornando ? ico('aggiorna', 14, 'gira') : S.errore ? `<span class="tx-r">${ico('info', 14)}</span>` : ico(S.ultimoOk ? 'spunta' : 'aggiorna', 14);
   const g = S.meta.ultimoGiro, giro = !g ? '--:--' : stessoGiorno(dt(g), new Date()) ? ora(g) : quando(g);
-  return `<a class="t-logo${dettaglio ? ' su-pc' : ''}" href="#/oggi" aria-label="nodo, vai a Oggi">${segno(30)}<span class="nome-app">nodo</span></a>` +
+  return `<a class="t-logo${dettaglio ? ' su-pc' : ''}" href="#/oggi" aria-label="nodo, vai alla prima pagina">${segno(30)}<span class="nome-app">nodo</span></a>` +
     (dettaglio ? `<a class="t-indietro solo-tel" data-az="torna" href="#/${ind.href}">${ico('indietro', 22)}<span class="ell">${esc(ind.t)}</span></a>` : '') +
-    `<nav class="t-nav solo-pc" aria-label="Sezioni"><a href="#/oggi" title="Novità"${(S.vista || r).nome === 'oggi' ? ' aria-current="page"' : ''}>${ico('oggi', 18)}<span class="par">Novità</span>${mosse ? `<span class="conta">${mosse}</span>` : ''}</a></nav><span class="spinta"></span>` +
+    `<nav class="t-nav solo-pc" aria-label="Sezioni"><a href="#/oggi" title="Prima pagina"${(S.vista || r).nome === 'oggi' ? ' aria-current="page"' : ''}>${ico('oggi', 18)}<span class="par">Prima pagina</span>${mosse ? `<span class="conta">${mosse}</span>` : ''}</a></nav><span class="spinta"></span>` +
     `<label class="ricerca t-cerca solo-pc">${ico('cerca', 18)}<input type="search" id="cerca-pc" placeholder="Cerca vicende, storie, luoghi" aria-label="Cerca vicende, storie, luoghi" value="${esc(S.q)}" autocomplete="off"></label>` +
     `<div class="disp segmenti chiari solo-pc" role="group" aria-label="Disposizione dei riquadri">${[['alto', 'Albero in alto'], ['destra', 'Storia a tutta altezza a destra'], ['sinistra', 'Albero a tutta altezza a sinistra']].map(([k, t]) => `<button type="button" data-az="disposizione" data-id="${k}" aria-pressed="${S.D.imp.disp === k}" aria-label="${t}" title="${t}">${ico('disp-' + k, 20)}</button>`).join('')}</div>` +
     `<button type="button" class="t-stato${dettaglio ? ' su-pc' : ''}" data-az="aggiorna" aria-label="Ultimo giro su GitHub: ${giro}. Aggiorna ora"><span class="${S.errore ? '' : 'tx-v'}">${stato}</span><span class="mono">${giro}</span></button>` +
