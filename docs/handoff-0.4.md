@@ -1,6 +1,6 @@
 # nodo - stato della versione 0.4
 
-Stato al 23 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.13), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
+Stato al 25 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.14), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
 
 Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
 
@@ -18,7 +18,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 ## 2. Prove
 
-8. **Automatiche** [fatto]: 25 dell'app e 51 del raccoglitore. Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
+8. **Automatiche** [fatto]: 26 dell'app e 51 del raccoglitore (25 dic; erano 25 e 51). Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
 9 bis. **Telefono dopo le righe nuove** [fatto]: Chromium a 320, 360 e 780 x 360 px, 14 schermate: nessun titolo più stretto di 150 px, salvo alcune categorie di Cerca a 320 px; nessuno sbordo.
 9. **Browser con i dati veri** [fatto]: Chromium a 390, 800, 1024 e 1440 px; Firefox 153 e WebKitGTK 2.52 a 500 e 1440 px. Nessun errore, nessuno sbordo.
 10. **Non provato** [da verificare]: telefoni veri e Safari.
@@ -40,12 +40,13 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.
 16 bis. **Antefatti** [da verificare]: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic 132 vicende in attesa, 2 per giro. Primo giro con gli antefatti (23 dic 14:59 UTC, 54,80 secondi, 14 fonti su 14): 1 vicenda trovata, la seconda ricerca rifiutata con 429 e da riprovare. Se si ripete spesso, `antefatti.per_giro` a 1.
 
-16 ter. **`albero.json`** [aperto, 24 dic]: 403,17 kB, oltre il limite di 400. Proposta: `ferme_giorni` da 14 a 7.
-16 quater. **Prima pagina** [deciso, 25 dic]: Oggi diventa una prima pagina impaginata per rilevanza sul computer, a sezioni sul telefono, con giri ogni 30 minuti. Blocco 16 di `docs/nodo-0.4-blocchi.md`.
-16 quinquies. **Repository** [da verificare, 25 dic]: risponde come `imo09/nodo`; il sito è ancora test.nautargo.com.
+16 ter. **`albero.json`** [fatto, 25 dic]: era 403,17 kB, oltre il limite di 400; `ferme_giorni` da 14 a 7. Da ricontrollare il 30 dic.
+16 quater. **Prima pagina** [fatto, 25 dic]: Oggi è diventata la Prima pagina, impaginata per rilevanza sul computer e a sezioni sul telefono, con Tutto o Seguiti (punti 69 e 74 bis della specifica). Giri ogni 30 minuti dal Worker `nodo-avvio`, fermo finché Simo non mette il token fra i suoi segreti. Esito al punto 33 undecies di `docs/nodo-0.4-blocchi.md`.
+16 quinquies. **Repository** [fatto]: rinominato `imo09/nodo`; il sito è ancora test.nautargo.com, resta il dominio (`docs/trasferimento.md`).
 
 16 sexies. **Collaudo emulato e criteri della 1.0** [fatto, 25 dic]: 8 difetti corretti (Fonti, copia, Indietro dopo la chiusura del foglio, presa a telefono girato, trascinamenti, tacca); criteri (d), (e), (f) veri, (c) corretto. Dettagli ai punti 6 bis e 31 di `docs/nodo-0.4-blocchi.md`. Prove: 25 dell'app, verdi; Chromium soltanto.
-16 septies. **Indietro con menu o grafico aperti** [aperto]: chiude troppo o esce dall'app; serve una voce di cronologia per menu e grafico.
+16 septies. **Indietro con menu o grafico aperti** [fatto, 25 dic]: una voce di cronologia per menu e grafico; provato in Chromium con iPhone 14 emulato.
+16 octies. **Vicende miste** [in corso, 25 dic]: analisi del blocco 15 avviata (criterio, 60 letture, correzioni candidate), senza modifiche al codice.
 
 ## 5. Attività pianificate
 

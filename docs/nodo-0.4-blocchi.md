@@ -15,8 +15,8 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | 12 | Racconto nel tempo | - | [fatto] il 23 dic |
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
 | 15 | Vicende miste | una chat, dopo le misure del 30 dic | [proposto] |
-| 16 | Prima pagina e giri ogni 30 minuti | una chat; l'avvio dei giri con Simo | [deciso] il 25 dic, da fare |
-| 14 | Trasferimento nel repository `nodo` | Simo e una chat, `docs/trasferimento.md` | per ultimo |
+| 16 | Prima pagina e giri ogni 30 minuti | manca il token di Simo nel Worker | [fatto] il 25 dic, da misurare |
+| 14 | Passaggio a nodo.nautargo.com | Simo (dominio) e una chat, `docs/trasferimento.md` | repository rinominato [fatto]; resta il dominio |
 
 1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; il 16 può partire subito (16.1 prima di tutto); poi il 15; poi 13.3; il 14 chiude.
 
@@ -29,8 +29,8 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 6. **8.5 Difetti**: una chat corregge ciò che esce da 8.1-8.4.
 7. **Fatto quando**: nessun difetto che blocchi l'uso; 24 giri in un giorno, tolti i ritardi di GitHub.
 
-6 bis. **8.5 Collaudo emulato del 25 dic** [fatto]: Chromium con tocchi veri, iPhone 14 e Pixel 7 dritti e girati, 1440 px. Corretti: il foglio chiuso (trascinato, con la X o con Indietro della testata) non si riapre più con il tasto Indietro; telefono girato senza grafico, la presa del foglio si trascina; una riga trascinata e lasciata fuori non cambia la selezione; una storia non cade più su una categoria (spariva); margini di lato con la tacca a telefono girato. Restano [aperto]: Indietro con un menu aperto chiude anche il dettaglio; Indietro con il grafico a tutto schermo esce dall'app (servono voci di cronologia per menu e grafico). Restano [da verificare] sui telefoni veri: Safari, pressione lunga sulle righe, tacca vera, app installata. Bersagli sotto 44 px notati: presa del foglio 24, "Segna tutto come letto" 34, "Sposta" 36, selettori del grafico 30.
-7 bis. **Controllo del 24 dic** [fatto]: 5 giri programmati su 5 riusciti, a intervalli fra 2 e 7 ore e 22 minuti; fuori tema a 0,15 confermato (15,30% delle notizie nuove); vicenda più grande 36, categoria diversa 18,72%. Fuori limite solo `albero.json`: 403,17 kB su 400. Correzione [proposto]: `ferme_giorni` da 14 a 7 (313,90 kB con i dati del 24 dic); attende la risposta di Simo.
+6 bis. **8.5 Collaudo emulato del 25 dic** [fatto]: Chromium con tocchi veri, iPhone 14 e Pixel 7 dritti e girati, 1440 px. Corretti: il foglio chiuso (trascinato, con la X o con Indietro della testata) non si riapre più con il tasto Indietro; telefono girato senza grafico, la presa del foglio si trascina; una riga trascinata e lasciata fuori non cambia la selezione; una storia non cade più su una categoria (spariva); margini di lato con la tacca a telefono girato. Corretti poi [fatto, 25 dic], con una voce di cronologia per menu e grafico: Indietro con un menu aperto chiude solo il menu; con il grafico a tutto schermo chiude il grafico. Restano [da verificare] sui telefoni veri: Safari, pressione lunga sulle righe, tacca vera, app installata. Bersagli sotto 44 px notati: presa del foglio 24, "Segna tutto come letto" 34, "Sposta" 36, selettori del grafico 30.
+7 bis. **Controllo del 24 dic** [fatto]: 5 giri programmati su 5 riusciti, a intervalli fra 2 e 7 ore e 22 minuti; fuori tema a 0,15 confermato (15,30% delle notizie nuove); vicenda più grande 36, categoria diversa 18,72%. Fuori limite solo `albero.json`: 403,17 kB su 400. Correzione [fatto, 25 dic]: `ferme_giorni` da 14 a 7 (313,90 kB con i dati del 24 dic); da ricontrollare il 30 dic.
 
 ## C. Blocco 9 - Misure del 30 dic
 
@@ -79,7 +79,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 33 bis. **Tutto in** `docs/trasferimento.md`: cosa si copia, chi fa cosa, pulizia di `test`. Si fa alla fine dei lavori [deciso].
 
-33 bis bis. **Nome del repository** [da verificare, 25 dic]: il repository risponde già come `imo09/nodo` con tutta la storia, i giri e il ramo `dati`; il sito è ancora su test.nautargo.com. Se `test` è stato rinominato, del trasferimento restano `CNAME`, il dominio (passi 9 e 10), il token dell'avvio esterno e le frasi su `test` nei documenti; la copia e la pulizia non servono.
+33 bis bis. **Nome del repository** [fatto]: `test` è stato rinominato `nodo`, con storia, giri e ramo `dati`; il sito è ancora su test.nautargo.com. Restano il dominio e `CNAME` (`docs/trasferimento.md`); copia e pulizia non servono.
 
 ## G ter. Blocco 15 - Vicende miste
 
@@ -94,6 +94,14 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 33 octies. **16.4 Telefono**: le sezioni Si muove, Nuove, Riprese dopo una pausa restano; dentro ogni sezione l'ordine e la misura del titolo seguono la rilevanza. Prove a 360 e 390 px, dritto e girato.
 33 novies. **16.5 Nome e accesso**: "Prima pagina" al posto di "Oggi" in barra, logo e testi, oppure un interruttore dentro Oggi [aperto].
 33 decies. **Fatto quando**: per 2 giorni almeno 40 giri al giorno senza fonti perse per i limiti; Prima pagina letta in un colpo d'occhio a 1440 px (apertura riconoscibile, nessuno sbordo, contrasti sopra 4,5:1); telefono senza regressioni; test dell'app verdi, specifica aggiornata.
+
+33 undecies. **Esito del 25 dic** [fatto]:
+    - 16.1: Worker di Cloudflare `nodo-avvio` pubblicato, ai minuti 4 e 34 di ogni ora (`avvio/`). Finché manca il segreto `GITHUB_TOKEN` ogni chiamata è rifiutata da GitHub e i giri restano quelli di prima. Da misurare con il token: giri al giorno, errori 429 di Google News, pubblicazioni di Pages.
+    - 16.2: rilevanza nel motore (`app.prima`): peso 0,50, fonti 0,20, freschezza 0,20, ramo seguito 0,10. Mostra tutto, con l'interruttore Tutto e Seguiti (risposta "25 b più a").
+    - 16.3: apertura, 2 titoli sotto, 3 spalle, fasce per categoria; provata con i dati veri del 24 dic (128 vicende) a 800, 1024 e 1440 px nelle tre disposizioni, senza sbordi. Nessun mock a parte: si è lavorato sull'app vera.
+    - 16.4: sul telefono le tre sezioni, ordine e misura del titolo per rilevanza; provata a 360 x 640, 390 x 844 e 780 x 360.
+    - 16.5 [proposto, Simo non ha risposto]: "Prima pagina" sostituisce "Oggi" e "Novità" in testata, albero e guida; l'indirizzo resta `#/oggi`.
+    - Non provato: aspetti Notte e Gomitolo sulla pagina nuova, Firefox e Safari, telefoni veri.
 
 ## H. Testo da incollare in ogni chat
 
