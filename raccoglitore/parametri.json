@@ -393,7 +393,7 @@
  "conserva": {
   "ore_giorni": 7,
   "giorni_giorni": 180,
-  "ferme_giorni": 14,
+  "ferme_giorni": 7,
   "archivia_giorni": 365,
   "storie_stato_giorni": 30,
   "vettori_stato_giorni": 7,
@@ -484,6 +484,24 @@
    "pausa_giorni": 7,
    "primo_avvio_ore": 24,
    "per_sezione": 10
+  },
+  "prima": {
+   "pesi": {
+    "peso": 0.5,
+    "fonti": 0.2,
+    "fresca": 0.2,
+    "seguito": 0.1
+   },
+   "fonti_piene": 4,
+   "fresca_ore": 12,
+   "livelli": [
+    0.55,
+    0.3
+   ],
+   "spalle": 3,
+   "sotto": 2,
+   "tappe_apertura": 5,
+   "per_fascia": 6
   },
   "parole_max": 8,
   "lingue_originali": [

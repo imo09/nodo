@@ -1,0 +1,12 @@
+name = "nodo-avvio"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["4,34 * * * *"]
+
+[vars]
+REPOSITORY = "imo09/nodo"
+
+[observability]
+enabled = true

@@ -139,6 +139,18 @@ test('Oggi: per peso, in sezioni, senza bollettini ne doppioni padre-figlio, fra
   assert.deepEqual(Motore.oggi(Motore.indice(D), giorni(1.5)).carte.map(c => c.id), ['legge', 'porto']);  // la stessa storia sta anche nel porto
 });
 
+test('prima pagina: tutto o solo i seguiti, rilevanza da peso, fonti, freschezza e ramo seguito', () => {
+  const D = dati(), I = Motore.indice(D), q = PAR.prima.pesi;
+  Motore.segui(I, 'giustizia', false);
+  const I2 = Motore.indice(D), [legge, processo] = Motore.oggi(I2, giorni(1.5)).carte;
+  assert.deepEqual([legge.id, legge.cat, processo.id, processo.cat], ['legge', 'politica', 'processo', 'giustizia']);  // anche i rami non seguiti
+  const fresca = 1 - 0.2 * 24 / PAR.prima.fresca_ore;
+  assert.ok(Math.abs(legge.ril - (q.fonti * 1 / PAR.prima.fonti_piene + q.fresca * fresca + q.seguito)) < 1e-9, 'una fonte, fresca, seguita');
+  assert.ok(processo.ril < legge.ril && processo.liv >= legge.liv && processo.prime.length === 1);
+  D.imp.prima = 'seguiti';
+  assert.deepEqual(Motore.oggi(Motore.indice(D), giorni(1.5)).carte.map(c => c.id), ['legge']);
+});
+
 test('tappe, punti e legami: storie finché mancano le tappe, tappe che restano, lingue, correzioni', () => {
   const D = dati({ imp: { lingueOriginali: ['it'] } }), nodo = (id, x) => D.nodi.set(id, { ...D.nodi.get(id), ...x });
   assert.deepEqual(Motore.tappe(Motore.indice(D), 'processo').map(x => x.id), ['s3', 's4']);

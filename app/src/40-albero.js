@@ -96,7 +96,7 @@ function vistaAlbero() {
   const quante = Motore.oggi(I, S.rif).carte.length;
   let html = titoloSchermata('Albero', infoBtn('linea', 'Come leggere l\'albero degli eventi') + '<span class="spinta"></span>' + icona('sel-modo', S.selModo ? 'spunta' : 'seleziona', S.selModo ? 'Fine' : 'Seleziona', ` aria-pressed="${S.selModo}"`) + icona('grafico', 'ruota', 'Grafico: si apre anche ruotando il telefono')) +
     `<div class="ea-filtri">${segmenti('filtro-albero', FILTRI, S.alb.filtro, 'Filtro')}${segmenti('scala', FINESTRE, S.D.imp.scala, 'Finestra di tempo')}</div>` +
-    `<a class="btn-scuro ea-oggi" href="#/oggi">${ico('oggi', 20)}<span class="spinta">Oggi</span>${quante ? `<span class="mono">${quante}</span>` : ''}${ico('avanti', 18)}</a>`;
+    `<a class="btn-scuro ea-oggi" href="#/oggi">${ico('oggi', 20)}<span class="spinta">Prima pagina</span>${quante ? `<span class="mono">${quante}</span>` : ''}${ico('avanti', 18)}</a>`;
   for (const c of righe.filter(r => r.tipo === 'cat')) {
     const aperta = S.aperte.has(c.id), nuove = nuoveIn(c.id), fil = righe.filter(r => r.tipo === 'fil' && r.gen === c.id);
     html += `<section class="carta ea-cat"><div class="ea-testa"><button type="button" class="ea-apri" data-az="apri-cat" data-id="${c.id}" aria-expanded="${aperta}">${quadratino(c.id, 34)}<span class="ea-t"><strong>${esc(Motore.nome(I, c.id))}</strong><span class="mono mu">${nuove ? `<span class="tx-ot">${plurale(nuove, 'nuova', 'nuove')}</span>, ` : ''}${plurale(c.tot, 'filone', 'filoni')}</span></span>${ico(aperta ? 'giu' : 'avanti', 18)}</button>` +

@@ -16,7 +16,7 @@ const Motore = (() => {
     (fonti || []).forEach(x => { f[x.id] = !!x.predefinita; });
     return {
       intervallo: 30, aggiornaApertura: true, lingueOriginali: [...(par.lingue_originali || ['it', 'en', 'es'])], altreLingue: 'traduci',
-      tema: 'auto', fonti: f, splash: true, perVolta: 10, scala: 'settimane', disp: 'alto', misure: {}, v02: true
+      tema: 'auto', fonti: f, splash: true, prima: 'tutto', perVolta: 10, scala: 'settimane', disp: 'alto', misure: {}, v02: true
     };
   }
   /** Una volta sola: chi aveva il predefinito della 0.1 (IT, EN, FR, ES) passa al nuovo, FR tradotto (punto 79). */
@@ -237,26 +237,34 @@ const Motore = (() => {
     if (r.toDateString() === a.toDateString()) return `Nessuna novità dalle ${hhmm(r)}.`;
     return `Nessuna novità dal ${r.getDate()} ${MESI_M[r.getMonth()]} alle ${hhmm(r)}.`;
   }
-  /** Vicende seguite mosse dall'ultima visita, per peso, in tre sezioni: nate da allora, riprese dopo una pausa, le altre.
-      I bollettini (serie) restano nell'albero. */
+  /** Rilevanza di una vicenda in prima pagina, da 0 a 1: peso delle ultime ore (raccoglitore), fonti della storia nuova,
+      freschezza, ramo seguito. Quote e misure piene in parametri.json (app.prima). */
+  function rilevanza(I, n, s, adesso = I.D.adesso) {
+    const p = I.D.par.prima, q = p.pesi;
+    return q.peso * (n.peso || 0) + q.fonti * Math.min(1, fontiVisibili(I, s) / p.fonti_piene) +
+      q.fresca * Math.max(0, 1 - (adesso - t(s.u)) / (p.fresca_ore * 3600000)) + (seguito(I, n.id) ? q.seguito : 0);
+  }
+  /** Prima pagina: vicende mosse dall'ultima visita (tutte, o solo le seguite: imp.prima), per rilevanza, in tre sezioni:
+      nate da allora, riprese dopo una pausa, le altre. I bollettini (serie) restano nell'albero. */
   function oggi(I, rif, adesso = I.D.adesso) {
     const carte = [];
     for (const id of I.genDi.keys()) {
       const n = I.D.nodi.get(id);
-      if (n.tipo !== 'sotto' || n.serie || I.D.scelte.nascosti.includes(id) || !seguito(I, id)) continue;
+      if (n.tipo !== 'sotto' || n.serie || I.D.scelte.nascosti.includes(id) || (I.D.imp.prima === 'seguiti' && !seguito(I, id))) continue;
       const da = t(I.D.scelte.visti[id]) || (rif ? t(rif) : adesso - I.D.par.oggi.primo_avvio_ore * 3600000);  // Oggi guarda le aperture, non il primo avvio
       const ss = storieDi(I, id, false), nuove = ss.filter(s => t(s.u) > da);
       if (!nuove.length) continue;
       const inizio = Math.min(...nuove.map(s => t(s.p))), tutte = [...tappe(I, id), ...ss.map(s => punto(I, s))].sort((a, b) => t(a.d) - t(b.d));
       const prima = tutte.filter(x => t(x.d) < inizio && !nuove.some(s => s.id === x.id)).pop();
+      const ril = rilevanza(I, n, nuove[0], adesso), lv = I.D.par.prima.livelli, prime = tappe(I, id).filter(x => x.id !== nuove[0].id && t(x.d) < t(nuove[0].p));
       carte.push({
-        id, s: nuove[0], quante: nuove.length, peso: n.peso || 0, giorno: giorno(I, id, nuove[0].u),
-        prima: tappe(I, id).filter(x => x.id !== nuove[0].id && t(x.d) < t(nuove[0].p)).pop() || null,
+        id, s: nuove[0], quante: nuove.length, ril, liv: ril >= lv[0] ? 1 : ril >= lv[1] ? 2 : 3, cat: categoria(I, id), giorno: giorno(I, id, nuove[0].u),
+        prima: prime[prime.length - 1] || null, prime,
         sez: t(n.nato) > da ? 'nuove' : prima && inizio - t(prima.d) >= I.D.par.oggi.pausa_giorni * G ? 'riprese' : 'muove'
       });
     }
     const conFigli = new Set(carte.flatMap(c => antenati(I, c.id)));
-    const tenute = carte.filter(c => !conFigli.has(c.id)).sort((a, b) => b.peso - a.peso || t(b.s.u) - t(a.s.u));
+    const tenute = carte.filter(c => !conFigli.has(c.id)).sort((a, b) => b.ril - a.ril || t(b.s.u) - t(a.s.u));
     return { carte: tenute, frase: frase(tenute.length, rif, adesso) };
   }
 
