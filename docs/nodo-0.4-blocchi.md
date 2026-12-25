@@ -101,7 +101,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
     - 16.3: apertura, 2 titoli sotto, 3 spalle, fasce per categoria; provata con i dati veri del 24 dic (128 vicende) a 800, 1024 e 1440 px nelle tre disposizioni, senza sbordi. Nessun mock a parte: si è lavorato sull'app vera.
     - 16.4: sul telefono le tre sezioni, ordine e misura del titolo per rilevanza; provata a 360 x 640, 390 x 844 e 780 x 360.
     - 16.5 [proposto, Simo non ha risposto]: "Prima pagina" sostituisce "Oggi" e "Novità" in testata, albero e guida; l'indirizzo resta `#/oggi`.
-    - Non provato: aspetti Notte e Gomitolo sulla pagina nuova, Firefox e Safari, telefoni veri.
+    - Contrasti della pagina nuova misurati nei tre aspetti a 1440 e 390 px: nessuno sotto 4,5:1 (minimo 4,88). Non provato: Firefox e Safari, telefoni veri.
 
 ## H. Testo da incollare in ogni chat
 
