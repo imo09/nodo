@@ -18,7 +18,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 ## 2. Prove
 
-8. **Automatiche** [fatto]: 26 dell'app e 51 del raccoglitore (25 dic; erano 25 e 51). Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
+8. **Automatiche** [fatto]: 26 dell'app e 52 del raccoglitore (25 dic; erano 25 e 51). Giro intero sui dati veri del 23 dic, con i feed raggiungibili: 42 secondi, vettori creati, nessuna vicenda persa.
 9 bis. **Telefono dopo le righe nuove** [fatto]: Chromium a 320, 360 e 780 x 360 px, 14 schermate: nessun titolo più stretto di 150 px, salvo alcune categorie di Cerca a 320 px; nessuno sbordo.
 9. **Browser con i dati veri** [fatto]: Chromium a 390, 800, 1024 e 1440 px; Firefox 153 e WebKitGTK 2.52 a 500 e 1440 px. Nessun errore, nessuno sbordo.
 10. **Non provato** [da verificare]: telefoni veri e Safari.
@@ -46,7 +46,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 16 sexies. **Collaudo emulato e criteri della 1.0** [fatto, 25 dic]: 8 difetti corretti (Fonti, copia, Indietro dopo la chiusura del foglio, presa a telefono girato, trascinamenti, tacca); criteri (d), (e), (f) veri, (c) corretto. Dettagli ai punti 6 bis e 31 di `docs/nodo-0.4-blocchi.md`. Prove: 25 dell'app, verdi; Chromium soltanto.
 16 septies. **Indietro con menu o grafico aperti** [fatto, 25 dic]: una voce di cronologia per menu e grafico; provato in Chromium con iPhone 14 emulato.
-16 octies. **Vicende miste** [aperto, 25 dic]: analisi del blocco 15 fatta, senza modifiche al codice. La correzione candidata riduce le miste da 23 a 17 su 60 ma porta le storie in una vicenda al 39,30%: attende la decisione di Simo (`docs/prove.md`, punto 33 duodecies dei blocchi).
+16 octies. **Vicende miste** [fatto, 25 dic]: una storia entra in una vicenda solo se ne continua almeno una (`assegna.vicina_min` 0,65); nelle letture le miste scendono da 23 a 17 su 60, le storie in una vicenda dal 40,11% al 39,30% (limite portato al 39% [deciso]). `ricostruzione.versione` a 3: il primo giro dopo l'unione rifà tutte le vicende (circa 10 minuti in più), cambiano gli identificativi e si perdono rinomine e spostamenti sulle vicende rifatte. Il criterio di 3 su 30 resta lontano (`docs/prove.md`).
 
 16 novies. **Azioni di Simo del 25 dic** [fatto]: token di GitHub "fine-grained" limitato a `imo09/nodo`, Actions in lettura e scrittura; segreto `GITHUB_TOKEN` nel Worker `nodo-avvio` (Cloudflare, presente dalle 08:40 UTC); record CNAME `nodo` su Aruba; dominio `nodo.nautargo.com` in Settings > Pages. Da ricordare: se il token scade o viene revocato i giri tornano ogni 2-8 ore, e va rifatto e rimesso nel Worker; test.nautargo.com non mostra più nodo.
 16 decies. **Da verificare dopo queste azioni**: primo giro avviato dal Worker (evento `workflow_dispatch`, ai minuti 4 e 34); controllo DNS verde e certificato di nodo.nautargo.com; Enforce HTTPS; app reinstallata sui dispositivi con la copia importata.

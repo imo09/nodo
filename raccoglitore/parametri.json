@@ -58,6 +58,7 @@
   "tema_mondo_min": 0.45,
   "malus_categoria": 0.04,
   "cos_min": 0.45,
+  "vicina_min": 0.65,
   "malus_lontani": 0.2
  },
  "vivaio": {
@@ -512,7 +513,7 @@
  },
  "ricostruzione": {
   "_nota": "Cambiare versione rifà da zero i sotto-filoni al giro dopo.",
-  "versione": 2,
+  "versione": 3,
   "giorni": 30,
   "ore_giro": 4
  },

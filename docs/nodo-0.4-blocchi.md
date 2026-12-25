@@ -14,7 +14,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | 11 | Primo avvio più leggero | - | [fatto] il 23 dic |
 | 12 | Racconto nel tempo | - | [fatto] il 23 dic |
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
-| 15 | Vicende miste | analisi [fatto] il 25 dic; il codice attende Simo | [aperto] |
+| 15 | Vicende miste | - | [fatto] il 25 dic; da rileggere il 30 dic |
 | 16 | Prima pagina e giri ogni 30 minuti | manca il token di Simo nel Worker | [fatto] il 25 dic, da misurare |
 | 14 | Passaggio a nodo.nautargo.com | Simo (dominio) e una chat, `docs/trasferimento.md` | dominio impostato il 25 dic; restano certificato e dispositivi |
 
@@ -103,7 +103,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
     - 16.5 [proposto, Simo non ha risposto]: "Prima pagina" sostituisce "Oggi" e "Novità" in testata, albero e guida; l'indirizzo resta `#/oggi`.
     - Contrasti della pagina nuova misurati nei tre aspetti a 1440 e 390 px: nessuno sotto 4,5:1 (minimo 4,88). Non provato: Firefox e Safari, telefoni veri.
 
-33 duodecies. **Blocco 15, analisi del 25 dic** [fatto]: criterio scritto, 60 letture più 30 coppie, causa trovata (un nome in comune basta), correzione candidata misurata: miste da 23 a 17 su 60, storie in una vicenda dal 40,11% al 39,30%. Tutto in `docs/prove.md`; diff in `docs/blocco-15-correzione.diff`. [aperto] per Simo: accettare il 39% o cambiare il limite; alzare o no `ricostruzione.versione`; cosa fare delle coppie (4 su 10 miste).
+33 duodecies. **Blocco 15, analisi del 25 dic** [fatto]: criterio scritto, 60 letture più 30 coppie, causa trovata (un nome in comune basta), correzione candidata misurata: miste da 23 a 17 su 60, storie in una vicenda dal 40,11% al 39,30%. Tutto in `docs/prove.md`. Decisioni di Simo [deciso, 25 dic]: correzione applicata (`assegna.vicina_min` 0,65) accettando circa il 39% di storie in una vicenda, quindi il limite scende dal 40% al 39%; `ricostruzione.versione` a 3, tutto rifatto al primo giro; coppie come oggi. [proposto] per dopo, non misurato: chiave su nome e cognome per le omonimie (3 miste su 30). [da verificare] il 30 dic: miste rilette sullo stato vero rifatto, durata del giro, `albero.json`.
 
 ## H. Testo da incollare in ogni chat
 
