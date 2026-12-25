@@ -182,3 +182,11 @@ def test_campi_pubblicati():
     assert not any(k.startswith("_") for k in fuori)
     del m.s["storie"]["a0"]
     assert len(pubblica_nodo(n, m.s["storie"], PAR)["tappe"]) == 2  # le storie non bastano più: tappe pubblicate
+
+
+def test_freno_lontana_da_ogni_storia():
+    """Blocco 15 della 0.4: chi non continua almeno una storia del sotto-filone paga come chi è lontano in media."""
+    pa, m = PAR["assegna"], _motore()
+    vicina = np.array([[pa["vicina_min"] - 0.01, pa["vicina_min"] + 0.01]])
+    freni = m._freni(np.full((1, 2), pa["cos_min"] + 0.1), ["giustizia"], ["giustizia", "giustizia"], vicina)
+    assert freni.tolist() == [[pa["malus_lontani"], 0]]
