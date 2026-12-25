@@ -262,7 +262,7 @@ function mostraRiga() {
 }
 /** Altezza del foglio: i è l'indice della quota, sotto la prima si chiude. */
 function misuraFoglio(i) {
-  if (i < 0) { location.hash = '#/' + S.tab; return; }
+  if (i < 0) { location.replace('#/' + S.tab); return; }
   S.foglio = Math.min(i, S.D.par.foglio.quote.length - 1);
   document.body.style.setProperty('--q', S.D.par.foglio.quote[S.foglio]);
 }
@@ -297,6 +297,8 @@ function apriFoglio(html, etichetta) {
   const primo = f.querySelector('input, textarea, button:not(.fg-velo)');
   if (primo) primo.focus();
 }
+/** Una storia non cade su una categoria: solo su vicende e filoni. */
+const categoria = id => (S.D.nodi.get(id) || {}).tipo === 'categoria';
 function chiudiFoglio() { const f = document.getElementById('foglio'); if (f) { f.hidden = true; f.innerHTML = ''; } }
 let avvisoT = null;
 function avviso(testo, annulla) {
@@ -503,6 +505,7 @@ const AZIONI = {
     disegna();
   },
   grafico: () => { S.grafico = !grafico(); disegna(); },
+  torna: b => location.replace(b.getAttribute('href')),
   'foglio-misura': () => misuraFoglio(S.foglio + 1 < S.D.par.foglio.quote.length ? S.foglio + 1 : 0),
   scegli: (b) => { const f = S.sceltaNodo; chiudiFoglio(); if (f) f(b.dataset.id); },
   'chiudi-foglio': () => chiudiFoglio(),
@@ -598,7 +601,7 @@ function eventi() {
   // foglio del telefono: segue il dito, poi si ferma alla quota più vicina; sotto la prima si chiude
   document.addEventListener('pointerdown', e => {
     const t = e.target.closest && e.target.closest('.dt-testa');
-    if (!t || girato()) return;
+    if (!t || (girato() && grafico())) return;
     const f = document.getElementById('dettaglio'), p = S.D.par.foglio, q0 = p.quote[S.foglio], h0 = f.offsetHeight, y0 = e.clientY;
     let q = q0, mosso = false;
     const mv = ev => {
@@ -643,8 +646,7 @@ function eventi() {
   document.addEventListener('dragstart', e => {
     const r = e.target.closest && e.target.closest('[data-az="nav"][draggable]');
     if (r) {
-      if (!S.sel.has(r.dataset.id)) S.sel = new Set([r.dataset.id]);
-      S.trascino = [...S.sel];
+      S.trascino = S.sel.has(r.dataset.id) ? [...S.sel] : [r.dataset.id];
       e.dataTransfer.setData('text/plain', JSON.stringify({ nodi: S.trascino }));
       e.dataTransfer.effectAllowed = 'move';
       document.body.classList.add('trascino-nodi');
@@ -662,7 +664,7 @@ function eventi() {
   document.addEventListener('dragend', () => { document.body.classList.remove('trascino', 'trascino-nodi'); document.querySelectorAll('.puo,.sopra').forEach(x => x.classList.remove('puo', 'sopra')); });
   document.addEventListener('dragover', e => {
     const t = e.target.closest && e.target.closest('[data-cade]');
-    if (!t || (S.trascino && !Motore.puoCadere(S.I, S.trascino, t.dataset.cade))) return;
+    if (!t || (S.trascino ? !Motore.puoCadere(S.I, S.trascino, t.dataset.cade) : categoria(t.dataset.cade))) return;
     e.preventDefault(); t.classList.add('sopra');
   });
   document.addEventListener('dragleave', e => { const t = e.target.closest && e.target.closest('[data-cade]'); if (t) t.classList.remove('sopra'); });
@@ -674,6 +676,7 @@ function eventi() {
       const { s, da, nodi } = JSON.parse(e.dataTransfer.getData('text/plain'));
       const a = t.dataset.cade;
       if (nodi) { if (Motore.puoCadere(S.I, nodi, a)) muoviNodi(nodi, a); return; }
+      if (categoria(a)) return;
       cambia(sc => { sc.sposta[s] = { da: da || ((Motore.doveSta(S.I, s)[0] || {}).id) || a, a }; }, `Spostata in ${Motore.nome(S.I, a)}`);
     } catch (err) { /* trascinamento non valido */ }
   });

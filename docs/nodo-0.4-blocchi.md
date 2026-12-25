@@ -29,6 +29,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 6. **8.5 Difetti**: una chat corregge ciò che esce da 8.1-8.4.
 7. **Fatto quando**: nessun difetto che blocchi l'uso; 24 giri in un giorno, tolti i ritardi di GitHub.
 
+6 bis. **8.5 Collaudo emulato del 25 dic** [fatto]: Chromium con tocchi veri, iPhone 14 e Pixel 7 dritti e girati, 1440 px. Corretti: il foglio chiuso (trascinato, con la X o con Indietro della testata) non si riapre più con il tasto Indietro; telefono girato senza grafico, la presa del foglio si trascina; una riga trascinata e lasciata fuori non cambia la selezione; una storia non cade più su una categoria (spariva); margini di lato con la tacca a telefono girato. Restano [aperto]: Indietro con un menu aperto chiude anche il dettaglio; Indietro con il grafico a tutto schermo esce dall'app (servono voci di cronologia per menu e grafico). Restano [da verificare] sui telefoni veri: Safari, pressione lunga sulle righe, tacca vera, app installata. Bersagli sotto 44 px notati: presa del foglio 24, "Segna tutto come letto" 34, "Sposta" 36, selettori del grafico 30.
 7 bis. **Controllo del 24 dic** [fatto]: 5 giri programmati su 5 riusciti, a intervalli fra 2 e 7 ore e 22 minuti; fuori tema a 0,15 confermato (15,30% delle notizie nuove); vicenda più grande 36, categoria diversa 18,72%. Fuori limite solo `albero.json`: 403,17 kB su 400. Correzione [proposto]: `ferme_giorni` da 14 a 7 (313,90 kB con i dati del 24 dic); attende la risposta di Simo.
 
 ## C. Blocco 9 - Misure del 30 dic
@@ -70,6 +71,7 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 28. **13.1 Indirizzo**: nel codice e nei documenti è nodo.nautargo.com [fatto, 23 dic]; il dominio vero e il file `CNAME` cambiano con il blocco 14.
 29. **13.2 Nome**: resta nodo [deciso]. Nessuna verifica dei marchi [deciso].
 30. **13.3 Criteri**: punto 123 della specifica, uno per uno.
+31. **13.3 Esito del 25 dic**: (a) attende le 5 mattine di Simo; (b) attende 7 giorni di giri con l'avvio esterno (16.1); (c) era falso, corretto: l'ora dell'errore era "NaN:NaN" e un feed fermo su più d'uno non si vedeva, ora la riga è rossa in entrambi i casi, con un test; resta [da verificare] la fonte che risponde senza voci; (d) vero [fatto]: 5.670 coppie misurate nei tre aspetti a 390 e 1440 px, minimo 4,57:1 (Gomitolo, margine stretto); (e) vero [fatto] con i vettori di prova, percorso intero nell'interfaccia; con "Togli da" la storia simile resta senza vicenda; (f) vero [fatto]: nessun doppione in tre prove; corretto a lato il confronto che faceva vincere sempre la storia della copia su quella del dispositivo.
 32. **13.5 Aggiungi un feed** [fatto, 23 dic]: il pulsante porta a `fonti.json` del repository da cui l'app è pubblicata, quindi segue da solo il trasferimento.
 33. **Fatto quando**: i sei criteri del punto 123 sono veri.
 

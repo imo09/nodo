@@ -617,6 +617,12 @@ body[data-rotta="impostazioni"] .barra,body[data-rotta="fonti"] .barra,body[data
 .asp-c{display:flex;gap:4px}
 .asp-c i{width:14px;height:14px;border-radius:50%;border:1px solid var(--li)}
 .st-piede .btn-bordo{min-width:0}
+/* telefono girato con la tacca: niente sotto i margini di lato */
+@media (max-height:500px){
+  .testata,main,.fg-corpo{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .testata{padding-right:max(6px,env(safe-area-inset-right))}
+  .barra{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+}
 /* grafico sul telefono: il riquadro dell'albero a tutto schermo; girato, il dettaglio sta di lato */
 @media (max-width:699px),(max-height:500px){
   .con-grafico{overflow:hidden;--barra:env(safe-area-inset-bottom,0px)}
