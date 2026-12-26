@@ -1,0 +1,115 @@
+{
+ "ora": "2026-12-26T18:06:18Z",
+ "durata_s": 36.1,
+ "esito": "ok",
+ "fonti": {
+  "riuscite": [
+   "ansa",
+   "agi",
+   "adnkronos",
+   "askanews",
+   "rainews",
+   "rsi",
+   "bbc",
+   "ap",
+   "france24",
+   "dw",
+   "euronews",
+   "efe",
+   "rtve",
+   "reuters"
+  ],
+  "fallite": []
+ },
+ "notizie": {
+  "lette": 1092,
+  "nuove": 11,
+  "scartate": {
+   "viste": 1075,
+   "vecchie": 0,
+   "percorso": 0,
+   "sport": 1,
+   "programmi": 0,
+   "corti": 2,
+   "fuori_tema": 2,
+   "future": 0
+  }
+ },
+ "esempi_scarti": {
+  "sport": [
+   "Calcio, Antonio Calabro nuovo allenatore del Lecce"
+  ],
+  "corti": [
+   "- AP News",
+   "- AP News"
+  ],
+  "fuori_tema": [
+   "Classifica serie A, Il 2 gennaio si riprende con Fiorentina-Lazio",
+   "Brighton go second with thrashing of Fulham"
+  ]
+ },
+ "storie": {
+  "nuove": 11,
+  "aggiornate": 0
+ },
+ "sotto": {
+  "nati": [
+   {
+    "id": "nbbfed821ba",
+    "nome": "Guterres chiede dialogo \"di fronte all'escalation della…",
+    "gen": "mondo.cu",
+    "storie": 2
+   }
+  ],
+  "fusi": []
+ },
+ "filoni_nati": [],
+ "vivaio": 2882,
+ "senza_posto": [
+  {
+   "storia": "s6ba33f32001f",
+   "titolo": "'Le ho uccise con lo stesso coltello', la confessione del femminicida",
+   "filone_vicino": "cronaca.mafie",
+   "somiglianza": 0.333
+  },
+  {
+   "storia": "scfb2a828ab89",
+   "titolo": "Muere a los 86 años el último de los fundadores de las extintas FARC, Miguel Pascuas",
+   "filone_vicino": "cronaca.mafie",
+   "somiglianza": 0.304
+  },
+  {
+   "storia": "s6f9b400fc9ca",
+   "titolo": "BMW llama a revisión a hasta dos millones de coches, según medios alemanes",
+   "filone_vicino": "politica.ue",
+   "somiglianza": 0.22
+  },
+  {
+   "storia": "s78ce2534224d",
+   "titolo": "Deviati voli internazionali per Miami",
+   "filone_vicino": "societa.migrazioni",
+   "somiglianza": 0.341
+  }
+ ],
+ "modelli": {
+  "vettori": "vero",
+  "traduttore": "vero",
+  "errori": []
+ },
+ "misure": {
+  "sotto": 909,
+  "piu_grande": 32,
+  "da_due": 546,
+  "poco_coesi": 210,
+  "coesione_media": 0.638,
+  "storie_piu_fonti": 0.0675,
+  "tre_fonti": 182,
+  "in_vicende": 0.4022,
+  "nomi_ripetuti": 0,
+  "categoria_diversa": 0.1743
+ },
+ "antefatti": {
+  "in_attesa": 0,
+  "trovati": {}
+ }
+}
