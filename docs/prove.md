@@ -172,3 +172,71 @@ Analisi senza modifiche al codice. Stato del giro del 24 dic 21:42 UTC; rifacime
 - **Costi di A**: storie in una vicenda al 39,30%, sotto il limite del 40%; tre vicende buone si spezzano (Petrolio, crittografia, Nvidia); le coppie salgono da 403 a 496; il rifacimento passa da 87 a circa 115 secondi. Senza alzare `ricostruzione.versione` vale solo per le storie nuove; alzandola cambiano gli identificativi e si perdono rinomine e spostamenti sulle vicende rifatte.
 - **Esito**: il criterio di 3 su 30 non si raggiunge con le sole soglie. Simo il 25 dic [deciso]: A applicata accettando circa il 39% di storie in una vicenda; `ricostruzione.versione` a 3, quindi il primo giro rifà tutto e si perdono rinomine e spostamenti sulle vicende rifatte; le coppie restano come sono. Misura ripetuta sul codice unito: 828 vicende, più grande 24, 39,30%, 18,30%, 115 secondi. Test del raccoglitore: 52 su 52.
 - **Non misurato**: B alla lettura; l'effetto di A sui giri incrementali; le due strade per le coppie (mostrarle come vicenda solo dalla terza storia; chiave del nome su nome e cognome per le omonimie).
+
+## Blocco 9 della 0.4 - Misure del 30 dic 2026
+
+Giro del 30 dic, 17:36 UTC (7.746 storie, 30 giorni), contro lo stato del 23 dic, 09:52 UTC (5.615 storie). Nessuna modifica al codice.
+
+| Misura | 23 dic | 30 dic | Limite | Esito |
+|---|---|---|---|---|
+| Storie con 2 fonti, 30 giorni | 221 (3,94%) | 364 (4,70%) | - | - |
+| Storie con 3 o più fonti, 30 giorni | 115 (2,05%) | 244 (3,15%) | - | - |
+| Storie con più fonti, 30 giorni | 5,98% | 7,85% | 20% | non passa |
+| Storie con più fonti, nate nelle ultime 24 ore | 9,58% | 8,59% | 20% | non passa |
+| Storie con più fonti, aggiornate nelle ultime 24 ore | 14,22% | 15,36% | 20% | non passa |
+| Notizie che stanno in storie con più fonti, 7 giorni | 23,93% | 36,11% | - | - |
+| Storie nuove con 3 o più fonti, al giorno | 6,40 | 15,50 | - | - |
+| Vicende | 644 | 1.118 | - | - |
+| Vicende nate al giorno, ultimi 7 giorni | 20,86 | 52,00 | - | - |
+| Vicende ferme al giorno, ultimi 7 giorni utili | 21,29 | 31,00 | - | - |
+| Vicenda più grande, storie | 36 | 32 | 40 | passa |
+| Storie in una vicenda | 40,98% | 40,65% | 39% | passa |
+| Categoria diversa | 18,29% | 16,50% | 20% | passa |
+| Nomi ripetuti | 0 | 0 | 5 | passa |
+| `albero.json` | 360,44 kB | 366,23 kB | 400 kB | passa, in crescita |
+| `dati/giorni` | 19,81 MB | 10,45 MB | 10 MB | non passa |
+| Durata del giro, mediana | 78,35 s | 38,95 s | - | - |
+| Durata del giro, massima | 198,70 s | 197,10 s | - | - |
+| Vicende miste su 30 | circa 6 (17 su 90) | 13 | 3 | non passa, criteri diversi |
+
+Durata: 14 giri dal 23 dic al 25 dic, 08:55 UTC, contro i 278 successivi. `dati/giorni` del 23 dic è prima dell'alleggerimento dello stesso giorno; il 24 dic era 7,22 MB. La settimana ha avuto un fatto enorme, l'attacco a Cuba del 28 dic: una parte dell'aumento delle storie con più fonti viene da lì.
+
+### Giri
+
+- **Esiti**: 292 dal 23 al 30 dic, tutti riusciti.
+- **Intervalli**: fino al 25 dic mattina fra 45 minuti e 7 ore e 22 minuti. Dal 25 dic, 09:05 UTC, con l'avvio esterno: 278 giri, circa 52 al giorno, mai più di 60 minuti fra uno e l'altro (il massimo, 59,97, è un giro del 29 dic rimasto in coda su GitHub).
+- **Criterio dei 7 giorni**: 5 giorni e 8 ore senza buchi; si compie il 1 gen 2027, 09:05 UTC.
+
+### Fonti e limiti di Google News
+
+- **Cosa si sa**: `giro.json` tiene solo l'ultimo giro, il ramo `dati` non conserva i giri precedenti e il registro di Actions non elenca le fonti fallite. Per askanews e per gli errori 429 non esiste quindi un conteggio della settimana.
+- **Visti**: errori 429 nei giri letti il 23 dic (Reuters, antefatti) e il 24 dic (RTVE); nessun errore nei giri del 29 dic, 09:06, e del 30 dic, 17:36. askanews ha funzionato in tutti quelli letti.
+- **Stima indiretta**: in 48 giri su 278 (17,27%) le notizie lette sono almeno 80 in meno della mediana dei 6 giri vicini, più o meno un feed di Google News mancato. Il giro dopo di solito le recupera.
+
+### Pagine di quotazioni prese per notizie
+
+- **Difetto trovato**: 642 voci di Reuters su 1.113 in memoria (57,68%) sono pagine di borsa, "Stock Price & Latest News", arrivate da Google News fra il 24 e il 28 dic. Il 23 dic erano 0.
+- **Effetto**: 34 vicende false per 168 storie e 24,47 kB di `albero.json`; la vicenda più grande, 32 storie, è una di queste. Senza, la più grande ne ha 31.
+- **Peso sulla misura principale**: piccolo, le storie con più fonti passano dal 7,85% all'8,08%.
+
+### Letture a mano
+
+Un solo lettore, sui titoli, campioni a caso.
+
+- **Vicende miste** (30, seme 30; criterio scritto del blocco 15, più severo di quello del 23 dic): 13 miste, 1 dubbia, 15 buone, 1 con una storia sola. Fra le coppie 10 su 20, fra le vicende da 3 storie in su 3 su 9. Il 25 dic, stesso criterio e stesse regole: 11 su 30 e 17 su 60. Differenza compatibile con il caso. Due miste sono pagine di quotazioni.
+- **Storie con più fonti** (25, dalle ultime notizie in memoria): 19 giuste, 1 con un intruso, 3 dubbie, 2 sbagliate (tregua e pace in Ucraina con sette fatti diversi; presidenziali francesi con la politica spagnola a Natale).
+- **Fuori tema** (50 su 114 scartate da 722, lette dal vivo; mancavano ANSA, BBC, France 24, DW, Euronews, non raggiungibili dalla prova): 27 scarti giusti, 3 dubbi, 20 notizie serie. Fra le serie: l'ONU sugli attacchi a Cuba, la Corea del Nord, 41 morti in Nigeria, un duplice omicidio. Tutte e 20 cadono per la soglia 0,15, nessuna per i temi esclusi; 19 sono in inglese o spagnolo. Il giudizio del 24 dic, soglia confermata, poggiava su 8 titoli: questo campione lo corregge.
+
+### Perché il 20% non si raggiunge
+
+- **Notizie di una fonte sola**: per 3 storie su 4 fra quelle con una fonte (75,70%) nessun'altra testata ha, entro 36 ore, una storia simile almeno 0,65. Sono fatti locali, servizi, approfondimenti.
+- **Unioni mancate**: ci sono, circa 5 su 15 fra 0,70 e 0,76, 2 su 15 fra 0,65 e 0,70 e 2 su 15 fra 0,60 e 0,65. Anche recuperandole tutte si arriverebbe a circa il 15% sui 7 giorni, contro il 10,56% di oggi, e le altre coppie delle stesse fasce sono fatti diversi: abbassare la soglia le unirebbe.
+- **Esempi mancati**: il fulmine sul campo di calcio in Sudafrica, le Maldive senza Natale, le frane in Ecuador; stesso fatto in lingue diverse o con parole diverse.
+
+### Proposte
+
+1. **Obiettivo diverso** [proposto]: al posto del 20% delle storie, almeno il 30% delle notizie in storie con più fonti sui 7 giorni (oggi 36,11%), da confermare in una settimana senza un fatto come Cuba. Dice meglio quanto l'app confronta le testate; il 20% conta anche migliaia di notizie locali che nessun altro riprende.
+2. **Quotazioni** [proposto]: scartare i titoli con "Stock Price & Latest News" con una voce in `esclusioni.json`, e togliere le vicende già nate.
+3. **Fuori tema** [proposto]: provare 0,10 e una soglia più bassa per le lingue diverse dall'italiano, con 50 scarti e 50 recuperi letti prima di scegliere.
+4. **Registro delle fonti** [proposto]: scrivere le fonti fallite nella riga finale del giro, così la prossima settimana si conta.
+5. **`dati/giorni`** [proposto]: cresce di circa 0,55 MB al giorno e si conservano 180 giorni; rivedere il limite di 10 MB o la durata.

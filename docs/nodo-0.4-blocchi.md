@@ -1,4 +1,4 @@
-# nodo - lavoro rimasto dopo la 0.3 (23 dic 2026, aggiornato il 25 dic)
+# nodo - lavoro rimasto dopo la 0.3 (23 dic 2026, aggiornato il 30 dic)
 
 Riprende tutto ciò che la 0.3 lascia aperto, in blocchi e task. Ogni blocco è una chat a sé. Le misure di partenza sono nella sezione 4 di `docs/handoff-0.3.md`.
 
@@ -9,13 +9,13 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 | Blocco | Cosa | Chi | Stato |
 |---|---|---|---|
 | 8 | Collaudo | Simo sui telefoni veri; il resto con attività pianificate | in corso |
-| 9 | Misure del 30 dic | attività pianificata, senza codice | dal 30 dic |
+| 9 | Misure del 30 dic | proposte da decidere | [fatto] il 30 dic |
 | 10 | Nuovo modello di somiglianza | - | [fatto] il 23 dic: provato, non si cambia |
 | 11 | Primo avvio più leggero | - | [fatto] il 23 dic |
 | 12 | Racconto nel tempo | - | [fatto] il 23 dic |
 | 13 | Verso la 1.0 | criteri del punto 123 | in corso |
-| 15 | Vicende miste | - | [fatto] il 25 dic; da rileggere il 30 dic |
-| 16 | Prima pagina e giri ogni 30 minuti | manca il token di Simo nel Worker | [fatto] il 25 dic, da misurare |
+| 15 | Vicende miste | - | [fatto] il 25 dic; riletto il 30 dic, 13 miste su 30 |
+| 16 | Prima pagina e giri ogni 30 minuti | fonti perse da contare | [fatto]; circa 52 giri al giorno |
 | 14 | Passaggio a nodo.nautargo.com | Simo (dominio) e una chat, `docs/trasferimento.md` | dominio impostato il 25 dic; restano certificato e dispositivi |
 
 1. **Ordine** [proposto]: 8 e 9 vanno avanti da soli; il 16 può partire subito (16.1 prima di tutto); poi il 15; poi 13.3; il 14 chiude.
@@ -39,6 +39,12 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 10. **9.3 Crescita**: `albero.json` (356,74 kB, limite 400), vicende nate e ferme al giorno, vicenda più grande (36, limite 40), durata del giro.
 11. **9.4 Campioni a mano**: 30 vicende per le miste (criterio 3 su 30, il 23 dic fra 3 e 5), 50 fuori tema scartati, 25 storie con più fonti.
 12. **Fatto quando**: tabella con i valori del 23 e del 30 dic in un documento. Se le storie con più fonti restano sotto il 20%, una proposta con i motivi.
+12 bis. **Esito** [fatto, 30 dic]: tabella e letture in `docs/prove.md`.
+    - 9.1: storie con più fonti 7,85% sui 30 giorni (5,98% il 23 dic), 8,59% fra le nate e 15,36% fra le aggiornate nelle ultime 24 ore. Il 20% non si raggiunge; proposta di un obiettivo diverso.
+    - 9.2: conteggio della settimana non possibile, le fonti fallite non restano scritte da nessuna parte; stima indiretta, un feed mancato in circa 17,27% dei giri.
+    - 9.3: `albero.json` 366,23 kB, vicenda più grande 32, durata mediana 38,95 secondi; `dati/giorni` 10,45 MB, oltre i 10.
+    - 9.4: miste 13 su 30, fuori tema 20 notizie serie su 50 scartate, storie con più fonti 19 giuste su 25.
+    - Difetto nuovo [aperto]: 642 pagine di quotazioni di borsa di Reuters prese per notizie fra il 24 e il 28 dic, con 34 vicende false.
 
 ## D. Blocco 10 - Nuovo modello di somiglianza
 

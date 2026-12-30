@@ -1,6 +1,6 @@
 # nodo - stato della versione 0.4
 
-Stato al 25 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.14), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
+Stato al 30 dic 2026. Serve a chi apre la prossima sessione: prima `docs/scia-istruzioni.md` (v0.14), poi questo file, poi `docs/nodo-0.4-blocchi.md`. La 0.3 è chiusa in `docs/handoff-0.3.md`.
 
 Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]**.
 
@@ -35,10 +35,10 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 ## 4. Da tenere d'occhio
 
-14. **Effetto del fuori tema a 0,15** [da verificare]: vicenda più grande (limite 40), categoria diversa (limite 20%), `albero.json` (limite 400 kB), durata del giro. Se una misura esce, la prima cosa da provare è 0,20.
+14. **Effetto del fuori tema a 0,15** [aperto]: il 30 dic 20 scarti su 50 erano notizie serie, quasi tutte in inglese o spagnolo. Misure da guardare: vicenda più grande (limite 40), categoria diversa (limite 20%), `albero.json` (limite 400 kB), durata del giro. Se una misura esce, la prima cosa da provare è 0,20.
 15. **Vicende miste** [aperto]: 17 su 90 nelle letture del 23 dic, oltre il criterio di 3 su 30. Il cambio di modello non le riduce: serve lavorare sul motore.
-16. **Giri** [aperto]: programmati ogni 4-8 ore invece di 15 minuti; l'avvio esterno ogni ora non è attivo.
-16 bis. **Antefatti** [da verificare]: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic 132 vicende in attesa, 2 per giro. Primo giro con gli antefatti (23 dic 14:59 UTC, 54,80 secondi, 14 fonti su 14): 1 vicenda trovata, la seconda ricerca rifiutata con 429 e da riprovare. Se si ripete spesso, `antefatti.per_giro` a 1.
+16. **Giri** [fatto]: dal 25 dic, 09:05 UTC, ogni 30 minuti con l'avvio esterno; 278 giri riusciti su 278 al 30 dic. I 7 giorni del punto 123 (b) si compiono il 1 gen 2027, 09:05 UTC.
+16 bis. **Antefatti** [fatto]: il 30 dic nessuna vicenda in attesa, 64 file. Prima: errori 429 in `giro.json` (`antefatti.errore`); il 23 dic 132 vicende in attesa, 2 per giro. Primo giro con gli antefatti (23 dic 14:59 UTC, 54,80 secondi, 14 fonti su 14): 1 vicenda trovata, la seconda ricerca rifiutata con 429 e da riprovare. Se si ripete spesso, `antefatti.per_giro` a 1.
 
 16 ter. **`albero.json`** [fatto, 25 dic]: era 403,17 kB, oltre il limite di 400; `ferme_giorni` da 14 a 7. Da ricontrollare il 30 dic.
 16 quater. **Prima pagina** [fatto, 25 dic]: Oggi è diventata la Prima pagina, impaginata per rilevanza sul computer e a sezioni sul telefono, con Tutto o Seguiti (punti 69 e 74 bis della specifica). Giri ogni 30 minuti dal Worker `nodo-avvio`, fermo finché Simo non mette il token fra i suoi segreti. Esito al punto 33 undecies di `docs/nodo-0.4-blocchi.md`.
@@ -50,9 +50,11 @@ Legenda: **[fatto]** **[deciso]** **[proposto]** **[aperto]** **[da verificare]*
 
 16 novies. **Azioni di Simo del 25 dic** [fatto]: token di GitHub "fine-grained" limitato a `imo09/nodo`, Actions in lettura e scrittura; segreto `GITHUB_TOKEN` nel Worker `nodo-avvio` (Cloudflare, presente dalle 08:40 UTC); record CNAME `nodo` su Aruba; dominio `nodo.nautargo.com` in Settings > Pages. Da ricordare: se il token scade o viene revocato i giri tornano ogni 2-8 ore, e va rifatto e rimesso nel Worker; test.nautargo.com non mostra più nodo.
 16 decies. **Da verificare dopo queste azioni**: primo giro avviato dal Worker (evento `workflow_dispatch`, ai minuti 4 e 34); controllo DNS verde e certificato di nodo.nautargo.com; Enforce HTTPS; app reinstallata sui dispositivi con la copia importata.
+16 undecies. **Misure del 30 dic** [fatto]: blocco 9 in `docs/prove.md`. Storie con più fonti 7,85% (obiettivo 20%), miste 13 su 30, `dati/giorni` 10,45 MB.
+16 duodecies. **Quotazioni di Reuters** [aperto]: 642 pagine di borsa entrate come notizie fra il 24 e il 28 dic, 34 vicende false. Da scartare per titolo.
 
 ## 5. Attività pianificate
 
 17. **24 dic, 18:40** [fatto, eseguita: punto 16 ter]: effetto del fuori tema a 0,15, limiti e regolarità dei giri.
-18. **29 dic, 10:20** [fatto, creata]: esito del collaudo sui telefoni e delle 5 mattine d'uso.
-19. **30 dic, 18:40** [fatto, creata]: misure del blocco 9, scritte in `docs/prove.md`.
+18. **29 dic, 10:20** [fatto, eseguita; risposte non ancora arrivate]: esito del collaudo sui telefoni e delle 5 mattine d'uso.
+19. **30 dic, 18:40** [fatto, eseguita]: misure del blocco 9, scritte in `docs/prove.md`.
