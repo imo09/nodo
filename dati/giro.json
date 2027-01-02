@@ -1,0 +1,128 @@
+{
+ "ora": "2027-01-02T14:06:23Z",
+ "durata_s": 58.9,
+ "esito": "ok",
+ "fonti": {
+  "riuscite": [
+   "ansa",
+   "agi",
+   "adnkronos",
+   "askanews",
+   "rainews",
+   "rsi",
+   "bbc",
+   "ap",
+   "france24",
+   "dw",
+   "euronews",
+   "efe",
+   "rtve",
+   "reuters"
+  ],
+  "fallite": []
+ },
+ "notizie": {
+  "lette": 1291,
+  "nuove": 22,
+  "scartate": {
+   "viste": 1263,
+   "vecchie": 2,
+   "percorso": 2,
+   "sport": 0,
+   "programmi": 1,
+   "corti": 1,
+   "fuori_tema": 0,
+   "future": 0
+  }
+ },
+ "esempi_scarti": {
+  "programmi": [
+   "Donald Trump en directo tras el ataque a Irán: el presidente de EE.UU. comparece para informar de la ofensiva"
+  ],
+  "corti": [
+   "- Reuters"
+  ]
+ },
+ "storie": {
+  "nuove": 13,
+  "aggiornate": 7
+ },
+ "sotto": {
+  "nati": [
+   {
+    "id": "n00013f1ef0",
+    "nome": "Inchiesta in Italia",
+    "gen": "cronaca.incidenti",
+    "storie": 2
+   }
+  ],
+  "fusi": []
+ },
+ "filoni_nati": [],
+ "vivaio": 3909,
+ "senza_posto": [
+  {
+   "storia": "s678b296f232b",
+   "titolo": "Lethicia Aline Willians trovata morta carbonizzata a Bologna, la procura: \"È stato un femminicidio\"",
+   "filone_vicino": "cronaca.incidenti",
+   "somiglianza": 0.253
+  },
+  {
+   "storia": "s6ec9a6039a37",
+   "titolo": "\"Dopo i cenoni niente brodini ma piatti salvagente\", ecco la dieta per sgonfiarsi",
+   "filone_vicino": "cronaca.sicurezza",
+   "somiglianza": 0.214
+  },
+  {
+   "storia": "s3c2920bed676",
+   "titolo": "'Glad to be walking': California man survives tornado that hit his trailer",
+   "filone_vicino": "ambiente.territorio",
+   "somiglianza": 0.297
+  },
+  {
+   "storia": "s9b7a279f5f0d",
+   "titolo": "EU says escalation in the Middle East threatens global peace, urges return to diplomacy",
+   "filone_vicino": "mondo.medio-oriente",
+   "somiglianza": 0.294
+  },
+  {
+   "storia": "s1b2a4b04c5b8",
+   "titolo": "Lethicia Williams uccisa a Bologna, la Procura indaga per femminicidio",
+   "filone_vicino": "cronaca.incidenti",
+   "somiglianza": 0.238
+  },
+  {
+   "storia": "sa3978aeac016",
+   "titolo": "Eisenkot, 'operazione approvata giovedì, 14 ore di grande successo'",
+   "filone_vicino": "mondo.organizzazioni",
+   "somiglianza": 0.314
+  },
+  {
+   "storia": "s2124d699f693",
+   "titolo": "“Cuba aveva solo droni rudimentali, nessuna minaccia seria”",
+   "filone_vicino": "mondo.difesa",
+   "somiglianza": 0.297
+  }
+ ],
+ "modelli": {
+  "vettori": "vero",
+  "traduttore": "vero",
+  "errori": []
+ },
+ "misure": {
+  "sotto": 1302,
+  "piu_grande": 35,
+  "da_due": 785,
+  "poco_coesi": 302,
+  "coesione_media": 0.641,
+  "storie_piu_fonti": 0.0856,
+  "tre_fonti": 282,
+  "in_vicende": 0.4144,
+  "nomi_ripetuti": 0,
+  "categoria_diversa": 0.1629
+ },
+ "antefatti": {
+  "in_attesa": 0,
+  "trovati": {}
+ }
+}
